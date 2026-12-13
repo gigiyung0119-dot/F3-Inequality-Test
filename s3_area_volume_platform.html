@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S3 Maths: Area & Volume (III) — Interactive Learning Platform</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js">
+  window.addEventListener("scroll", () => {
+    const btn = document.getElementById("backToTopBtn");
+    if (btn) btn.classList.toggle("visible", window.scrollY > 280);
+  }, { passive: true });
+
+</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+          onload="renderAllMath()"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #eef2ff;
+      --primary-dark: #3730a3;
+      --accent: #0d9488;
+      --accent-light: #f0fdfa;
+      --s12-bg: #fef3c7;
+      --s12-text: #b45309;
+      --dse-bg: #fce7f3;
+      --dse-text: #9d174d;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    button { touch-action: manipulation; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 60px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+      color: white; padding: 26px 20px 22px; text-align: center;
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.2);
+    }
+    header h1 { font-size: clamp(1.35rem, 3.5vw, 1.95rem); font-weight: 700; }
+    header p { margin-top: 6px; font-size: 0.94rem; opacity: 0.92; }
+    .header-actions { margin-top: 14px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn-global-zh {
+      background: rgba(255, 255, 255, 0.18); color: #fff; border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 7px 16px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-global-zh:hover { background: rgba(255, 255, 255, 0.3); }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 20px 16px; }
+
+    .tabs {
+      display: flex; gap: 6px; background: var(--card); padding: 6px; border-radius: var(--radius);
+      box-shadow: var(--shadow); margin-bottom: 24px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      flex: 1 0 auto; min-width: 118px; padding: 10px 10px; border: none; background: transparent;
+      color: var(--muted); font-weight: 600; font-size: 0.85rem; border-radius: 10px; cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3); }
+    .tab-btn:hover:not(.active) { background: var(--primary-light); color: var(--primary); }
+
+    .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .zh-text {
+      display: none; color: var(--accent); font-weight: 500; margin-top: 8px;
+      padding: 6px 10px; background: var(--accent-light); border-left: 3px solid var(--accent);
+      border-radius: 6px; font-size: 0.9rem;
+    }
+    .zh-text.show { display: block; }
+
+    .btn-zh {
+      display: inline-flex; align-items: center; gap: 5px; background: var(--primary-light);
+      color: var(--primary); border: 1px solid #c7d2fe; padding: 4px 11px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    }
+    .btn-zh:hover { background: var(--primary); color: #fff; }
+
+    .section-heading { font-size: 1.05rem; font-weight: 700; color: var(--text); margin: 22px 0 12px; display: flex; align-items: center; gap: 8px; }
+    .section-heading:first-child { margin-top: 0; }
+
+    .subchapter-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+      background: var(--card); padding: 12px 14px; border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .sub-pill {
+      padding: 7px 14px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+      background: #fff; color: var(--muted); font-size: 0.84rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .sub-pill:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+    .sub-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 6px rgba(79,70,229,0.25); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .card-tag {
+      font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      padding: 3px 9px; border-radius: 6px; background: var(--primary-light); color: var(--primary);
+    }
+    .card-tag.s12 { background: var(--s12-bg); color: var(--s12-text); }
+    .card-tag.dse { background: var(--dse-bg); color: var(--dse-text); }
+    .card-tag.unknown { background: #fef3c7; color: #b45309; }
+
+    .level-badge { font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .level-badge.lvl2 { background: #e0e7ff; color: #3730a3; border-color: #a5b4fc; }
+    .level-badge.lvl3 { background: #fce7f3; color: #9d174d; border-color: #f9a8d4; }
+
+    .card h3 { font-size: 1.04rem; margin-bottom: 6px; color: var(--text); }
+
+    .diagram-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px;
+      margin: 10px 0; display: flex; justify-content: center; align-items: center; min-height: 146px;
+    }
+    .diagram-box.dse-fig { background: #ffffff; border: 1px solid #cbd5e1; }
+    .diagram-box svg { max-width: 100%; height: 132px; overflow: visible; }
+    .diagram-box.tall svg { height: 175px; }
+
+    .formula-box { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 10px 12px; text-align: center; margin: 8px 0; font-size: 0.96rem; overflow-x: auto; }
+    .formula-box p { margin: 4px 0; }
+    .note-text { font-size: 0.86rem; color: var(--muted); }
+
+    .example-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow); }
+    .example-body, .quiz-body-grid { display: grid; grid-template-columns: minmax(210px, 260px) 1fr; gap: 18px; align-items: start; margin-top: 10px; }
+    @media (max-width: 720px) { .example-body, .quiz-body-grid { grid-template-columns: 1fr; } }
+    .step-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .step-item { display: none; background: #f8fafc; border-left: 4px solid var(--primary); padding: 10px 14px; border-radius: 8px; font-size: 0.94rem; }
+    .step-item.visible { display: block; animation: fadeIn 0.25s ease; }
+    .step-title { font-weight: 700; color: var(--primary-dark); margin-bottom: 4px; }
+    .step-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-step { background: var(--primary); color: #fff; border: none; padding: 8px 15px; border-radius: 9px; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+    .btn-step:hover { background: var(--primary-dark); }
+    .btn-step.secondary { background: var(--primary-light); color: var(--primary); border: 1px solid #c7d2fe; }
+
+    .score-bar {
+      display: flex; justify-content: space-between; align-items: center; background: var(--card);
+      padding: 14px 18px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 18px; flex-wrap: wrap; gap: 10px;
+    }
+    .score-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .score-pill { font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 5px 14px; border-radius: 999px; font-size: 0.9rem; }
+    .btn-regen { background: var(--accent); color: #fff; border: none; padding: 8px 16px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+    .btn-regen:hover { background: #0f766e; }
+
+    .level-banner { display: none; background: linear-gradient(135deg, #eef2ff, #f0fdfa); border: 1.5px solid #818cf8; color: #1e1b4b; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 0.92rem; font-weight: 600; }
+    .level-banner.show { display: block; animation: fadeIn 0.3s ease; }
+
+    .game-box { background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%); border: 2px solid #c7d2fe; border-radius: var(--radius); padding: 22px; margin-bottom: 24px; box-shadow: var(--shadow); text-align: center; }
+    .game-term { font-size: clamp(1.35rem, 3.5vw, 1.85rem); font-weight: 800; color: var(--primary-dark); margin: 14px 0 6px; }
+    .game-sub { font-size: 0.86rem; color: var(--muted); margin-bottom: 16px; }
+    .game-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 520px; margin: 0 auto; }
+    .game-opt-btn { padding: 13px 14px; font-size: 1rem; font-weight: 700; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; color: var(--text); cursor: pointer; }
+    .game-opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
+    .game-opt-btn.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .game-opt-btn.wrong { background: var(--error-bg); border-color: var(--error); color: var(--error); }
+    .game-meta { display: flex; justify-content: space-between; align-items: center; max-width: 520px; margin: 0 auto 10px; font-size: 0.86rem; font-weight: 700; color: var(--muted); }
+
+    .quiz-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+    .quiz-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .q-num { font-weight: 700; color: var(--primary); font-size: 0.88rem; display: inline-flex; align-items: center; gap: 8px; }
+    .q-prompt { font-size: 1.02rem; font-weight: 600; margin-bottom: 10px; }
+
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; margin-top: 10px; }
+    .opt-btn { text-align: left; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; font-size: 0.94rem; font-weight: 500; }
+    .opt-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+    .opt-btn.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); font-weight: 600; }
+
+    .input-row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    .math-input { flex: 1; min-width: 190px; padding: 11px 14px; font-size: 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; border: 1.5px solid #cbd5e1; border-radius: 10px; outline: none; }
+    .math-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+
+    .btn-check { background: var(--primary); color: #fff; border: none; padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 0.92rem; cursor: pointer; }
+    .btn-check:hover { background: var(--primary-dark); }
+
+    .keypad { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+    .keypad-label { font-size: 0.78rem; color: var(--muted); margin-right: 4px; }
+    .key-btn { background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--text); padding: 5px 11px; border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+    .key-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+    .feedback { display: none; margin-top: 12px; padding: 11px 14px; border-radius: 10px; font-size: 0.92rem; font-weight: 500; }
+    .feedback.correct { display: block; background: var(--success-bg); color: var(--success); border: 1px solid #bbf7d0; }
+    .feedback.wrong { display: block; background: var(--error-bg); color: var(--error); border: 1px solid #fecaca; }
+
+    .hint-box { display: none; margin-top: 12px; padding: 14px; background: var(--warn-bg); border: 1.5px solid var(--warn-border); border-radius: 12px; color: var(--warn-text); font-size: 0.9rem; }
+    .hint-box.show { display: block; animation: fadeIn 0.3s ease; }
+    .hint-box .diagram-box { background: #ffffff; border-color: #fde68a; margin: 8px 0; }
+
+    .bottom-actions { text-align: center; margin-top: 22px; }
+
+    @media (max-width: 600px) {
+      header { padding: 22px 14px 18px; }
+      .quiz-card, .example-card { padding: 16px; }
+      .btn-check { width: 100%; }
+      .game-opts { grid-template-columns: 1fr; }
+    }
+  
+    #backToTopBtn {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 999;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      font-size: 1.25rem;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.38);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    @media (max-width: 768px) {
+      #backToTopBtn { display: flex; }
+      #backToTopBtn.visible { opacity: 1; pointer-events: auto; }
+      #backToTopBtn:active { transform: scale(0.92); }
+    }
+
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>S3 Mathematics: Area &amp; Volume (III)</h1>
+  <p>Interactive English-Medium Platform — S1–S3 Formulas, 7.1–7.6 Examples, Topic-Filtered Visual Quizzes &amp; DSE 專區</p>
+  <div class="header-actions">
+    <button class="btn-global-zh" id="globalZhBtn" onclick="toggleAllChinese()">
+      🌐 Show All Chinese Translations (顯示全部中文翻譯)
+    </button>
+  </div>
+</header>
+
+<div class="container">
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" onclick="switchTab('formulas', this)">📐 Formula Vault</button>
+    <button class="tab-btn" onclick="switchTab('vocab', this)">📖 Vocab Cards</button>
+    <button class="tab-btn" onclick="switchTab('examples', this)">📚 Worked Examples</button>
+    <button class="tab-btn" onclick="switchTab('vocab-quiz', this)">🎮 Vocab Test &amp; Game</button>
+    <button class="tab-btn" onclick="switchTab('formula-quiz', this)">🧠 Formula Quiz</button>
+    <button class="tab-btn" onclick="switchTab('calc-quiz', this)">🔢 Calculation Quiz</button>
+    <button class="tab-btn" onclick="switchTab('dse-corner', this)">🏆 DSE 實戰專區</button>
+  </nav>
+
+  <!-- TAB 1: FORMULA VAULT -->
+  <section id="formulas" class="tab-panel active">
+    <div class="section-heading">📘 S3 Core Formulas (中三核心公式)</div>
+    <div class="grid" id="formulaGridS3"></div>
+    <div class="section-heading">📙 S1–S2 Review Formulas (中一中二必備重溫)</div>
+    <div class="grid" id="formulaGridS12"></div>
+  </section>
+
+  <!-- TAB 2: VOCAB CARDS -->
+  <section id="vocab" class="tab-panel">
+    <div class="section-heading">📘 S3 Vocabulary (中三詞彙)</div>
+    <div class="grid" id="vocabGridS3"></div>
+    <div class="section-heading">📙 S1–S2 Review Vocabulary (中一中二詞彙重溫)</div>
+    <div class="grid" id="vocabGridS12"></div>
+  </section>
+
+  <!-- TAB 3: WORKED EXAMPLES -->
+  <section id="examples" class="tab-panel">
+    <div class="score-bar" style="margin-bottom:12px;">
+      <div>
+        <strong>Step-by-Step Worked Examples (7.1 – 7.6: Direct &amp; Finding Unknowns)</strong>
+        <div class="zh-text">涵蓋 7.1 至 7.6 每一課的直接計算及「求未知數（Find Height / Find Radius）」例題，請選擇分課！</div>
+      </div>
+    </div>
+    <div class="subchapter-bar" id="subchapterBar">
+      <button class="sub-pill active" onclick="filterExamples('all', this)">All (全部 7.1–7.6)</button>
+      <button class="sub-pill" onclick="filterExamples('7.1', this)">7.1 Pyramids</button>
+      <button class="sub-pill" onclick="filterExamples('7.2', this)">7.2 Cones</button>
+      <button class="sub-pill" onclick="filterExamples('7.3', this)">7.3 Frustums</button>
+      <button class="sub-pill" onclick="filterExamples('7.4', this)">7.4 Spheres</button>
+      <button class="sub-pill" onclick="filterExamples('7.5', this)">7.5 Similar Solids</button>
+      <button class="sub-pill" onclick="filterExamples('7.6', this)">7.6 Applications</button>
+    </div>
+    <div id="examplesList"></div>
+  </section>
+
+  <!-- TAB 4: VOCAB TEST & GAME -->
+  <section id="vocab-quiz" class="tab-panel">
+    <div class="game-box" id="matchGameBox">
+      <div class="game-meta">
+        <span>🎮 EN → ZH Match Game (No Translation!)</span>
+        <span id="gameProgress">1 / 10</span>
+        <span id="gameScore">Score: 0</span>
+      </div>
+      <div class="game-term" id="gameTerm">Circumference</div>
+      <div class="game-sub">Choose the correct Chinese meaning (選出正確的中文意思)</div>
+      <div class="game-opts" id="gameOpts"></div>
+      <div class="feedback" id="gameFb" style="max-width:520px;margin:12px auto 0;"></div>
+      <div style="margin-top:14px;">
+        <button class="btn-regen" id="gameNextBtn" style="display:none;" onclick="nextGameQ()">Next Word (下一題) ▶</button>
+        <button class="btn-regen" id="gameRestartBtn" style="display:none;" onclick="startMatchGame()">🔄 Play Again (再玩一次)</button>
+      </div>
+    </div>
+
+    <div class="score-bar">
+      <div>
+        <strong>English Concept Vocabulary Quiz</strong>
+        <div class="zh-text">英文概念詞彙測驗（錯超過一次會自動顯示圖解提示！）</div>
+      </div>
+      <div class="score-right">
+        <div class="score-pill" id="vocabScore">Score: 0 / 7</div>
+        <button class="btn-regen" onclick="resetVocabQuiz()">🔄 Retry Quiz</button>
+      </div>
+    </div>
+    <div id="vocabQuizList"></div>
+  </section>
+
+  <!-- TAB 5: FORMULA QUIZ -->
+  <section id="formula-quiz" class="tab-panel">
+    <div class="score-bar">
+      <div>
+        <strong>Formula Memorization Quiz</strong>
+        <div class="zh-text">背公式測驗（錯超過一次會自動顯示立體圖解與提示！）</div>
+      </div>
+      <div class="score-right">
+        <div class="score-pill" id="formulaScore">Score: 0 / 5</div>
+        <button class="btn-regen" onclick="resetFormulaQuiz()">🔄 Retry Quiz</button>
+      </div>
+    </div>
+    <div id="formulaQuizList"></div>
+  </section>
+
+  <!-- TAB 6: TOPIC-FILTERED ADAPTIVE CALCULATION QUIZ (WITH DIAGRAMS!) -->
+  <section id="calc-quiz" class="tab-panel">
+    <div class="subchapter-bar" id="calcTopicBar">
+      <button class="sub-pill active" onclick="selectCalcTopic('7.1', this)">7.1 Pyramids</button>
+      <button class="sub-pill" onclick="selectCalcTopic('7.2', this)">7.2 Cones</button>
+      <button class="sub-pill" onclick="selectCalcTopic('7.3', this)">7.3 Frustums</button>
+      <button class="sub-pill" onclick="selectCalcTopic('7.4', this)">7.4 Spheres</button>
+      <button class="sub-pill" onclick="selectCalcTopic('7.5', this)">7.5 Similar Solids</button>
+      <button class="sub-pill" onclick="selectCalcTopic('7.6', this)">7.6 Applications</button>
+      <button class="sub-pill" onclick="selectCalcTopic('all', this)">All Mixed (綜合)</button>
+    </div>
+
+    <div class="score-bar">
+      <div>
+        <strong id="calcTopicTitle">Topic Quiz: 7.1 Pyramids (Score 80%+ to Level Up!)</strong>
+        <div class="zh-text">可先揀已學課題（如 7.1）做有圖測驗！答對率 ≥ 80% 按「升級 / 生成新題目」自動升 Level！</div>
+      </div>
+      <div class="score-right">
+        <span class="level-badge" id="calcLevelBadge">Level 1: Foundation</span>
+        <div class="score-pill" id="calcScore">Score: 0 / 5</div>
+        <button class="btn-regen" onclick="generateNewCalcSet()">🚀 Next Set / Level Up (升級/新題)</button>
+      </div>
+    </div>
+    <div class="level-banner" id="levelBanner"></div>
+    <div id="calcQuizList"></div>
+    <div class="bottom-actions">
+      <button class="btn-regen" style="padding: 12px 24px; font-size: 0.96rem;" onclick="generateNewCalcSet()">
+        🚀 Submit &amp; Level Up / Generate New Set (升級 / 生成新題目)
+      </button>
+    </div>
+  </section>
+
+  <!-- TAB 7: DSE 實戰專區 -->
+  <section id="dse-corner" class="tab-panel">
+    <div class="section-heading">🏆 DSE 精選例題（卷一甲部(2) 完整 (a)(b) 部 及 卷二比例題）</div>
+    <div id="dseExamplesList"></div>
+
+    <div class="section-heading">⚡ DSE 即場實戰測驗（6 題）</div>
+    <div class="score-bar">
+      <div>
+        <strong>DSE 卷一甲部(2) 及 卷二比例選擇題測驗</strong>
+        <div class="note-text">全中文公開試模式，同一題答錯超過一次自動顯示考評局風格幾何圖解提示。</div>
+      </div>
+      <div class="score-right">
+        <div class="score-pill" id="dseScore">得分：0 / 6</div>
+        <button class="btn-regen" onclick="resetDseTest()">🔄 重新測驗</button>
+      </div>
+    </div>
+    <div id="dseTestList"></div>
+  </section>
+</div>
+
+<script>
+  // ===== DYNAMIC SVG HELPERS FOR QUIZ QUESTIONS =====
+  function svgPyramidDyn(baseLabel, hLabel) {
+    return `<svg viewBox="0 0 220 142">
+      <polygon points="45,112 145,112 180,86 80,86" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.8"/>
+      <line x1="112" y1="16" x2="80" y2="86" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>
+      <line x1="80" y1="86" x2="180" y2="86" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>
+      <line x1="45" y1="112" x2="80" y2="86" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>
+      <line x1="112" y1="16" x2="45" y2="112" stroke="#334155" stroke-width="2"/>
+      <line x1="112" y1="16" x2="145" y2="112" stroke="#334155" stroke-width="2"/>
+      <line x1="112" y1="16" x2="180" y2="86" stroke="#334155" stroke-width="2"/>
+      <line x1="112" y1="16" x2="112" y2="99" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="5,3"/>
+      <polyline points="112,91 120,91 120,99" fill="none" stroke="#dc2626" stroke-width="1.5"/>
+      <text x="120" y="64" fill="#dc2626" font-size="13" font-weight="700">${hLabel}</text>
+      <text x="64" y="130" fill="#4f46e5" font-size="12" font-weight="700">${baseLabel}</text>
+    </svg>`;
+  }
+
+  function svgConeDyn(rLabel, hLabel, lLabel) {
+    return `<svg viewBox="0 0 220 142">
+      <ellipse cx="110" cy="108" rx="56" ry="18" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.8"/>
+      <line x1="110" y1="16" x2="54" y2="108" stroke="#334155" stroke-width="2"/>
+      <line x1="110" y1="16" x2="166" y2="108" stroke="${lLabel ? '#ea580c' : '#334155'}" stroke-width="${lLabel ? '2.8' : '2'}"/>
+      <line x1="110" y1="16" x2="110" y2="108" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5,3"/>
+      <line x1="110" y1="108" x2="166" y2="108" stroke="#0d9488" stroke-width="2.4"/>
+      ${hLabel ? `<text x="78" y="68" fill="#dc2626" font-size="12.5" font-weight="700">${hLabel}</text>` : ""}
+      ${rLabel ? `<text x="124" y="102" fill="#0d9488" font-size="12.5" font-weight="700">${rLabel}</text>` : ""}
+      ${lLabel ? `<text x="148" y="58" fill="#ea580c" font-size="12.5" font-weight="700">${lLabel}</text>` : ""}
+    </svg>`;
+  }
+
+  function svgSphereDyn(rLabel, isHemi = false) {
+    if (!isHemi) {
+      return `<svg viewBox="0 0 200 135"><circle cx="100" cy="64" r="46" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.2"/><ellipse cx="100" cy="64" rx="46" ry="14" fill="none" stroke="#818cf8" stroke-width="1.4" stroke-dasharray="4,3"/><line x1="100" y1="64" x2="146" y2="64" stroke="#dc2626" stroke-width="2.6"/><circle cx="100" cy="64" r="3" fill="#dc2626"/><text x="108" y="56" fill="#dc2626" font-size="13" font-weight="700">${rLabel}</text></svg>`;
+    }
+    return `<svg viewBox="0 0 200 135"><path d="M 50,82 A 50,50 0 0,1 150,82 Z" fill="rgba(13,148,136,0.22)" stroke="#0d9488" stroke-width="2.2"/><ellipse cx="100" cy="82" rx="50" ry="15" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><line x1="100" y1="82" x2="150" y2="82" stroke="#dc2626" stroke-width="2.4"/><text x="110" y="75" fill="#dc2626" font-size="13" font-weight="700">${rLabel}</text></svg>`;
+  }
+
+  // ===== STATIC SVG DIAGRAMS =====
+  const SVG = {
+    pyramidVol: svgPyramidDyn("Base area", "h"),
+    pyramidSA: `<svg viewBox="0 0 220 140"><polygon points="45,112 145,112 180,86 80,86" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.6"/><polygon points="112,18 45,112 145,112" fill="rgba(249,115,22,0.28)" stroke="#ea580c" stroke-width="2.2"/><line x1="112" y1="18" x2="180" y2="86" stroke="#334155" stroke-width="1.8"/><line x1="112" y1="18" x2="80" y2="86" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/><text x="64" y="88" fill="#c2410c" font-size="11.5" font-weight="700">Lateral face</text><text x="135" y="127" fill="#4f46e5" font-size="11.5" font-weight="700">Base</text></svg>`,
+    coneVol: svgConeDyn("r", "h", ""),
+    coneSA: svgConeDyn("r", "h", "l"),
+    frustum: `<svg viewBox="0 0 220 140"><line x1="110" y1="12" x2="82" y2="56" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="110" y1="12" x2="138" y2="56" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/><path d="M 82,56 L 52,110 A 58,16 0 0,0 168,110 L 138,56 Z" fill="rgba(79,70,229,0.18)" stroke="#4f46e5" stroke-width="2"/><ellipse cx="110" cy="110" rx="58" ry="16" fill="#e0e7ff" fill-opacity="0.6" stroke="#4f46e5" stroke-width="1.8"/><ellipse cx="110" cy="56" rx="28" ry="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/><line x1="110" y1="56" x2="110" y2="110" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/><text x="116" y="88" fill="#dc2626" font-size="13" font-weight="700" font-style="italic">h</text><text x="148" y="48" fill="#0d9488" font-size="10.5" font-weight="700">Upper base</text></svg>`,
+    sphereOnly: svgSphereDyn("r", false),
+    hemisphereOnly: svgSphereDyn("r", true),
+    similarSolids: `<svg viewBox="0 0 230 135"><ellipse cx="58" cy="105" rx="26" ry="9" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.6"/><line x1="58" y1="52" x2="32" y2="105" stroke="#4f46e5" stroke-width="1.8"/><line x1="58" y1="52" x2="84" y2="105" stroke="#4f46e5" stroke-width="1.8"/><line x1="58" y1="52" x2="58" y2="105" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="3,2"/><text x="63" y="84" fill="#dc2626" font-size="12" font-weight="700">l₁</text><ellipse cx="164" cy="105" rx="44" ry="14" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8"/><line x1="164" y1="18" x2="120" y2="105" stroke="#0d9488" stroke-width="2"/><line x1="164" y1="18" x2="208" y2="105" stroke="#0d9488" stroke-width="2"/><line x1="164" y1="18" x2="164" y2="105" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="4,3"/><text x="170" y="68" fill="#dc2626" font-size="13" font-weight="700">l₂</text><text x="95" y="75" fill="#64748b" font-size="16" font-weight="700">~</text></svg>`,
+    compositeConeHemi: `<svg viewBox="0 0 220 165"><path d="M 110,16 L 64,96 A 46,13 0 0,0 156,96 Z" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="2"/><path d="M 64,96 A 46,46 0 0,0 156,96" fill="rgba(13,148,136,0.22)" stroke="#0d9488" stroke-width="2.2"/><ellipse cx="110" cy="96" rx="46" ry="13" fill="none" stroke="#4f46e5" stroke-width="1.4" stroke-dasharray="4,3"/><line x1="110" y1="16" x2="110" y2="96" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/><line x1="110" y1="96" x2="156" y2="96" stroke="#0d9488" stroke-width="2.4"/><text x="94" y="62" fill="#dc2626" font-size="13" font-weight="700">h</text><text x="128" y="91" fill="#0d9488" font-size="13" font-weight="700">r</text><text x="58" y="155" fill="#0f766e" font-size="11" font-weight="700">Cone + Hemisphere</text></svg>`,
+    circleBasic: `<svg viewBox="0 0 220 135"><circle cx="110" cy="66" r="46" fill="#eef2ff" stroke="#4f46e5" stroke-width="3"/><line x1="110" y1="66" x2="156" y2="66" stroke="#dc2626" stroke-width="2.6"/><circle cx="110" cy="66" r="3.5" fill="#0f172a"/><text x="90" y="60" fill="#0f172a" font-size="11" font-weight="700">Centre O</text><text x="128" y="60" fill="#dc2626" font-size="13" font-weight="700" font-style="italic">r</text><text x="68" y="128" fill="#4f46e5" font-size="11.5" font-weight="700">Circumference (2πr)</text></svg>`,
+    sectorBasic: `<svg viewBox="0 0 220 135"><path d="M 110,104 L 166,104 A 56,56 0 0,0 138,55 Z" fill="rgba(13,148,136,0.22)" stroke="#334155" stroke-width="1.8"/><path d="M 166,104 A 56,56 0 0,0 138,55" fill="none" stroke="#dc2626" stroke-width="3.6"/><circle cx="110" cy="104" r="3" fill="#0f172a"/><text x="124" y="96" fill="#0f766e" font-size="13" font-weight="700">θ</text><text x="132" y="118" fill="#334155" font-size="12" font-weight="700" font-style="italic">r</text><text x="155" y="72" fill="#dc2626" font-size="11.5" font-weight="700">Arc length</text><text x="62" y="60" fill="#0f766e" font-size="11.5" font-weight="700">Sector</text></svg>`,
+    prismBasic: `<svg viewBox="0 0 220 135"><polygon points="40,106 105,106 72,50" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/><polygon points="105,106 175,80 142,24 72,50" fill="rgba(79,70,229,0.12)" stroke="#334155" stroke-width="1.8"/><line x1="40" y1="106" x2="110" y2="80" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/><line x1="110" y1="80" x2="175" y2="80" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/><line x1="110" y1="80" x2="142" y2="24" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/><line x1="105" y1="106" x2="175" y2="80" stroke="#dc2626" stroke-width="2.8"/><text x="142" y="106" fill="#dc2626" font-size="13" font-weight="700" font-style="italic">h</text><text x="50" y="96" fill="#4f46e5" font-size="11" font-weight="700">Base</text></svg>`,
+    cylinderBasic: `<svg viewBox="0 0 220 135"><path d="M 64,34 L 64,104 A 46,14 0 0,0 156,104 L 156,34 Z" fill="rgba(13,148,136,0.16)" stroke="#0d9488" stroke-width="2"/><ellipse cx="110" cy="34" rx="46" ry="14" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/><ellipse cx="110" cy="104" rx="46" ry="14" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="4,3"/><line x1="110" y1="34" x2="156" y2="34" stroke="#4f46e5" stroke-width="2.4"/><line x1="156" y1="34" x2="156" y2="104" stroke="#dc2626" stroke-width="2.6"/><text x="130" y="29" fill="#4f46e5" font-size="13" font-weight="700" font-style="italic">r</text><text x="164" y="74" fill="#dc2626" font-size="13.5" font-weight="700" font-style="italic">h</text></svg>`,
+    sigFig: `<svg viewBox="0 0 236 135"><rect x="8" y="10" width="220" height="114" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="118" y="36" text-anchor="middle" fill="#334155" font-size="14" font-weight="700">125.6637... → <tspan fill="#16a34a">126</tspan></text><text x="118" y="64" text-anchor="middle" fill="#334155" font-size="14" font-weight="700">10.01256... → <tspan fill="#dc2626">10.0</tspan></text><text x="118" y="84" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="700">★ Keep the ".0" (小數後的 0 必須寫出!)</text><text x="118" y="110" text-anchor="middle" fill="#15803d" font-size="11.5" font-weight="700">(cor. to 3 sig. fig.)</text></svg>`,
+    vocabSlant: `<svg viewBox="0 0 220 135"><ellipse cx="110" cy="106" rx="52" ry="16" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/><line x1="110" y1="18" x2="58" y2="106" stroke="#64748b" stroke-width="1.8"/><line x1="110" y1="18" x2="110" y2="106" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="110" y1="106" x2="162" y2="106" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="110" y1="18" x2="162" y2="106" stroke="#dc2626" stroke-width="3.6"/><text x="142" y="58" fill="#dc2626" font-size="13" font-weight="700">Slant height (l)</text></svg>`,
+    vocabCurved: `<svg viewBox="0 0 220 135"><path d="M 110,18 L 56,104 A 54,16 0 0,0 164,104 Z" fill="rgba(13,148,136,0.32)" stroke="#0d9488" stroke-width="2"/><ellipse cx="110" cy="104" rx="54" ry="16" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/><text x="70" y="78" fill="#0f766e" font-size="12" font-weight="700">Curved Surface</text><text x="76" y="110" fill="#94a3b8" font-size="10.5">(Exclude base)</text></svg>`,
+    vocabVertex: `<svg viewBox="0 0 220 135"><polygon points="52,110 144,110 174,88 82,88" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/><line x1="113" y1="24" x2="52" y2="110" stroke="#475569" stroke-width="1.8"/><line x1="113" y1="24" x2="144" y2="110" stroke="#475569" stroke-width="1.8"/><line x1="113" y1="24" x2="174" y2="88" stroke="#475569" stroke-width="1.8"/><line x1="113" y1="24" x2="82" y2="88" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/><circle cx="113" cy="24" r="6" fill="rgba(220,38,38,0.22)"/><circle cx="113" cy="24" r="3.5" fill="#dc2626"/><text x="124" y="28" fill="#dc2626" font-size="13" font-weight="700">Vertex (V)</text></svg>`,
+    vocabPi: `<svg viewBox="0 0 220 130"><rect x="18" y="20" width="84" height="86" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="60" y="56" text-anchor="middle" fill="#15803d" font-size="22" font-weight="700">24π</text><text x="60" y="84" text-anchor="middle" fill="#16a34a" font-size="11.5" font-weight="700">✓ Keep π</text><rect x="118" y="20" width="84" height="86" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/><text x="160" y="56" text-anchor="middle" fill="#dc2626" font-size="19" font-weight="700">75.4</text><text x="160" y="84" text-anchor="middle" fill="#dc2626" font-size="11.5" font-weight="700">✗ Decimal</text></svg>`,
+    exFrustumPyr: `<svg viewBox="0 0 245 180"><line x1="122" y1="16" x2="82" y2="84" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="122" y1="16" x2="152" y2="84" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="122" y1="16" x2="174" y2="68" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="122" y1="16" x2="104" y2="68" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3,3"/><line x1="104" y1="68" x2="80" y2="128" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/><line x1="80" y1="128" x2="200" y2="128" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/><line x1="48" y1="152" x2="80" y2="128" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/><polygon points="82,84 152,84 168,152 48,152" fill="rgba(79,70,229,0.2)" stroke="#4f46e5" stroke-width="2.2"/><polygon points="152,84 174,68 200,128 168,152" fill="rgba(79,70,229,0.32)" stroke="#4f46e5" stroke-width="2.2"/><polygon points="82,84 152,84 174,68 104,68" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.2"/><line x1="122" y1="16" x2="122" y2="76" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/><line x1="122" y1="76" x2="122" y2="140" stroke="#ea580c" stroke-width="2.8"/><circle cx="122" cy="76" r="2.5" fill="#dc2626"/><circle cx="122" cy="140" r="2.5" fill="#ea580c"/><text x="118" y="12" fill="#334155" font-size="12" font-weight="700">V</text><text x="128" y="50" fill="#dc2626" font-size="11.5" font-weight="700">12 cm</text><text x="128" y="114" fill="#ea580c" font-size="11.5" font-weight="700">3 cm</text><text x="102" y="80" fill="#0f766e" font-size="11" font-weight="700">8 cm</text><text x="82" y="169" fill="#4f46e5" font-size="12" font-weight="700">10 cm (square)</text></svg>`,
+    exFrustumConeVol: `<svg viewBox="0 0 240 175"><line x1="120" y1="14" x2="88" y2="78" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="120" y1="14" x2="152" y2="78" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/><path d="M 88,78 L 54,146 A 66,18 0 0,0 186,146 L 152,78 Z" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="2"/><ellipse cx="120" cy="146" rx="66" ry="18" fill="#e0e7ff" fill-opacity="0.6" stroke="#4f46e5" stroke-width="1.8"/><ellipse cx="120" cy="78" rx="32" ry="9" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/><line x1="120" y1="14" x2="120" y2="146" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/><line x1="120" y1="78" x2="152" y2="78" stroke="#0d9488" stroke-width="2.5"/><line x1="120" y1="146" x2="186" y2="146" stroke="#4f46e5" stroke-width="2.5"/><text x="116" y="11" fill="#334155" font-size="12" font-weight="700">V</text><text x="108" y="81" fill="#334155" font-size="11" font-weight="700">P</text><text x="108" y="149" fill="#334155" font-size="11" font-weight="700">Q</text><text x="155" y="81" fill="#0d9488" font-size="11" font-weight="700">C</text><text x="190" y="149" fill="#4f46e5" font-size="11" font-weight="700">B</text><text x="90" y="52" fill="#dc2626" font-size="11.5" font-weight="700">x cm</text><text x="82" y="116" fill="#dc2626" font-size="11.5" font-weight="700">15 cm</text><text x="128" y="73" fill="#0d9488" font-size="11" font-weight="700">8 cm</text><text x="142" y="141" fill="#4f46e5" font-size="11.5" font-weight="700">16 cm</text></svg>`,
+    exFrustumConeSA: `<svg viewBox="0 0 240 175"><line x1="120" y1="14" x2="86" y2="86" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="120" y1="14" x2="154" y2="86" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="4,2"/><path d="M 86,86 L 60,144 A 60,16 0 0,0 180,144 L 154,86 Z" fill="rgba(13,148,136,0.18)" stroke="#0d9488" stroke-width="2"/><ellipse cx="120" cy="144" rx="60" ry="16" fill="#fef3c7" fill-opacity="0.7" stroke="#d97706" stroke-width="1.8"/><ellipse cx="120" cy="86" rx="34" ry="9" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/><line x1="154" y1="86" x2="180" y2="144" stroke="#ea580c" stroke-width="3"/><line x1="120" y1="14" x2="120" y2="144" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/><line x1="120" y1="86" x2="154" y2="86" stroke="#4f46e5" stroke-width="2"/><line x1="120" y1="144" x2="180" y2="144" stroke="#4f46e5" stroke-width="2"/><text x="116" y="11" fill="#334155" font-size="12" font-weight="700">V</text><text x="157" y="86" fill="#ea580c" font-size="11" font-weight="700">A</text><text x="184" y="146" fill="#ea580c" font-size="11" font-weight="700">C</text><text x="70" y="54" fill="#dc2626" font-size="10.5" font-weight="700">VM = 24</text><text x="64" y="120" fill="#dc2626" font-size="10.5" font-weight="700">VN = 36</text><text x="128" y="81" fill="#4f46e5" font-size="10.5" font-weight="700">10 cm</text><text x="138" y="139" fill="#4f46e5" font-size="11" font-weight="700">15 cm</text></svg>`,
+    dse2024P1Q13: `<svg viewBox="0 0 260 185" style="font-family: 'Times New Roman', serif;"><line x1="115" y1="16" x2="96" y2="100" stroke="#111" stroke-width="1" stroke-dasharray="4,3"/><line x1="96" y1="100" x2="86" y2="128" stroke="#111" stroke-width="1" stroke-dasharray="4,3"/><line x1="86" y1="128" x2="196" y2="128" stroke="#111" stroke-width="1" stroke-dasharray="4,3"/><line x1="46" y1="156" x2="86" y2="128" stroke="#111" stroke-width="1" stroke-dasharray="4,3"/><line x1="96" y1="100" x2="178" y2="100" stroke="#111" stroke-width="1" stroke-dasharray="4,3"/><line x1="66" y1="121" x2="96" y2="100" stroke="#111" stroke-width="1" stroke-dasharray="4,3"/><line x1="115" y1="16" x2="46" y2="156" stroke="#111" stroke-width="1.5"/><line x1="115" y1="16" x2="156" y2="156" stroke="#111" stroke-width="1.5"/><line x1="115" y1="16" x2="196" y2="128" stroke="#111" stroke-width="1.5"/><line x1="46" y1="156" x2="156" y2="156" stroke="#111" stroke-width="1.5"/><line x1="156" y1="156" x2="196" y2="128" stroke="#111" stroke-width="1.5"/><line x1="66" y1="121" x2="148" y2="121" stroke="#111" stroke-width="1.5"/><line x1="148" y1="121" x2="178" y2="100" stroke="#111" stroke-width="1.5"/><line x1="212" y1="16" x2="212" y2="110" stroke="#111" stroke-width="1"/><line x1="208" y1="16" x2="216" y2="16" stroke="#111" stroke-width="1"/><line x1="208" y1="110" x2="216" y2="110" stroke="#111" stroke-width="1"/><text x="218" y="68" fill="#111" font-size="12">18 cm</text><line x1="212" y1="110" x2="212" y2="142" stroke="#111" stroke-width="1"/><line x1="208" y1="142" x2="216" y2="142" stroke="#111" stroke-width="1"/><text x="218" y="130" fill="#111" font-size="12">6 cm</text><text x="108" y="88" fill="#111" font-size="14" font-style="italic" font-weight="700">Y</text><text x="108" y="144" fill="#111" font-size="14" font-style="italic" font-weight="700">X</text><text x="86" y="173" fill="#111" font-size="12">64 cm</text></svg>`,
+    dseConeRecast: `<svg viewBox="0 0 250 175" style="font-family: 'Times New Roman', serif;"><ellipse cx="75" cy="40" rx="46" ry="13" fill="none" stroke="#111" stroke-width="1.5"/><line x1="29" y1="40" x2="75" y2="148" stroke="#111" stroke-width="1.5"/><line x1="121" y1="40" x2="75" y2="148" stroke="#111" stroke-width="1.5"/><line x1="75" y1="40" x2="75" y2="148" stroke="#111" stroke-width="1" stroke-dasharray="4,3"/><line x1="75" y1="40" x2="121" y2="40" stroke="#111" stroke-width="1"/><text x="90" y="34" fill="#111" font-size="11.5">12 cm</text><text x="80" y="102" fill="#111" font-size="11.5">16 cm</text><circle cx="192" cy="96" r="34" fill="none" stroke="#111" stroke-width="1.5"/><ellipse cx="192" cy="96" rx="34" ry="10" fill="none" stroke="#111" stroke-width="1" stroke-dasharray="3,3"/><line x1="192" y1="96" x2="226" y2="96" stroke="#111" stroke-width="1.2"/><text x="196" y="89" fill="#111" font-size="11.5">6 cm</text></svg>`,
+    dse2020P2Q18: `<svg viewBox="0 0 270 175" style="font-family: 'Times New Roman', serif;"><polygon points="36,30 182,30 158,124 12,124" fill="none" stroke="#111" stroke-width="1.5"/><line x1="158" y1="124" x2="246" y2="124" stroke="#111" stroke-width="1.5"/><line x1="140" y1="30" x2="246" y2="124" stroke="#111" stroke-width="1.5"/><line x1="36" y1="30" x2="158" y2="124" stroke="#111" stroke-width="1.5"/><line x1="12" y1="124" x2="174" y2="60" stroke="#111" stroke-width="1.5"/><text x="26" y="24" fill="#111" font-size="14" font-style="italic">D</text><text x="136" y="22" fill="#111" font-size="14" font-style="italic">E</text><text x="186" y="26" fill="#111" font-size="14" font-style="italic">A</text><text x="4" y="138" fill="#111" font-size="14" font-style="italic">C</text><text x="154" y="140" fill="#111" font-size="14" font-style="italic">B</text><text x="249" y="136" fill="#111" font-size="14" font-style="italic">F</text><text x="180" y="61" fill="#111" font-size="14" font-style="italic">G</text><text x="108" y="102" fill="#111" font-size="14" font-style="italic">H</text></svg>`,
+    dseP2Trapezium: `<svg viewBox="0 0 230 155" style="font-family: 'Times New Roman', serif;"><polygon points="115,16 36,136 194,136" fill="none" stroke="#111" stroke-width="1.5"/><line x1="89" y1="56" x2="141" y2="56" stroke="#111" stroke-width="1.5"/><line x1="62" y1="96" x2="168" y2="96" stroke="#111" stroke-width="1.5"/><text x="111" y="12" fill="#111" font-size="13" font-style="italic">O</text><text x="74" y="58" fill="#111" font-size="13" font-style="italic">P</text><text x="48" y="98" fill="#111" font-size="13" font-style="italic">Q</text><text x="22" y="140" fill="#111" font-size="13" font-style="italic">R</text><text x="146" y="58" fill="#111" font-size="13" font-style="italic">U</text><text x="173" y="98" fill="#111" font-size="13" font-style="italic">T</text><text x="199" y="140" fill="#111" font-size="13" font-style="italic">S</text></svg>`
+  };
+
+  // ===== TOPIC-FILTERED ADAPTIVE CALCULATION QUIZ GENERATOR (WITH DIAGRAMS ON EVERY QUESTION!) =====
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  let currentCalcTopic = "7.1";
+  const topicLevels = { "7.1": 1, "7.2": 1, "7.3": 1, "7.4": 1, "7.5": 1, "7.6": 1, "all": 1 };
+  const topicNames = { "7.1": "7.1 Pyramids", "7.2": "7.2 Cones", "7.3": "7.3 Frustums", "7.4": "7.4 Spheres", "7.5": "7.5 Similar Solids", "7.6": "7.6 Applications", "all": "All Mixed (7.1–7.6)" };
+
+  function fmt3sf(val) {
+    const s = val.toPrecision(3);
+    return s.includes('e') ? String(Number(s)) : s;
+  }
+
+  function makeQ71(level, variant) {
+    const mult = level === 1 ? 1 : (level === 2 ? 2 : 3);
+    if (variant === 0) {
+      const s = pick([6, 9, 12]), h = pick([5, 7, 10]) * (level > 1 ? 2 : 1), v = (s * s * h) / 3;
+      return { tag: "7.1 Volume (Square)", qSvg: svgPyramidDyn(`Square: ${s}×${s} cm`, `h = ${h} cm`), q: `Find the <strong>volume</strong> of the right square pyramid shown (in $\\text{cm}^3$, omit units).`, zh: `求圖中正方形底直立角錐體的體積。`, placeholder: "Enter a number...", accepted: [String(v)], displayAns: `$V = \\frac{1}{3} \\times ${s}^2 \\times ${h} = ${v}\\text{ cm}^3$`, hintSvg: SVG.pyramidVol, hint: `Use $V = \\frac{1}{3} \\times \\text{Base area} \\times h$.`, hintZh: `使用 $V = \\frac{1}{3} \\times \\text{底面積} \\times h$。` };
+    }
+    if (variant === 1) {
+      const l = pick([6, 8, 10]), w = pick([6, 9]), h = pick([5, 8, 10]), v = (l * w * h) / 3;
+      return { tag: "7.1 Volume (Rect)", qSvg: svgPyramidDyn(`Rect: ${l}×${w} cm`, `h = ${h} cm`), q: `A right pyramid has a rectangular base of $${l}\\text{ cm} \\times ${w}\\text{ cm}$ and height $${h}\\text{ cm}$. Find its <strong>volume</strong> in $\\text{cm}^3$.`, zh: `長方形底（$${l}\\text{ cm} \\times ${w}\\text{ cm}$）角錐體高 $${h}\\text{ cm}$，求體積。`, placeholder: "Enter a number...", accepted: [String(v)], displayAns: `$V = \\frac{1}{3}(${l} \\times ${w})(${h}) = ${v}\\text{ cm}^3$`, hintSvg: SVG.pyramidVol, hint: `Base area $= ${l} \\times ${w}$.`, hintZh: `先求長方形底面積，再乘高除 3。` };
+    }
+    if (variant === 2) {
+      const ba = pick([24, 36, 48, 60]), h = pick([5, 7, 9, 11]) + (level - 1) * 2, v = (ba * h) / 3;
+      return { tag: "7.1 Find Height (Unknown)", qSvg: svgPyramidDyn(`Base area = ${ba} cm²`, `h = ?`), q: `The volume of the pyramid shown is $${v}\\text{ cm}^3$ and its base area is $${ba}\\text{ cm}^2$. Find its <strong>height $h$</strong> in $\\text{cm}$.`, zh: `圖中角錐體體積為 $${v}\\text{ cm}^3$，底面積為 $${ba}\\text{ cm}^2$，求高 $h$。`, placeholder: "Enter height h...", accepted: [String(h)], displayAns: `$\\frac{1}{3}(${ba})h = ${v} \\implies h = ${h}\\text{ cm}$`, hintSvg: SVG.pyramidVol, hint: `Solve $\\frac{1}{3} \\times ${ba} \\times h = ${v}$.`, hintZh: `代入體積公式設立方程反求 $h$。` };
+    }
+    if (variant === 3) {
+      const s = pick([6, 8, 10, 12]), sl = pick([5, 7, 9, 13]), tsa = s * s + 4 * (0.5 * s * sl);
+      return { tag: "7.1 Total Surface Area", qSvg: SVG.pyramidSA, q: `A right pyramid has a square base of side $${s}\\text{ cm}$. The slant height (height of each triangular lateral face) is $${sl}\\text{ cm}$. Find its <strong>total surface area</strong> in $\\text{cm}^2$.`, zh: `正方形底（邊長 $${s}\\text{ cm}$）直立角錐體，每個三角形側面的高為 $${sl}\\text{ cm}$，求總表面面積。`, placeholder: "Enter a number...", accepted: [String(tsa)], displayAns: `$${s}^2 + 4 \\times \\frac{1}{2}(${s})(${sl}) = ${tsa}\\text{ cm}^2$`, hintSvg: SVG.pyramidSA, hint: `Add the square base ($${s}^2$) and 4 identical triangular faces.`, hintZh: `正方形底面積加 4 個三角形側面面積。` };
+    }
+    const ba = pick([30, 45, 54, 72]), h = pick([6, 9, 12]), v = (ba * h) / 3;
+    return { tag: "7.1 Find Base Area (Unknown)", qSvg: svgPyramidDyn(`Base area = ?`, `h = ${h} cm`), q: `The volume of a pyramid of height $${h}\\text{ cm}$ is $${v}\\text{ cm}^3$. Find its <strong>base area</strong> in $\\text{cm}^2$.`, zh: `高為 $${h}\\text{ cm}$ 的角錐體體積為 $${v}\\text{ cm}^3$，求底面積。`, placeholder: "Enter base area...", accepted: [String(ba)], displayAns: `$\\frac{1}{3} \\times \\text{Base area} \\times ${h} = ${v} \\implies \\text{Base area} = ${ba}\\text{ cm}^2$`, hintSvg: SVG.pyramidVol, hint: `Solve $\\frac{1}{3} \\times B \\times ${h} = ${v}$.`, hintZh: `將體積乘 3 再除以高 $${h}$。` };
+  }
+
+  function makeQ72(level, variant) {
+    const [r, h, l] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15]]);
+    if (variant === 0) {
+      const v = (r * r * h) / 3;
+      return { tag: "7.2 Volume (in terms of π)", qSvg: svgConeDyn(`r = ${r}`, `h = ${h}`, ""), q: `Find the <strong>volume</strong> of the right circular cone shown <strong>in terms of $\\pi$</strong> (omit units).`, zh: `求圖中直立圓錐體的體積（以 $\\pi$ 表示）。`, placeholder: "Answer in terms of π...", accepted: [`${v}π`, `${v}*π`], displayAns: `$V = \\frac{1}{3}\\pi(${r})^2(${h}) = ${v}\\pi\\text{ cm}^3$`, hintSvg: SVG.coneVol, hint: `Use $V = \\frac{1}{3}\\pi r^2 h$.`, hintZh: `使用 $V = \\frac{1}{3}\\pi r^2 h$。` };
+    }
+    if (variant === 1) {
+      const csaExact = Math.PI * r * l, csa3sf = fmt3sf(csaExact);
+      return { tag: "7.2 Curved Surface Area (3 sig. fig.)", qSvg: svgConeDyn(`r = ${r}`, "", `l = ${l}`), q: `Find the <strong>curved surface area</strong> of the cone shown, <strong>correct to 3 significant figures</strong> (omit units).`, zh: `求圖中圓錐體的曲面面積（準確至三位有效數字）。`, placeholder: "Enter decimal (3 sig. fig.)...", accepted: [csa3sf], displayAns: `$\\pi(${r})(${l}) \\approx ${csaExact.toFixed(2)} = ${csa3sf}\\text{ cm}^2$`, hintSvg: SVG.coneSA, hint: `Calculate $\\pi \\times ${r} \\times ${l}$ and round to 3 sig. fig.`, hintZh: `計算 $\\pi r l$ 並準確至三位有效數字。` };
+    }
+    if (variant === 2) {
+      const tsa = r * l + r * r;
+      return { tag: "7.2 Total Surface Area (in terms of π)", qSvg: svgConeDyn(`r = ${r}`, `h = ${h}`, `l = ?`), q: `Find the <strong>total surface area</strong> of the cone shown <strong>in terms of $\\pi$</strong> (omit units).`, zh: `求圖中圓錐體的總表面面積（以 $\\pi$ 表示）。`, placeholder: "Answer in terms of π...", accepted: [`${tsa}π`, `${tsa}*π`], displayAns: `$l = ${l}$; $\\pi(${r})(${l}) + \\pi(${r})^2 = ${tsa}\\pi\\text{ cm}^2$`, hintSvg: SVG.coneSA, hint: `Find $l = \\sqrt{r^2+h^2}$ first, then $\\pi r l + \\pi r^2$.`, hintZh: `先用畢氏定理求斜高 $l$，再加底圓面積。` };
+    }
+    if (variant === 3) {
+      const v = (r * r * h) / 3;
+      return { tag: "7.2 Find Height (Unknown)", qSvg: svgConeDyn(`r = ${r}`, `h = ?`, ""), q: `The volume of the cone shown is $${v}\\pi\\text{ cm}^3$ and its base radius is $${r}\\text{ cm}$. Find its <strong>height $h$</strong>.`, zh: `圖中圓錐體積為 $${v}\\pi\\text{ cm}^3$、底半徑 $${r}\\text{ cm}$，求高 $h$。`, placeholder: "Enter height h...", accepted: [String(h)], displayAns: `$\\frac{1}{3}\\pi(${r})^2 h = ${v}\\pi \\implies h = ${h}\\text{ cm}$`, hintSvg: SVG.coneVol, hint: `Cancel $\\pi$ and solve for $h$.`, hintZh: `兩邊消去 $\\pi$ 後解出 $h$。` };
+    }
+    const csa = r * l;
+    return { tag: "7.2 Find Radius (Unknown)", qSvg: svgConeDyn(`r = ?`, "", `l = ${l}`), q: `The <strong>curved surface area</strong> of the cone shown is $${csa}\\pi\\text{ cm}^2$ and its slant height is $${l}\\text{ cm}$. Find its <strong>base radius $r$</strong>.`, zh: `圖中圓錐曲面面積為 $${csa}\\pi\\text{ cm}^2$、斜高 $${l}\\text{ cm}$，求底半徑 $r$。`, placeholder: "Enter radius r...", accepted: [String(r)], displayAns: `$\\pi r(${l}) = ${csa}\\pi \\implies r = ${r}\\text{ cm}$`, hintSvg: SVG.coneSA, hint: `Solve $\\pi r l = ${csa}\\pi$.`, hintZh: `代入 $\\pi r l = ${csa}\\pi$ 反求 $r$。` };
+  }
+
+  function makeQ73(level, variant) {
+    const r1 = pick([3, 6]), r2 = r1 * 2, h1 = pick([4, 5]), h2 = h1 * 2, vPi = (r2*r2*h2 - r1*r1*h1)/3;
+    if (variant === 0) {
+      return { tag: "7.3 Pyramid Frustum Volume", qSvg: SVG.exFrustumPyr, q: `A frustum of a square pyramid has upper base side $8\\text{ cm}$ and lower base side $10\\text{ cm}$. The removed top pyramid has height $12\\text{ cm}$ and total height is $15\\text{ cm}$. Find the <strong>volume</strong> in $\\text{cm}^3$.`, zh: `正方形底角錐平截頭體上底邊長 $8\\text{ cm}$、下底 $10\\text{ cm}$，小角錐高 $12\\text{ cm}$、大角錐高 $15\\text{ cm}$，求體積。`, placeholder: "Enter a number...", accepted: ["244"], displayAns: `$\\frac{1}{3}(10^2)(15) - \\frac{1}{3}(8^2)(12) = 500 - 256 = 244\\text{ cm}^3$`, hintSvg: SVG.exFrustumPyr, hint: `Compute $V_{\\text{larger}} - V_{\\text{smaller}}$.`, hintZh: `大角錐體積減小角錐體積。` };
+    }
+    if (variant === 1) {
+      return { tag: "7.3 Cone Frustum (in terms of π)", qSvg: SVG.frustum, q: `A cone frustum has upper radius $${r1}\\text{ cm}$ (top cone height $${h1}\\text{ cm}$) and lower radius $${r2}\\text{ cm}$ (whole cone height $${h2}\\text{ cm}$). Find its <strong>volume in terms of $\\pi$</strong>.`, zh: `圓錐平截頭體上底半徑 $${r1}\\text{ cm}$（小高 $${h1}\\text{ cm}$）、下底 $${r2}\\text{ cm}$（大高 $${h2}\\text{ cm}$），求體積（以 $\\pi$ 表示）。`, placeholder: "Answer in terms of π...", accepted: [`${vPi}π`, `${vPi}*π`], displayAns: `$\\frac{1}{3}\\pi(${r2})^2(${h2}) - \\frac{1}{3}\\pi(${r1})^2(${h1}) = ${vPi}\\pi\\text{ cm}^3$`, hintSvg: SVG.exFrustumConeVol, hint: `Subtract smaller cone volume from larger cone.`, hintZh: `大圓錐體積減小圓錐體積。` };
+    }
+    if (variant === 2) {
+      const vExact = vPi * Math.PI, v3sf = fmt3sf(vExact);
+      return { tag: "7.3 Cone Frustum (3 sig. fig.)", qSvg: SVG.frustum, q: `A cone frustum has upper radius $${r1}\\text{ cm}$ (top cone height $${h1}\\text{ cm}$) and lower radius $${r2}\\text{ cm}$ (whole cone height $${h2}\\text{ cm}$). Find its <strong>volume, correct to 3 significant figures</strong>.`, zh: `圓錐平截頭體上底半徑 $${r1}\\text{ cm}$（小高 $${h1}\\text{ cm}$）、下底 $${r2}\\text{ cm}$（大高 $${h2}\\text{ cm}$），求體積（準確至三位有效數字）。`, placeholder: "Enter decimal (3 sig. fig.)...", accepted: [v3sf], displayAns: `$${vPi}\\pi \\approx ${vExact.toFixed(2)} = ${v3sf}\\text{ cm}^3$`, hintSvg: SVG.sigFig, hint: `Evaluate $${vPi} \\times \\pi$ and round to 3 sig. fig.`, hintZh: `先求以 $\\pi$ 表示的體積，再按計算機準確至三位有效數字。` };
+    }
+    if (variant === 3) {
+      return { tag: "7.3 Curved Surface Area (in terms of π)", qSvg: SVG.exFrustumConeSA, q: `A cone frustum has upper radius $10\\text{ cm}$ (top slant height $26\\text{ cm}$) and lower radius $15\\text{ cm}$ (whole slant height $39\\text{ cm}$). Find its <strong>curved surface area in terms of $\\pi$</strong>.`, zh: `圓錐平截頭體上底半徑 $10\\text{ cm}$（小斜高 $26\\text{ cm}$）、下底 $15\\text{ cm}$（大斜高 $39\\text{ cm}$），求曲面面積（以 $\\pi$ 表示）。`, placeholder: "Answer in terms of π...", accepted: ["325π", "325*π"], displayAns: `$\\pi(15)(39) - \\pi(10)(26) = 585\\pi - 260\\pi = 325\\pi\\text{ cm}^2$`, hintSvg: SVG.exFrustumConeSA, hint: `Larger curved surface ($\\pi R L$) minus smaller curved surface ($\\pi r l$).`, hintZh: `大圓錐曲面減小圓錐曲面。` };
+    }
+    return { tag: "7.3 Total Surface Area (in terms of π)", qSvg: SVG.exFrustumConeSA, q: `For the cone frustum in Q4 (upper radius $10\\text{ cm}$, lower radius $15\\text{ cm}$, curved surface area $325\\pi\\text{ cm}^2$), find its <strong>total surface area in terms of $\\pi$</strong>.`, zh: `承上題（上底半徑 $10\\text{ cm}$、下底 $15\\text{ cm}$、曲面面積 $325\\pi\\text{ cm}^2$），求平截頭體的<strong>總表面面積</strong>（以 $\\pi$ 表示）。`, placeholder: "Answer in terms of π...", accepted: ["650π", "650*π"], displayAns: `$325\\pi + \\pi(10)^2 + \\pi(15)^2 = 650\\pi\\text{ cm}^2$`, hintSvg: SVG.exFrustumConeSA, hint: `Add BOTH upper base ($\\pi(10)^2$) and lower base ($\\pi(15)^2$)!`, hintZh: `曲面面積加上底圓及下底圓面積！` };
+  }
+
+  function makeQ74(level, variant) {
+    const r = pick([3, 6, 9]);
+    if (variant === 0) {
+      const vPi = (4 * r * r * r) / 3;
+      return { tag: "7.4 Sphere Volume (in terms of π)", qSvg: svgSphereDyn(`r = ${r}`, false), q: `Find the <strong>volume</strong> of the sphere shown <strong>in terms of $\\pi$</strong>.`, zh: `求圖中球體的體積（以 $\\pi$ 表示）。`, placeholder: "Answer in terms of π...", accepted: [`${vPi}π`, `${vPi}*π`], displayAns: `$\\frac{4}{3}\\pi(${r})^3 = ${vPi}\\pi\\text{ cm}^3$`, hintSvg: SVG.sphereOnly, hint: `Use $V = \\frac{4}{3}\\pi r^3$.`, hintZh: `使用 $\\frac{4}{3}\\pi r^3$。` };
+    }
+    if (variant === 1) {
+      const r2 = pick([4, 5, 7]), saExact = 4 * Math.PI * r2 * r2, sa3sf = fmt3sf(saExact);
+      return { tag: "7.4 Sphere Surface Area (3 sig. fig.)", qSvg: svgSphereDyn(`r = ${r2}`, false), q: `Find the <strong>surface area</strong> of the sphere shown, <strong>correct to 3 significant figures</strong>.`, zh: `求圖中球體的表面面積（準確至三位有效數字）。`, placeholder: "Enter decimal (3 sig. fig.)...", accepted: [sa3sf], displayAns: `$4\\pi(${r2})^2 \\approx ${saExact.toFixed(2)} = ${sa3sf}\\text{ cm}^2$`, hintSvg: SVG.sigFig, hint: `Calculate $4 \\times \\pi \\times ${r2}^2$ and round to 3 sig. fig.`, hintZh: `計算 $4\\pi r^2$ 並準確至三位有效數字。` };
+    }
+    if (variant === 2) {
+      const r3 = pick([4, 5, 6]);
+      return { tag: "7.4 Hemisphere Total Surface Area", qSvg: svgSphereDyn(`r = ${r3}`, true), q: `Find the <strong>total surface area</strong> of the solid hemisphere shown <strong>in terms of $\\pi$</strong>.`, zh: `求圖中實心半球體的總表面面積（以 $\\pi$ 表示）。`, placeholder: "Answer in terms of π...", accepted: [`${3*r3*r3}π`, `${3*r3*r3}*π`], displayAns: `$2\\pi(${r3})^2 + \\pi(${r3})^2 = ${3*r3*r3}\\pi\\text{ cm}^2$`, hintSvg: SVG.hemisphereOnly, hint: `Curved surface ($2\\pi r^2$) + flat base ($\\pi r^2$) $= 3\\pi r^2$.`, hintZh: `記得加上底部圓形平面！` };
+    }
+    if (variant === 3) {
+      const r4 = pick([4, 5, 6, 7]);
+      return { tag: "7.4 Find Radius (Sphere)", qSvg: svgSphereDyn(`r = ?`, false), q: `The <strong>surface area</strong> of the sphere shown is $${4*r4*r4}\\pi\\text{ cm}^2$. Find its <strong>radius $r$</strong>.`, zh: `圖中球體表面面積為 $${4*r4*r4}\\pi\\text{ cm}^2$，求半徑 $r$。`, placeholder: "Enter radius r...", accepted: [String(r4)], displayAns: `$4\\pi r^2 = ${4*r4*r4}\\pi \\implies r = ${r4}\\text{ cm}$`, hintSvg: SVG.sphereOnly, hint: `Divide by $4\\pi$, then take the square root.`, hintZh: `除以 $4\\pi$ 再開方。` };
+    }
+    const r5 = pick([3, 4, 5, 6]);
+    return { tag: "7.4 Find Radius (Hemisphere)", qSvg: svgSphereDyn(`r = ?`, true), q: `The <strong>total surface area</strong> of the solid hemisphere shown is $${3*r5*r5}\\pi\\text{ cm}^2$. Find its <strong>radius $r$</strong>.`, zh: `圖中實心半球體總表面面積為 $${3*r5*r5}\\pi\\text{ cm}^2$，求半徑 $r$。`, placeholder: "Enter radius r...", accepted: [String(r5)], displayAns: `$3\\pi r^2 = ${3*r5*r5}\\pi \\implies r = ${r5}\\text{ cm}$`, hintSvg: SVG.hemisphereOnly, hint: `Solve $3\\pi r^2 = ${3*r5*r5}\\pi$.`, hintZh: `解方程 $3\\pi r^2 = ${3*r5*r5}\\pi$。` };
+  }
+
+  function makeQ75(level, variant) {
+    const [a, b] = pick([[2, 3], [2, 5], [3, 4]]), k = pick([2, 3, 4]);
+    if (variant === 0) return { tag: "7.5 Area Ratio", qSvg: SVG.similarSolids, q: `Two similar cones have heights in ratio $${a}:${b}$. If the smaller total surface area is $${a*a*k}\\text{ cm}^2$, find the <strong>larger total surface area</strong>.`, zh: `兩相似圓錐高之比 $${a}:${b}$，小總表面面積 $${a*a*k}\\text{ cm}^2$，求大總表面面積。`, placeholder: "Enter a number...", accepted: [String(b*b*k)], displayAns: `$${b*b*k}\\text{ cm}^2$`, hintSvg: SVG.similarSolids, hint: `Area ratio $= (\\frac{${a}}{${b}})^2$.`, hintZh: `面積比等於長度比平方。` };
+    if (variant === 1) return { tag: "7.5 Volume Ratio", qSvg: SVG.similarSolids, q: `Two similar cones have radii in ratio $${a}:${b}$. If the smaller volume is $${a*a*a*k}\\text{ cm}^3$, find the <strong>larger volume</strong>.`, zh: `兩相似圓錐半徑比 $${a}:${b}$，小體積 $${a*a*a*k}\\text{ cm}^3$，求大體積。`, placeholder: "Enter a number...", accepted: [String(b*b*b*k)], displayAns: `$${b*b*b*k}\\text{ cm}^3$`, hintSvg: SVG.similarSolids, hint: `Volume ratio $= (\\frac{${a}}{${b}})^3$.`, hintZh: `體積比等於長度比立方。` };
+    if (variant === 2) return { tag: "7.5 Find Unknown Height (from Area)", qSvg: SVG.similarSolids, q: `Two similar cones have surface areas $${a*a*k}\\text{ cm}^2$ and $${b*b*k}\\text{ cm}^2$. If the smaller height is $${a*2}\\text{ cm}$, find the <strong>larger height</strong>.`, zh: `兩相似圓錐表面面積為 $${a*a*k}$ 及 $${b*b*k}\\text{ cm}^2$，小高 $${a*2}\\text{ cm}$，求大高。`, placeholder: "Enter height...", accepted: [String(b*2)], displayAns: `$\\frac{${a*2}}{h} = \\sqrt{\\frac{${a*a}}{${b*b}}} \\implies h = ${b*2}\\text{ cm}$`, hintSvg: SVG.similarSolids, hint: `Take the square root of the area ratio!`, hintZh: `將面積比開方得長度比！` };
+    if (variant === 3) return { tag: "7.5 Find Unknown Radius (from Volume)", qSvg: SVG.similarSolids, q: `Two similar cones have volumes $${a*a*a}\\text{ cm}^3$ and $${b*b*b}\\text{ cm}^3$. If the smaller radius is $${a*3}\\text{ cm}$, find the <strong>larger radius</strong>.`, zh: `兩相似圓錐體積為 $${a*a*a}$ 及 $${b*b*b}\\text{ cm}^3$，小半徑 $${a*3}\\text{ cm}$，求大半徑。`, placeholder: "Enter radius...", accepted: [String(b*3)], displayAns: `$\\frac{${a*3}}{r} = \\sqrt[3]{\\frac{${a*a*a}}{${b*b*b}}} \\implies r = ${b*3}\\text{ cm}$`, hintSvg: SVG.similarSolids, hint: `Take the cube root of the volume ratio!`, hintZh: `將體積比開立方得長度比！` };
+    return { tag: "7.5 Find Smaller Volume", qSvg: SVG.similarSolids, q: `Two similar pyramids have heights $${a}\\text{ cm}$ and $${b}\\text{ cm}$. If the larger volume is $${b*b*b*2}\\text{ cm}^3$, find the <strong>smaller volume</strong>.`, zh: `兩相似角錐高 $${a}\\text{ cm}$ 及 $${b}\\text{ cm}$，大體積 $${b*b*b*2}\\text{ cm}^3$，求小體積。`, placeholder: "Enter volume...", accepted: [String(a*a*a*2)], displayAns: `$${a*a*a*2}\\text{ cm}^3$`, hintSvg: SVG.similarSolids, hint: `Use $(\\frac{${a}}{${b}})^3$.`, hintZh: `運用體積比公式。` };
+  }
+
+  function makeQ76(level, variant) {
+    const r = pick([3, 6]), h = pick([6, 9, 12]), vHemi = (2 * r * r * r) / 3, vCone = (r * r * h) / 3, vTot = vHemi + vCone;
+    if (variant === 0) return { tag: "7.6 Composite Volume (in terms of π)", qSvg: SVG.compositeConeHemi, q: `A solid is formed by a cone ($r=${r}\\text{ cm}, h=${h}\\text{ cm}$) and a hemisphere of the same radius. Find its <strong>total volume in terms of $\\pi$</strong>.`, zh: `圓錐（$r=${r}, h=${h}$）加同半徑半球體，求總體積（以 $\\pi$ 表示）。`, placeholder: "Answer in terms of π...", accepted: [`${vTot}π`, `${vTot}*π`], displayAns: `$${vTot}\\pi\\text{ cm}^3$`, hintSvg: SVG.compositeConeHemi, hint: `Add $V_{\\text{cone}} + V_{\\text{hemisphere}}$.`, hintZh: `圓錐體積加半球體積。` };
+    if (variant === 1) {
+      const saExact = Math.PI * 3 * 5 + 2 * Math.PI * 9, sa3sf = fmt3sf(saExact);
+      return { tag: "7.6 Composite Surface Area (3 sig. fig.)", qSvg: SVG.compositeConeHemi, q: `A solid toy is formed by a cone ($r=3\\text{ cm}, h=4\\text{ cm}$) joined to a hemisphere ($r=3\\text{ cm}$). Find its <strong>total surface area, correct to 3 significant figures</strong>.`, zh: `圓錐（$r=3, h=4$）與半球體（$r=3$）相接，求總表面面積（準確至三位有效數字）。`, placeholder: "Enter decimal (3 sig. fig.)...", accepted: [sa3sf], displayAns: `$\\pi(3)(5) + 2\\pi(3)^2 = 33\\pi \\approx ${sa3sf}\\text{ cm}^2$`, hintSvg: SVG.compositeConeHemi, hint: `Cone curved surface ($\\pi r l$) + hemisphere curved surface ($2\\pi r^2$). Do NOT include the hidden middle circle!`, hintZh: `圓錐曲面加半球曲面（中間相接的圓面藏在內部，不要加！）。` };
+    }
+    if (variant === 2) return { tag: "7.6 Find Unknown Height (Composite)", qSvg: SVG.compositeConeHemi, q: `A composite solid (cone + hemisphere, both $r=${r}\\text{ cm}$) has total volume $${vTot}\\pi\\text{ cm}^3$. Find the <strong>height $h$</strong> of the cone.`, zh: `圓錐加半球體（$r=${r}$）總體積為 $${vTot}\\pi\\text{ cm}^3$，求圓錐高 $h$。`, placeholder: "Enter height h...", accepted: [String(h)], displayAns: `$h = ${h}\\text{ cm}$`, hintSvg: SVG.compositeConeHemi, hint: `Subtract hemisphere volume (${vHemi}π) first!`, hintZh: `先減半球體積再求 $h$。` };
+    if (variant === 3) {
+      const rs = pick([3, 6]), hCone = 4 * rs;
+      return { tag: "7.6 Melting & Recasting (Find Height)", qSvg: SVG.dseConeRecast, q: `A solid metal sphere of radius $${rs}\\text{ cm}$ is melted and recast into a right circular cone of base radius $${rs}\\text{ cm}$. Find the <strong>height $h$</strong> of the cone.`, zh: `半徑 $${rs}\\text{ cm}$ 金屬球熔鑄成底半徑 $${rs}\\text{ cm}$ 圓錐體，求圓錐高 $h$。`, placeholder: "Enter height h...", accepted: [String(hCone)], displayAns: `$\\frac{1}{3}\\pi(${rs})^2 h = \\frac{4}{3}\\pi(${rs})^3 \\implies h = ${hCone}\\text{ cm}$`, hintSvg: SVG.dseConeRecast, hint: `Equate sphere volume and cone volume.`, hintZh: `體積守恆：球體體積等於圓錐體積。` };
+    }
+    return { tag: "7.6 Melting & Recasting (Cylinder)", qSvg: SVG.cylinderBasic, q: `A solid metal hemisphere of radius $6\\text{ cm}$ is melted and recast into a cylinder of base radius $6\\text{ cm}$. Find the <strong>height $h$</strong> of the cylinder.`, zh: `半徑 $6\\text{ cm}$ 實心金屬半球體熔鑄成底半徑 $6\\text{ cm}$ 圓柱體，求圓柱體高 $h$。`, placeholder: "Enter height h...", accepted: ["4"], displayAns: `$\\pi(6)^2 h = \\frac{2}{3}\\pi(6)^3 \\implies h = 4\\text{ cm}$`, hintSvg: SVG.cylinderBasic, hint: `Equate $\\pi r^2 h = \\frac{2}{3}\\pi r^3$.`, hintZh: `體積守恆：$\\pi r^2 h = \\frac{2}{3}\\pi r^3$。` };
+  }
+
+  function buildCalcSet(topic, level) {
+    if (topic === "7.1") return [0, 1, 2, 3, 4].map(v => makeQ71(level, v));
+    if (topic === "7.2") return [0, 1, 2, 3, 4].map(v => makeQ72(level, v));
+    if (topic === "7.3") return [0, 1, 2, 3, 4].map(v => makeQ73(level, v));
+    if (topic === "7.4") return [0, 1, 2, 3, 4].map(v => makeQ74(level, v));
+    if (topic === "7.5") return [0, 1, 2, 3, 4].map(v => makeQ75(level, v));
+    if (topic === "7.6") return [0, 1, 2, 3, 4].map(v => makeQ76(level, v));
+    return [makeQ71(level, 2), makeQ72(level, 1), makeQ73(level, 2), makeQ74(level, 2), makeQ75(level, 3), makeQ76(level, 1)];
+  }
+
+  function selectCalcTopic(topic, btn) {
+    currentCalcTopic = topic;
+    document.querySelectorAll("#calcTopicBar .sub-pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("calcTopicTitle").textContent = `Topic Quiz: ${topicNames[topic]} (Score 80%+ to Level Up!)`;
+    document.getElementById("levelBanner").classList.remove("show");
+    generateNewCalcSet(true);
+  }
+
+  // ===== WORKED EXAMPLES (7.1 – 7.6) =====
+  const examplesData = [
+    { sub: "7.1", tag: "7.1 Pyramids — Direct", title: "Volume of a Right Square Pyramid", zhTitle: "求直立正方形底角錐體的體積", svg: SVG.pyramidVol, problem: "A right pyramid has a square base of side $9\\text{ cm}$ and a height of $10\\text{ cm}$. Find its volume.", zhProblem: "某直立角錐體的底為邊長 $9\\text{ cm}$ 的正方形，高為 $10\\text{ cm}$，求體積。", steps: [{ title: "Step 1: Find the base area", content: "$\\text{Base area} = 9 \\times 9 = 81\\text{ cm}^2$", zh: "步驟 1：先求正方形底面積 $= 81\\text{ cm}^2$。" }, { title: "Step 2: Apply the pyramid volume formula", content: "$V = \\frac{1}{3} \\times 81 \\times 10 = 270\\text{ cm}^3$", zh: "步驟 2：代入公式 $V = \\frac{1}{3} \\times \\text{底面積} \\times h = 270\\text{ cm}^3$。" }] },
+    { sub: "7.1", unknown: true, tag: "7.1 Pyramids — Find Unknown Height", title: "Finding the Height of a Pyramid from Its Volume", zhTitle: "【解未知數】由體積反求角錐體的高", svg: SVG.pyramidVol, problem: "The volume of a right pyramid with a rectangular base of $8\\text{ cm} \\times 6\\text{ cm}$ is $192\\text{ cm}^3$. Find its <strong>height $h$</strong>.", zhProblem: "一個長方形底（$8\\text{ cm} \\times 6\\text{ cm}$）直立角錐體的體積為 $192\\text{ cm}^3$，求其高 $h$。", steps: [{ title: "Step 1: Set up an equation", content: "$\\frac{1}{3} \\times (8 \\times 6) \\times h = 192$", zh: "步驟 1：代入體積公式設立方程。" }, { title: "Step 2: Solve for $h$", content: "$16h = 192 \\implies h = 12\\text{ cm}$", zh: "步驟 2：解方程得 $h = 12\\text{ cm}$。" }] },
+    { sub: "7.2", tag: "7.2 Cones — Direct", title: "Curved & Total Surface Area of a Cone", zhTitle: "求直立圓錐體的曲面面積及總表面面積", svg: SVG.coneSA, problem: "A right circular cone has a base radius of $6\\text{ cm}$ and a height of $8\\text{ cm}$. Find its <strong>total surface area</strong> in terms of $\\pi$.", zhProblem: "某直立圓錐體底半徑為 $6\\text{ cm}$、高為 $8\\text{ cm}$，求總表面面積（以 $\\pi$ 表示）。", steps: [{ title: "Step 1: Find slant height $l$", content: "$l = \\sqrt{6^2 + 8^2} = 10\\text{ cm}$", zh: "步驟 1：用畢氏定理求斜高 $l = 10\\text{ cm}$。" }, { title: "Step 2: Add curved surface and base", content: "$\\text{Total surface area} = \\pi(6)(10) + \\pi(6)^2 = 96\\pi\\text{ cm}^2$", zh: "步驟 2：曲面面積加底圓面積 $= 96\\pi\\text{ cm}^2$。" }] },
+    { sub: "7.2", unknown: true, tag: "7.2 Cones — Find Unknown Radius", title: "Finding the Base Radius of a Cone from Its Volume", zhTitle: "【解未知數】由體積反求圓錐體的底半徑 $r$", svg: SVG.coneVol, problem: "The volume of a right circular cone of height $12\\text{ cm}$ is $100\\pi\\text{ cm}^3$. Find its <strong>base radius $r$</strong>.", zhProblem: "一個高為 $12\\text{ cm}$ 的直立圓錐體體積為 $100\\pi\\text{ cm}^3$，求其底半徑 $r$。", steps: [{ title: "Step 1: Set up equation & cancel $\\pi$", content: "$\\frac{1}{3}\\pi r^2 (12) = 100\\pi \\implies 4r^2 = 100$", zh: "步驟 1：消去 $\\pi$。" }, { title: "Step 2: Solve for $r$", content: "$r^2 = 25 \\implies r = 5\\text{ cm}$", zh: "步驟 2：開方得 $r = 5\\text{ cm}$。" }] },
+    { sub: "7.3", tag: "7.3 Frustums — Pyramid Frustum", title: "Finding the Volume of a Frustum of a Right Pyramid", zhTitle: "求直立角錐平截頭體的體積", svg: SVG.exFrustumPyr, problem: "The upper base and lower base of a frustum are squares of sides $8\\text{ cm}$ and $10\\text{ cm}$ respectively. The height of the removed smaller pyramid is $12\\text{ cm}$ and the height of the frustum is $3\\text{ cm}$. Find the volume of the frustum.", zhProblem: "正方形底角錐平截頭體上、下底邊長為 $8\\text{ cm}$ 及 $10\\text{ cm}$，切去的小角錐高 $12\\text{ cm}$，平截頭體高 $3\\text{ cm}$。求體積。", steps: [{ title: "Step 1: Smaller pyramid volume", content: "$V_{\\text{smaller}} = \\frac{1}{3} \\times 8^2 \\times 12 = 256\\text{ cm}^3$", zh: "步驟 1：小角錐體積 $= 256\\text{ cm}^3$。" }, { title: "Step 2: Larger pyramid volume", content: "$V_{\\text{larger}} = \\frac{1}{3} \\times 10^2 \\times 15 = 500\\text{ cm}^3$", zh: "步驟 2：大角錐體積 $= 500\\text{ cm}^3$。" }, { title: "Step 3: Subtract", content: "$V_{\\text{frustum}} = 500 - 256 = 244\\text{ cm}^3$", zh: "步驟 3：相減得 $244\\text{ cm}^3$。" }] },
+    { sub: "7.3", unknown: true, tag: "7.3 Frustums — Find Unknown Height", title: "Using Similar Triangles to Find Top Height & Cone Frustum Volume", zhTitle: "【解未知數】用相似三角形求頂部小圓錐高 $x$ 及平截頭體體積", svg: SVG.exFrustumConeVol, problem: "The upper and lower radii of a cone frustum are $8\\text{ cm}$ and $16\\text{ cm}$ respectively, and its height is $15\\text{ cm}$. Find (a) $x$ and (b) the volume in terms of $\\pi$.", zhProblem: "圓錐平截頭體上、下底半徑為 $8\\text{ cm}$ 及 $16\\text{ cm}$，高為 $15\\text{ cm}$。求 (a) $x$ 及 (b) 體積。", steps: [{ title: "Step 1: Similar triangles", content: "$\\frac{x}{x + 15} = \\frac{8}{16} \\implies x = 15\\text{ cm}$", zh: "步驟 1：解得 $x = 15\\text{ cm}$。" }, { title: "Step 2: Subtract volumes", content: "$V_{\\text{frustum}} = 2560\\pi - 320\\pi = 2240\\pi\\text{ cm}^3$", zh: "步驟 2：相減得 $2240\\pi\\text{ cm}^3$。" }] },
+    { sub: "7.4", unknown: true, tag: "7.4 Spheres — Find Unknown Radius", title: "Finding the Radius of a Solid Hemisphere from Total Surface Area", zhTitle: "【解未知數】由總表面面積反求實心半球體的半徑 $r$", svg: SVG.hemisphereOnly, problem: "The <strong>total surface area</strong> of a solid hemisphere is $75\\pi\\text{ cm}^2$. Find its <strong>radius $r$</strong>.", zhProblem: "某實心半球體的總表面面積為 $75\\pi\\text{ cm}^2$，求其半徑 $r$。", steps: [{ title: "Step 1: Use $3\\pi r^2$", content: "$3\\pi r^2 = 75\\pi \\implies r^2 = 25$", zh: "步驟 1：實心半球體總表面面積 $= 3\\pi r^2$。" }, { title: "Step 2: Solve for $r$", content: "$r = 5\\text{ cm}$", zh: "步驟 2：解得 $r = 5\\text{ cm}$。" }] },
+    { sub: "7.5", unknown: true, tag: "7.5 Similar Solids — Find Unknown Length", title: "Finding Unknown Radius from Volume Ratio", zhTitle: "【解未知數】由體積比開立方反求相似立體的半徑", svg: SVG.similarSolids, problem: "Two similar cones have volumes $27\\text{ cm}^3$ and $125\\text{ cm}^3$. If the smaller radius is $6\\text{ cm}$, find the <strong>larger radius $r$</strong>.", zhProblem: "兩相似圓錐體積為 $27\\text{ cm}^3$ 及 $125\\text{ cm}^3$，小圓錐底半徑 $6\\text{ cm}$，求大圓錐底半徑 $r$。", steps: [{ title: "Step 1: Cube of length ratio", content: "$\\left(\\frac{6}{r}\\right)^3 = \\frac{27}{125}$", zh: "步驟 1：體積比等於長度比立方。" }, { title: "Step 2: Take cube root", content: "$\\frac{6}{r} = \\frac{3}{5} \\implies r = 10\\text{ cm}$", zh: "步驟 2：開立方解得 $r = 10\\text{ cm}$。" }] },
+    { sub: "7.6", unknown: true, tag: "7.6 Applications — Composite Solid", title: "Composite Solid (Cone + Hemisphere): Finding Unknown Height", zhTitle: "【解未知數】組合立體（圓錐＋半球體）：反求圓錐高 $h$", svg: SVG.compositeConeHemi, problem: "A solid toy is formed by a cone (radius $6\\text{ cm}$, height $h\\text{ cm}$) and a hemisphere of the same radius. If total volume is $240\\pi\\text{ cm}^3$, find <strong>$h$</strong>.", zhProblem: "由底半徑 $6\\text{ cm}$、高 $h\\text{ cm}$ 的圓錐與同半徑半球體組成，總體積 $240\\pi\\text{ cm}^3$，求 $h$。", steps: [{ title: "Step 1: Hemisphere volume", content: "$V_{\\text{hemisphere}} = \\frac{2}{3}\\pi(6)^3 = 144\\pi\\text{ cm}^3$", zh: "步驟 1：半球體體積 $= 144\\pi\\text{ cm}^3$。" }, { title: "Step 2: Solve for $h$", content: "$12\\pi h + 144\\pi = 240\\pi \\implies h = 8\\text{ cm}$", zh: "步驟 2：解得 $h = 8\\text{ cm}$。" }] }
+  ];
+
+  function filterExamples(sub, btn) {
+    document.querySelectorAll("#subchapterBar .sub-pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    renderExamplesGroup(sub === "all" ? examplesData : examplesData.filter(e => e.sub === sub), "examplesList", "ex", false);
+  }
+
+  // ===== DSE DATA =====
+  const dseExamplesData = [
+    { tag: "2024 DSE 卷一 甲部(2) Q13 完整題型", title: "實心角錐平截頭體體積與相似性判斷（含 (a) 及 (b) 部）", svg: SVG.dse2024P1Q13, problem: "某實心直立角錐體的底為邊長 $64\\text{ cm}$ 的正方形，高為 $24\\text{ cm}$，分成平截頭體 $X$ 及高為 $18\\text{ cm}$ 的角錐體 $Y$。<br><strong>(a)</strong> 求 $X$ 的體積。<br><strong>(b)</strong> 另一平截頭體 $Z$ 的高及總表面面積分別為 $3\\text{ cm}$ 及 $960\\text{ cm}^2$。某學生宣稱 $X$ 與 $Z$ 相似，你是否同意？試解釋你的答案。", steps: [{ title: "(a) 步驟 1：大角錐體積與相似體積比", content: "大角錐體積 $= 32768\\text{ cm}^3$；$\\frac{V_Y}{V_{\\text{大}}} = \\left(\\frac{18}{24}\\right)^3 = \\frac{27}{64}$。" }, { title: "(a) 步驟 2：求 $X$ 的體積", content: "$X$ 的體積 $= 32768 \\times \\frac{37}{64} = 18944\\text{ cm}^3$。" }, { title: "(b) 步驟 3：求 $X$ 的總表面面積", content: "$X$ 的總表面面積 $= 2240 + 48^2 + 64^2 = 8640\\text{ cm}^2$。" }, { title: "(b) 步驟 4：比較高度比平方與面積比", content: "$\\left(\\frac{6}{3}\\right)^2 = 4 \\neq \\frac{8640}{960} = 9$，故<strong>不同意</strong>。" }] },
+    { tag: "DSE 卷一 甲部(2) 圓錐與熔鑄題型", title: "倒置圓錐容器與金屬球熔鑄（含 (a) 及 (b) 部）", svg: SVG.dseConeRecast, problem: "倒置直立圓錐體容器底半徑 $12\\text{ cm}$、高 $16\\text{ cm}$。<br><strong>(a)</strong> 求曲面面積及容量（以 $\\pi$ 表示）。<br><strong>(b)</strong> 半徑 $6\\text{ cm}$ 金屬球熔鑄成底半徑 $8\\text{ cm}$ 圓錐體，某學生宣稱高大於 $15\\text{ cm}$，你是否同意？", steps: [{ title: "(a) 曲面面積及容量", content: "斜高 $= 20\\text{ cm}$；曲面面積 $= 240\\pi\\text{ cm}^2$；容量 $= 768\\pi\\text{ cm}^3$。" }, { title: "(b) 體積守恆求高 $h$", content: "$\\frac{1}{3}\\pi(8)^2 h = \\frac{4}{3}\\pi(6)^3 \\implies h = 13.5\\text{ cm} < 15\\text{ cm}$，故<strong>不同意</strong>。" }] },
+    { tag: "2020 DSE 卷二 Q18 題型", title: "平行四邊形與相似三角形面積比", svg: SVG.dse2020P2Q18, problem: "圖中，$ABCD$ 為平行四邊形，$AE : ED = 2 : 5$。若 $\\triangle AEG$ 面積為 $48\\text{ cm}^2$，求 $\\triangle CDH$ 面積。", steps: [{ title: "步驟 1：求 $\\triangle ADB$ 面積", content: "$\\triangle ADB = 48 \\times \\left(\\frac{7}{2}\\right)^2 = 588\\text{ cm}^2$。" }, { title: "步驟 2：求 $\\triangle CDH$ 面積", content: "$\\triangle BCD = 588\\text{ cm}^2$，$BH:HD = 5:7 \\implies \\triangle CDH = 588 \\times \\frac{7}{12} = 343\\text{ cm}^2$。" }] }
+  ];
+
+  const dseTestData = [
+    { type: "input", tag: "DSE 卷一 甲部(2) — (a) 部", q: "正方形底（邊長 $12\\text{ cm}$）、高 $10\\text{ cm}$ 的角錐分為高 $5\\text{ cm}$ 的小角錐 $Y$ 及平截頭體 $X$。<strong>(a)</strong> 求 $X$ 的體積。", placeholder: "請輸入數字...", accepted: ["420"], displayAns: "$480 \\times \\frac{7}{8} = 420\\text{ cm}^3$", hintSvg: SVG.dse2024P1Q13, hint: "體積比為 $\\frac{1}{8}$，平截頭體佔 $\\frac{7}{8}$。" },
+    { type: "input", tag: "DSE 卷一 甲部(2) — (b) 部", q: "承第 1 題，若相似平截頭體 $Z$ 的高為 $X$ 的一半，求 <strong>(b)</strong> $Z$ 的體積。", placeholder: "請輸入數字...", accepted: ["52.5"], displayAns: "$420 \\times \\frac{1}{8} = 52.5\\text{ cm}^3$", hintSvg: SVG.dse2024P1Q13, hint: "體積比 $= \\left(\\frac{1}{2}\\right)^3 = \\frac{1}{8}$。" },
+    { type: "input", tag: "DSE 卷一 甲部(2) — (a) 部", q: "半徑 $6\\text{ cm}$ 金屬球熔鑄成底半徑 $6\\text{ cm}$ 圓錐體。<strong>(a)</strong> 求圓錐體的高。", placeholder: "請輸入數字...", accepted: ["24"], displayAns: "$h = 24\\text{ cm}$", hintSvg: SVG.dseConeRecast, hint: "體積守恆：$\\frac{1}{3}\\pi r^2 h = \\frac{4}{3}\\pi r^3$。" },
+    { type: "mc", tag: "DSE 卷一 甲部(2) — (b) 部", q: "承第 3 題，某學生宣稱該圓錐體總表面面積大於 $500\\text{ cm}^2$。<strong>(b)</strong> 你是否同意？", options: ["同意（總表面面積約 580 cm²）", "不同意（總表面面積約 466 cm²）"], answer: 0, explain: "答對！總表面面積 $\\approx 579.4\\text{ cm}^2 > 500\\text{ cm}^2$。", hintSvg: SVG.dseConeRecast, hint: "先求斜高 $l = \\sqrt{6^2+24^2}$。" },
+    { type: "mc", tag: "DSE 卷二 2020 Q17 題型", q: "$OP = PQ = QR$ 及 $PU // QT // RS$。求梯形 $PQTU$ 與梯形 $QRST$ 的面積比。", options: ["1 : 2", "2 : 3", "3 : 5", "4 : 9"], answer: 2, explain: "答對！$1 : 3 : 5$。", hintSvg: SVG.dseP2Trapezium, hint: "將 $1:2:3$ 平方得 $1:4:9$ 再相減。" },
+    { type: "mc", tag: "DSE 卷二 2020 Q18 題型", q: "平行四邊形 $ABCD$ 中，$AE : ED = 1 : 2$。若 $\\triangle AEG$ 面積為 $10\\text{ cm}^2$，求 $\\triangle ADB$ 面積。", options: ["30 cm²", "40 cm²", "90 cm²", "180 cm²"], answer: 2, explain: "答對！$10 \\times 3^2 = 90\\text{ cm}^2$。", hintSvg: SVG.dse2020P2Q18, hint: "$AE : AD = 1 : 3$，面積比為 $1 : 9$。" }
+  ];
+
+  // ===== FORMULAS, VOCAB & OTHER QUIZZES =====
+  const formulasS3 = [
+    { tag: "7.1 Pyramid", title: "Volume of a Pyramid", zhTitle: "角錐體的體積", svg: SVG.pyramidVol, formula: "$$V = \\frac{1}{3} \\times \\text{Base area} \\times h$$", note: "Red dashed line $h$ is the perpendicular height.", zhNote: "紅色虛線 $h$ 為角錐體的垂直高。" },
+    { tag: "7.1 Pyramid", title: "Total Surface Area of a Right Pyramid", zhTitle: "直立角錐體的總表面面積", svg: SVG.pyramidSA, formula: "$$\\text{Total surface area} = \\text{Total area of all lateral faces} + \\text{Base area}$$", note: "Orange triangle shows one lateral face.", zhNote: "橙色三角形為其中一個側面。" },
+    { tag: "7.2 Cone", title: "Volume of a Right Circular Cone", zhTitle: "直立圓錐體的體積", svg: SVG.coneVol, formula: "$$V = \\frac{1}{3}\\pi r^2 h$$", note: "Red line $h$ is height; teal line $r$ is base radius.", zhNote: "紅線 $h$ 為高，青綠色線 $r$ 為底半徑。" },
+    { tag: "7.2 Cone", title: "Surface Area of a Right Circular Cone", zhTitle: "直立圓錐體的曲面面積及總表面面積", svg: SVG.coneSA, formula: "<p>$\\text{Curved surface area} = \\pi r l$</p><p>$\\text{Total surface area} = \\pi r l + \\pi r^2$</p>", note: "Orange line $l$ is slant height, $l = \\sqrt{r^2 + h^2}$.", zhNote: "橙色線 $l$ 為斜高。" },
+    { tag: "7.3 Frustum", title: "Volume of a Frustum", zhTitle: "平截頭體的體積", svg: SVG.frustum, formula: "$$V_{\\text{frustum}} = V_{\\text{larger}} - V_{\\text{smaller}}$$", note: "Shaded lower part is the frustum.", zhNote: "切去頂部後餘下即為平截頭體。" },
+    { tag: "7.4 Sphere", title: "Volume & Surface Area of a Sphere", zhTitle: "球體的體積及表面面積", svg: SVG.sphereOnly, formula: "<p>$V = \\frac{4}{3}\\pi r^3$</p><p>$\\text{Surface area} = 4\\pi r^2$</p>", note: "Red line $r$ is the radius.", zhNote: "紅線 $r$ 為球體半徑。" },
+    { tag: "7.4 Hemisphere", title: "Volume & Total Surface Area of a Solid Hemisphere", zhTitle: "實心半球體的體積及總表面面積", svg: SVG.hemisphereOnly, formula: "<p>$V = \\frac{2}{3}\\pi r^3$</p><p>$\\text{Total surface area} = 3\\pi r^2$</p>", note: "Remember the flat circular base ($\\pi r^2$)!", zhNote: "記得加上底部圓形平面！" },
+    { tag: "7.5 Similar Solids", title: "Ratios of Similar Solids", zhTitle: "相似立體的長度、面積及體積比", svg: SVG.similarSolids, formula: "$$\\frac{A_1}{A_2} = \\left(\\frac{l_1}{l_2}\\right)^2 \\qquad \\frac{V_1}{V_2} = \\left(\\frac{l_1}{l_2}\\right)^3$$", note: "All spheres are similar solids.", zhNote: "面積比為平方，體積比為立方。" }
+  ];
+
+  const formulasS12 = [
+    { tag: "S1–S2 Review", s12: true, title: "Circle: Circumference & Area", zhTitle: "圓形：圓周與面積（中一中二重溫）", svg: SVG.circleBasic, formula: "<p>$\\text{Circumference} = 2\\pi r$</p><p>$\\text{Area of circle} = \\pi r^2$</p>", note: "Centre $O$ and radius $r$.", zhNote: "圓心 $O$ 及半徑 $r$。" },
+    { tag: "S1–S2 Review", s12: true, title: "Sector: Arc Length & Area", zhTitle: "扇形：弧長與面積（中一中二重溫）", svg: SVG.sectorBasic, formula: "<p>$\\text{Arc length} = \\frac{\\theta}{360^\\circ} \\times 2\\pi r$</p><p>$\\text{Area of sector} = \\frac{\\theta}{360^\\circ} \\times \\pi r^2$</p>", note: "Used when a cone is cut open!", zhNote: "圓錐展開成扇形時會用到！" },
+    { tag: "S1–S2 Review", s12: true, title: "Prism: Volume & Total Surface Area", zhTitle: "角柱體：體積與總表面面積", svg: SVG.prismBasic, formula: "<p>$V = \\text{Base area} \\times h$</p><p>$\\text{Total surface area} = 2 \\times \\text{Base area} + \\text{Lateral faces}$</p>", note: "Uniform cross-section along height $h$.", zhNote: "均勻橫切面。" },
+    { tag: "S1–S2 Review", s12: true, title: "Cylinder: Volume & Surface Area", zhTitle: "圓柱體：體積與表面面積", svg: SVG.cylinderBasic, formula: "<p>$V = \\pi r^2 h$</p><p>$\\text{Curved surface area} = 2\\pi r h$</p><p>$\\text{Total surface area} = 2\\pi r h + 2\\pi r^2$</p>", note: "Base radius $r$ and height $h$.", zhNote: "底半徑 $r$ 及高 $h$。" }
+  ];
+
+  const vocabS3 = [
+    { term: "Slant height ($l$)", zh: "斜高", svg: SVG.vocabSlant, desc: "From vertex to edge of base.", zhDesc: "頂點到底圓邊緣的距離。" },
+    { term: "Curved surface area", zh: "曲面面積", svg: SVG.vocabCurved, desc: "ONLY the curved part.", zhDesc: "只計算彎曲部分。" },
+    { term: "Frustum", zh: "平截頭體", svg: SVG.frustum, desc: "Remaining solid after parallel cut.", zhDesc: "切去頂部後餘下的立體。" },
+    { term: "Sphere", zh: "球體", svg: SVG.sphereOnly, desc: "3D round solid.", zhDesc: "立體球形。" },
+    { term: "Hemisphere", zh: "半球體", svg: SVG.hemisphereOnly, desc: "Exact half of a sphere.", zhDesc: "球體的一半。" },
+    { term: "Lateral face", zh: "側面", svg: SVG.pyramidSA, desc: "Side face of a pyramid.", zhDesc: "角錐體的側面。" },
+    { term: "Vertex", zh: "頂點", svg: SVG.vocabVertex, desc: "Pointed tip $V$.", zhDesc: "最頂端的尖點。" },
+    { term: "In terms of $\\pi$", zh: "以 $\\pi$ 表示", svg: SVG.vocabPi, desc: "Keep $\\pi$ in answer.", zhDesc: "答案保留 $\\pi$。" },
+    { term: "Correct to 3 significant figures", zh: "準確至三位有效數字", svg: SVG.sigFig, desc: "Note: $10.01256 \\to 10.0$ (keep '.0'!).", zhDesc: "特別注意：$10.01256 \\to 10.0$，小數後的 0 必須寫出！" }
+  ];
+
+  const vocabS12 = [
+    { tag: "S1–S2 Review", s12: true, term: "Circumference", zh: "圓周", svg: SVG.circleBasic, desc: "Perimeter of a circle ($2\\pi r$).", zhDesc: "圓形的周界。" },
+    { tag: "S1–S2 Review", s12: true, term: "Radius ($r$) & Centre ($O$)", zh: "半徑與圓心", svg: SVG.circleBasic, desc: "Centre $O$ and radius $r$.", zhDesc: "圓心與半徑。" },
+    { tag: "S1–S2 Review", s12: true, term: "Arc length & Sector", zh: "弧長與扇形", svg: SVG.sectorBasic, desc: "Pizza slice & outer curved edge.", zhDesc: "扇形與弧長。" },
+    { tag: "S1–S2 Review", s12: true, term: "Prism", zh: "角柱體", svg: SVG.prismBasic, desc: "Two parallel polygonal bases.", zhDesc: "角柱體。" },
+    { tag: "S1–S2 Review", s12: true, term: "Cylinder", zh: "圓柱體", svg: SVG.cylinderBasic, desc: "Two parallel circular bases.", zhDesc: "圓柱體。" }
+  ];
+
+  const matchPairs = [
+    { en: "Circumference", zh: "圓周" }, { en: "Height", zh: "高" }, { en: "Slant height", zh: "斜高" },
+    { en: "Radius", zh: "半徑" }, { en: "Centre", zh: "圓心" }, { en: "Arc length", zh: "弧長" },
+    { en: "Sector", zh: "扇形" }, { en: "Prism", zh: "角柱體" }, { en: "Cylinder", zh: "圓柱體" },
+    { en: "Frustum", zh: "平截頭體" }, { en: "Hemisphere", zh: "半球體" }, { en: "Sphere", zh: "球體" },
+    { en: "Curved surface area", zh: "曲面面積" }, { en: "Lateral face", zh: "側面" }, { en: "Vertex", zh: "頂點" },
+    { en: "Correct to 3 significant figures", zh: "準確至三位有效數字" }
+  ];
+
+  const vocabQuizData = [
+    { q: "In a right circular cone, what is the line segment $l$ from the vertex to the edge of the circular base called?", zh: "在直立圓錐體中，從頂點到底圓邊緣的線段 $l$ 稱為什麼？", options: ["Perpendicular height", "Slant height", "Base diameter", "Lateral edge"], answer: 1, explain: "Correct! Slant height (斜高).", hintSvg: SVG.vocabSlant, hint: "Look at the red slanted edge $l$.", hintZh: "看看傾斜的紅線 $l$。" },
+    { q: "When a smaller cone is cut off from the top parallel to its base, what is the remaining solid called?", zh: "大圓錐切去頂部後餘下的立體稱為什麼？", options: ["Hemisphere", "Tetrahedron", "Frustum", "Prism"], answer: 2, explain: "Correct! Frustum (平截頭體).", hintSvg: SVG.frustum, hint: "The shaded lower solid.", hintZh: "切走頂部後餘下的陰影部分。" },
+    { q: "Which term means the area of ONLY the curved part of a cone ($\\pi r l$)?", zh: "哪個英文詞彙指圓錐「只有彎曲部分」的面積？", options: ["Total surface area", "Base area", "Cross-sectional area", "Curved surface area"], answer: 3, explain: "Correct! Curved surface area.", hintSvg: SVG.vocabCurved, hint: "Only the curved side is shaded.", hintZh: "只有彎曲側面有陰影。" },
+    { q: "What is the exact half of a sphere called?", zh: "球體的一半稱為什麼？", options: ["Hemisphere", "Semicircle", "Sector", "Cylinder"], answer: 0, explain: "Correct! Hemisphere.", hintSvg: SVG.hemisphereOnly, hint: "'Hemi-' means half.", hintZh: "「Hemi-」解作一半。" },
+    { q: "Round $10.01256$ <strong>correct to 3 significant figures</strong>.", zh: "將 $10.01256$ 準確至三位有效數字。", options: ["10", "10.0", "10.01", "10.1"], answer: 1, explain: "Correct! Keep '.0' ($10.0$)!", hintSvg: SVG.sigFig, hint: "Do not drop '.0'!", hintZh: "小數點後的 0 必須寫出！" },
+    { q: "What does 'in terms of $\\pi$' mean?", zh: "「in terms of $\\pi$」是什麼意思？", options: ["Round to 3 sig. fig.", "Use 22/7", "Keep $\\pi$ in the answer", "Ignore $\\pi$"], answer: 2, explain: "Correct! Keep $\\pi$.", hintSvg: SVG.vocabPi, hint: "Keep $\\pi$!", hintZh: "保留符號 $\\pi$！" },
+    { q: "The 4 triangular side faces of a square pyramid are called:", zh: "正方形底角錐體的四個三角形側面稱為什麼？", options: ["Base faces", "Lateral faces", "Curved faces", "Parallel faces"], answer: 1, explain: "Correct! Lateral faces.", hintSvg: SVG.pyramidSA, hint: "Orange triangular face.", hintZh: "橙色三角形側面。" }
+  ];
+
+  const formulaQuizData = [
+    { q: "Write the formula for the <strong>volume of a right circular cone</strong> ($r, h$).", zh: "寫出「直立圓錐體體積」公式。", placeholder: "Use r, h, π...", accepted: ["1/3πr^2h", "(1/3)πr^2h", "πr^2h/3", "1/3*πr^2h", "1/3*π*r^2*h"], displayAns: "$V = \\frac{1}{3}\\pi r^2 h$", hintSvg: SVG.coneVol, hint: "$\\frac{1}{3}$ of a cylinder.", hintZh: "圓柱體積的 $\\frac{1}{3}$。" },
+    { q: "Write the formula for the <strong>curved surface area</strong> of a cone ($r, l$).", zh: "寫出「直立圓錐體曲面面積」公式。", placeholder: "Use r, l, π...", accepted: ["πrl", "π*r*l", "πlr"], displayAns: "$\\pi r l$", hintSvg: SVG.coneSA, hint: "Multiply $\\pi, r, l$.", hintZh: "$\\pi, r, l$ 相乘。" },
+    { q: "Write the formula for the <strong>volume of a sphere</strong> ($r$).", zh: "寫出「球體體積」公式。", placeholder: "Use r, π...", accepted: ["4/3πr^3", "(4/3)πr^3", "4πr^3/3", "4/3*πr^3"], displayAns: "$V = \\frac{4}{3}\\pi r^3$", hintSvg: SVG.sphereOnly, hint: "$\\frac{4}{3}\\pi r^3$.", hintZh: "係數 $\\frac{4}{3}\\pi$ 配 $r^3$。" },
+    { q: "Write the formula for the <strong>surface area of a sphere</strong> ($r$).", zh: "寫出「球體表面面積」公式。", placeholder: "Use r, π...", accepted: ["4πr^2", "4*π*r^2", "4*πr^2"], displayAns: "$4\\pi r^2$", hintSvg: SVG.sphereOnly, hint: "4 circles.", hintZh: "4 個圓形面積。" },
+    { q: "Write the formula for the <strong>total surface area of a solid hemisphere</strong> ($r$).", zh: "寫出「實心半球體總表面面積」公式。", placeholder: "Use r, π...", accepted: ["3πr^2", "3*π*r^2", "2πr^2+πr^2"], displayAns: "$3\\pi r^2$", hintSvg: SVG.hemisphereOnly, hint: "$2\\pi r^2 + \\pi r^2$.", hintZh: "曲面加底面。" }
+  ];
+
+  // ===== MATCH GAME =====
+  let gameDeck = [], gameIdx = 0, gameScore = 0;
+  function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+  function startMatchGame() { gameDeck = shuffle(matchPairs).slice(0, 10); gameIdx = 0; gameScore = 0; document.getElementById("gameRestartBtn").style.display = "none"; showGameQ(); }
+  function showGameQ() {
+    const q = gameDeck[gameIdx];
+    document.getElementById("gameProgress").textContent = `${gameIdx + 1} / ${gameDeck.length}`;
+    document.getElementById("gameScore").textContent = `Score: ${gameScore}`;
+    document.getElementById("gameTerm").textContent = q.en;
+    document.getElementById("gameFb").className = "feedback";
+    document.getElementById("gameNextBtn").style.display = "none";
+    const opts = shuffle([q.zh, ...shuffle(matchPairs.filter(p => p.zh !== q.zh)).slice(0, 3).map(p => p.zh)]);
+    document.getElementById("gameOpts").innerHTML = opts.map(opt => `<button class="game-opt-btn" onclick="answerGame('${opt.replace(/'/g, "\\'")}', this)">${opt}</button>`).join("");
+  }
+  function answerGame(chosen, btn) {
+    const q = gameDeck[gameIdx], btns = document.querySelectorAll(".game-opt-btn"), fb = document.getElementById("gameFb");
+    btns.forEach(b => b.disabled = true);
+    if (chosen === q.zh) { btn.classList.add("correct"); gameScore++; document.getElementById("gameScore").textContent = `Score: ${gameScore}`; fb.className = "feedback correct"; fb.innerHTML = `✅ Correct! <strong>${q.en}</strong> = ${q.zh}`; }
+    else { btn.classList.add("wrong"); btns.forEach(b => { if (b.textContent === q.zh) b.classList.add("correct"); }); fb.className = "feedback wrong"; fb.innerHTML = `❌ Incorrect! <strong>${q.en}</strong> = ${q.zh}`; }
+    if (gameIdx < gameDeck.length - 1) document.getElementById("gameNextBtn").style.display = "inline-block";
+    else document.getElementById("gameRestartBtn").style.display = "inline-block";
+  }
+  function nextGameQ() { gameIdx++; showGameQ(); }
+
+  // ===== RENDERING =====
+  function renderFormulaList(arr, elId) {
+    document.getElementById(elId).innerHTML = arr.map(item => `
+      <div class="card"><div>
+        <div class="card-header"><span class="card-tag ${item.s12 ? 's12' : ''}">${item.tag}</span><button class="btn-zh" onclick="toggleCardZh(this)">🌐 翻譯</button></div>
+        <h3>${item.title}</h3><div class="zh-text">${item.zhTitle}</div>
+        <div class="diagram-box">${item.svg}</div><div class="formula-box">${item.formula}</div>
+        <p class="note-text">${item.note}</p><div class="zh-text">${item.zhNote}</div>
+      </div></div>`).join("");
+  }
+
+  function renderVocabList(arr, elId) {
+    document.getElementById(elId).innerHTML = arr.map(item => `
+      <div class="card"><div>
+        <div class="card-header">
+          <div>${item.tag ? `<span class="card-tag ${item.s12 ? 's12' : ''}" style="margin-bottom:4px;display:inline-block;">${item.tag}</span><br>` : ""}<h3>${item.term}</h3></div>
+          <button class="btn-zh" onclick="toggleCardZh(this)">🌐 翻譯</button>
+        </div>
+        <div class="zh-text"><strong>${item.zh}</strong> — ${item.zhDesc}</div>
+        <div class="diagram-box">${item.svg}</div><p class="note-text">${item.desc}</p>
+      </div></div>`).join("");
+  }
+
+  const stepProgress = {};
+  function renderExamplesGroup(arr, elId, prefix, isDse = false) {
+    document.getElementById(elId).innerHTML = arr.map((ex, idx) => {
+      const key = `${prefix}-${idx}`;
+      stepProgress[key] = 1;
+      return `
+      <div class="example-card" id="${key}">
+        <div class="card-header"><span class="card-tag ${isDse ? 'dse' : (ex.unknown ? 'unknown' : '')}">${ex.tag}</span>${isDse ? "" : `<button class="btn-zh" onclick="toggleCardZh(this)">🌐 Translate / 翻譯</button>`}</div>
+        <h3>${ex.title}</h3>${ex.zhTitle ? `<div class="zh-text ${allZhShown ? 'show' : ''}">${ex.zhTitle}</div>` : ""}
+        <div class="example-body">
+          <div class="diagram-box tall ${isDse ? 'dse-fig' : ''}">${ex.svg}</div>
+          <div>
+            <p class="q-prompt" style="font-weight:500;">${ex.problem}</p>${ex.zhProblem ? `<div class="zh-text ${allZhShown ? 'show' : ''}">${ex.zhProblem}</div>` : ""}
+            <div class="step-list">${ex.steps.map((st, sIdx) => `<div class="step-item ${sIdx === 0 ? 'visible' : ''}" id="${key}-s-${sIdx}"><div class="step-title">${st.title}</div><div>${st.content}</div>${st.zh ? `<div class="zh-text ${allZhShown ? 'show' : ''}">${st.zh}</div>` : ""}</div>`).join("")}</div>
+            <div class="step-controls"><button class="btn-step" onclick="nextStep('${key}', ${ex.steps.length})">▶ ${isDse ? '下一步' : 'Next Step (下一步)'}</button><button class="btn-step secondary" onclick="showAllSteps('${key}', ${ex.steps.length})">${isDse ? '顯示全部步驟' : 'Show All Steps (顯示全部)'}</button></div>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+    renderAllMath();
+  }
+  function nextStep(key, total) { if (stepProgress[key] < total) { document.getElementById(`${key}-s-${stepProgress[key]}`).classList.add("visible"); stepProgress[key]++; renderAllMath(); } }
+  function showAllSteps(key, total) { for (let i = 0; i < total; i++) document.getElementById(`${key}-s-${i}`).classList.add("visible"); stepProgress[key] = total; renderAllMath(); }
+
+  // ===== DSE TEST =====
+  let dseAnswered = [], dseWrong = [], dseScore = 0;
+  function resetDseTest() {
+    dseAnswered = new Array(dseTestData.length).fill(false); dseWrong = new Array(dseTestData.length).fill(0); dseScore = 0;
+    document.getElementById("dseScore").textContent = `得分：0 / ${dseTestData.length}`;
+    document.getElementById("dseTestList").innerHTML = dseTestData.map((item, idx) => `
+      <div class="quiz-card" id="dse-q-${idx}">
+        <div class="quiz-top"><span class="q-num"><span class="card-tag dse">${item.tag}</span> 第 ${idx + 1} 題</span></div>
+        <div class="q-prompt">${item.q}</div>
+        ${item.type === "mc" ? `<div class="options">${item.options.map((opt, oIdx) => `<button class="opt-btn" onclick="checkDseMc(${idx}, ${oIdx}, this)">${opt}</button>`).join("")}</div>` : `
+          <div class="input-row"><input type="text" class="math-input" id="dse-in-${idx}" placeholder="${item.placeholder}" onkeydown="if(event.key==='Enter') checkDseInput(${idx})" /><button class="btn-check" onclick="checkDseInput(${idx})">檢查答案</button></div>
+          <div class="keypad"><span class="keypad-label">快捷輸入：</span>${["π", "/", "."].map(k => `<button type="button" class="key-btn" onclick="insertSymbol('dse-in-${idx}', '${k}')">${k}</button>`).join("")}</div>`}
+        <div class="feedback" id="dse-fb-${idx}"></div>
+        <div class="hint-box" id="dse-hint-${idx}"><strong>💡 考評局風格圖解提示：</strong> ${item.hint}<div class="diagram-box dse-fig">${item.hintSvg}</div></div>
+      </div>`).join("");
+    renderAllMath();
+  }
+  function checkDseMc(idx, oIdx, btn) {
+    document.getElementById(`dse-q-${idx}`).querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected")); btn.classList.add("selected");
+    const fb = document.getElementById(`dse-fb-${idx}`), hintBox = document.getElementById(`dse-hint-${idx}`), item = dseTestData[idx];
+    if (oIdx === item.answer) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>答對了！</strong> ${item.explain}`; if (!dseAnswered[idx]) { dseAnswered[idx] = true; dseScore++; document.getElementById("dseScore").textContent = `得分：${dseScore} / ${dseTestData.length}`; } }
+    else { dseWrong[idx]++; fb.className = "feedback wrong"; if (dseWrong[idx] >= 2) { fb.innerHTML = `❌ <strong>答錯超過一次！</strong>請參考下方圖解提示再試。`; hintBox.classList.add("show"); } else fb.innerHTML = `❌ <strong>答錯了！</strong>請再試一次。`; }
+    renderAllMath();
+  }
+  function checkDseInput(idx) {
+    const raw = document.getElementById(`dse-in-${idx}`).value.trim(), fb = document.getElementById(`dse-fb-${idx}`), hintBox = document.getElementById(`dse-hint-${idx}`), item = dseTestData[idx];
+    if (!raw) { fb.className = "feedback wrong"; fb.innerHTML = "⚠️ 請先輸入答案！"; return; }
+    const norm = normalizeExpr(raw);
+    if (item.accepted.some(a => normalizeExpr(a) === norm)) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>答對了！</strong>題解：${item.displayAns}`; if (!dseAnswered[idx]) { dseAnswered[idx] = true; dseScore++; document.getElementById("dseScore").textContent = `得分：${dseScore} / ${dseTestData.length}`; } }
+    else { dseWrong[idx]++; fb.className = "feedback wrong"; if (dseWrong[idx] >= 2) { fb.innerHTML = `❌ <strong>答錯超過一次！</strong>請參考下方圖解提示再試。`; hintBox.classList.add("show"); } else fb.innerHTML = `❌ <strong>答錯了！</strong>請再試一次。`; }
+    renderAllMath();
+  }
+
+  // ===== VOCAB QUIZ & INPUT QUIZZES (WITH DIAGRAMS ON CALC QUIZ!) =====
+  let vocabAnswered = [], vocabWrongCounts = [], vocabCorrectCount = 0;
+  function resetVocabQuiz() {
+    vocabAnswered = new Array(vocabQuizData.length).fill(false); vocabWrongCounts = new Array(vocabQuizData.length).fill(0); vocabCorrectCount = 0;
+    document.getElementById("vocabScore").textContent = `Score: 0 / ${vocabQuizData.length}`;
+    document.getElementById("vocabQuizList").innerHTML = vocabQuizData.map((item, qIdx) => `
+      <div class="quiz-card" id="vq-${qIdx}">
+        <div class="quiz-top"><span class="q-num">Question ${qIdx + 1}</span><button class="btn-zh" onclick="toggleCardZh(this)">🌐 Translate / 翻譯</button></div>
+        <div class="q-prompt">${item.q}</div><div class="zh-text ${allZhShown ? 'show' : ''}">${item.zh}</div>
+        <div class="options">${item.options.map((opt, oIdx) => `<button class="opt-btn" onclick="checkVocab(${qIdx}, ${oIdx}, this)">${opt}</button>`).join("")}</div>
+        <div class="feedback" id="vq-fb-${qIdx}"></div>
+        <div class="hint-box" id="vq-hint-${qIdx}"><strong>💡 Visual Hint:</strong> ${item.hint}<div class="zh-text ${allZhShown ? 'show' : ''}">${item.hintZh}</div><div class="diagram-box">${item.hintSvg}</div></div>
+      </div>`).join("");
+    renderAllMath();
+  }
+  function checkVocab(qIdx, oIdx, btn) {
+    document.getElementById(`vq-${qIdx}`).querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected")); btn.classList.add("selected");
+    const fb = document.getElementById(`vq-fb-${qIdx}`), hintBox = document.getElementById(`vq-hint-${qIdx}`), item = vocabQuizData[qIdx];
+    if (oIdx === item.answer) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>Correct!</strong> ${item.explain}`; if (!vocabAnswered[qIdx]) { vocabAnswered[qIdx] = true; vocabCorrectCount++; document.getElementById("vocabScore").textContent = `Score: ${vocabCorrectCount} / ${vocabQuizData.length}`; } }
+    else { vocabWrongCounts[qIdx]++; fb.className = "feedback wrong"; if (vocabWrongCounts[qIdx] >= 2) { fb.innerHTML = `❌ <strong>Incorrect again!</strong> Check the visual hint below!`; hintBox.classList.add("show"); } else fb.innerHTML = `❌ <strong>Incorrect!</strong> Try again!`; }
+    renderAllMath();
+  }
+
+  const inputQuizState = {
+    fq: { data: formulaQuizData, answered: [], wrongCounts: [], score: 0, scoreEl: "formulaScore", keys: ["π", "²", "³", "/", "(", ")", "r", "h", "l"], containerId: "formulaQuizList" },
+    cq: { data: [], answered: [], wrongCounts: [], score: 0, scoreEl: "calcScore", keys: ["π", "/", ":", "."], containerId: "calcQuizList" }
+  };
+  function renderInputQuiz(prefix) {
+    const state = inputQuizState[prefix], data = state.data;
+    state.answered = new Array(data.length).fill(false); state.wrongCounts = new Array(data.length).fill(0); state.score = 0;
+    document.getElementById(state.scoreEl).textContent = `Score: 0 / ${data.length}`;
+    document.getElementById(state.containerId).innerHTML = data.map((item, qIdx) => `
+      <div class="quiz-card" id="${prefix}-${qIdx}">
+        <div class="quiz-top"><span class="q-num">${item.tag ? `<span class="card-tag ${item.tag.includes('Unknown') || item.tag.includes('Height') ? 'unknown' : ''}">${item.tag}</span>` : ""} Question ${qIdx + 1}</span><button class="btn-zh" onclick="toggleCardZh(this)">🌐 Translate / 翻譯</button></div>
+        <div class="${item.qSvg ? 'quiz-body-grid' : ''}">
+          ${item.qSvg ? `<div class="diagram-box" style="margin:0;">${item.qSvg}</div>` : ""}
+          <div>
+            <div class="q-prompt">${item.q}</div><div class="zh-text ${allZhShown ? 'show' : ''}">${item.zh}</div>
+            <div class="input-row">
+              <input type="text" class="math-input" id="${prefix}-in-${qIdx}" placeholder="${item.placeholder}" onkeydown="if(event.key==='Enter') checkInputQuiz('${prefix}', ${qIdx})" />
+              <button class="btn-check" onclick="checkInputQuiz('${prefix}', ${qIdx})">Check Answer</button>
+            </div>
+            <div class="keypad"><span class="keypad-label">Quick Insert:</span>${state.keys.map(k => `<button type="button" class="key-btn" onclick="insertSymbol('${prefix}-in-${qIdx}', '${k}')">${k}</button>`).join("")}</div>
+            <div class="feedback" id="${prefix}-fb-${qIdx}"></div>
+            <div class="hint-box" id="${prefix}-hint-${qIdx}"><strong>💡 Visual Hint:</strong> ${item.hint}<div class="zh-text ${allZhShown ? 'show' : ''}">${item.hintZh}</div><div class="diagram-box">${item.hintSvg}</div></div>
+          </div>
+        </div>
+      </div>`).join("");
+    renderAllMath();
+  }
+  function resetFormulaQuiz() { renderInputQuiz("fq"); }
+  function updateLevelBadge() {
+    const lvl = topicLevels[currentCalcTopic], badge = document.getElementById("calcLevelBadge");
+    if (lvl === 1) { badge.textContent = "Level 1: Foundation"; badge.className = "level-badge"; }
+    else if (lvl === 2) { badge.textContent = "Level 2: Intermediate"; badge.className = "level-badge lvl2"; }
+    else { badge.textContent = "Level 3: Challenge"; badge.className = "level-badge lvl3"; }
+  }
+  function generateNewCalcSet(isInitial = false) {
+    const banner = document.getElementById("levelBanner");
+    if (!isInitial) {
+      const state = inputQuizState.cq, acc = state.score / (state.data.length || 5);
+      const curLvl = topicLevels[currentCalcTopic];
+      if (acc >= 0.8 && curLvl < 3) {
+        topicLevels[currentCalcTopic] = curLvl + 1;
+        banner.innerHTML = `🎉 Level Up! You scored ${Math.round(acc*100)}% on <strong>${topicNames[currentCalcTopic]}</strong> — Upgraded to <strong>Level ${topicLevels[currentCalcTopic]}</strong>! (答對率達標，已升級！)`;
+        banner.classList.add("show");
+      } else if (acc >= 0.8 && curLvl === 3) {
+        banner.innerHTML = `🏆 Master of ${topicNames[currentCalcTopic]}! Fresh Level 3 Challenge set generated!`;
+        banner.classList.add("show");
+      } else {
+        banner.innerHTML = `🔄 Fresh set for <strong>${topicNames[currentCalcTopic]} (Level ${curLvl})</strong>! Score 80%+ (4/5) to unlock the next level!`;
+        banner.classList.add("show");
+      }
+    }
+    updateLevelBadge();
+    inputQuizState.cq.data = buildCalcSet(currentCalcTopic, topicLevels[currentCalcTopic]);
+    renderInputQuiz("cq");
+  }
+  function insertSymbol(inputId, sym) {
+    const input = document.getElementById(inputId), s = input.selectionStart || input.value.length, e = input.selectionEnd || input.value.length;
+    input.value = input.value.slice(0, s) + sym + input.value.slice(e); input.focus(); input.setSelectionRange(s + sym.length, s + sym.length);
+  }
+  function normalizeExpr(str) { return str.toLowerCase().replace(/\s+/g, "").replace(/pi/g, "π").replace(/²/g, "^2").replace(/³/g, "^3").replace(/×/g, "*"); }
+  function checkInputQuiz(prefix, qIdx) {
+    const state = inputQuizState[prefix], raw = document.getElementById(`${prefix}-in-${qIdx}`).value.trim(), fb = document.getElementById(`${prefix}-fb-${qIdx}`), hintBox = document.getElementById(`${prefix}-hint-${qIdx}`);
+    if (!raw) { fb.className = "feedback wrong"; fb.innerHTML = "⚠️ Please enter an answer first!"; return; }
+    const norm = normalizeExpr(raw), item = state.data[qIdx];
+    if (item.accepted.some(ans => normalizeExpr(ans) === norm)) {
+      fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>Correct!</strong> Solution: ${item.displayAns}`;
+      if (!state.answered[qIdx]) { state.answered[qIdx] = true; state.score++; document.getElementById(state.scoreEl).textContent = `Score: ${state.score} / ${state.data.length}`; }
+    } else {
+      state.wrongCounts[qIdx]++; fb.className = "feedback wrong";
+      if (state.wrongCounts[qIdx] >= 2) { fb.innerHTML = `❌ <strong>Not quite!</strong> Check the visual hint below!`; hintBox.classList.add("show"); }
+      else fb.innerHTML = `❌ <strong>Not quite!</strong> Try again!`;
+    }
+    renderAllMath();
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active"); btn.classList.add("active"); renderAllMath();
+  }
+  function toggleCardZh(btn) {
+    const container = btn.closest(".card, .quiz-card, .example-card");
+    const zhEls = container.querySelectorAll(".zh-text");
+    const isShown = zhEls[0] && zhEls[0].classList.contains("show");
+    zhEls.forEach(el => el.classList.toggle("show", !isShown));
+    btn.textContent = isShown ? "🌐 翻譯" : "🙈 隱藏中文"; renderAllMath();
+  }
+  let allZhShown = false;
+  function toggleAllChinese() {
+    allZhShown = !allZhShown;
+    document.querySelectorAll(".zh-text").forEach(el => el.classList.toggle("show", allZhShown));
+    document.querySelectorAll(".btn-zh").forEach(btn => { btn.textContent = allZhShown ? "🙈 隱藏中文" : "🌐 翻譯"; });
+    document.getElementById("globalZhBtn").textContent = allZhShown ? "🙈 Hide All Chinese (只顯示英文)" : "🌐 Show All Chinese Translations (顯示全部中文翻譯)";
+    renderAllMath();
+  }
+  function renderAllMath() {
+    if (typeof renderMathInElement === "function") {
+      renderMathInElement(document.body, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false });
+    }
+  }
+
+  renderFormulaList(formulasS3, "formulaGridS3");
+  renderFormulaList(formulasS12, "formulaGridS12");
+  renderVocabList(vocabS3, "vocabGridS3");
+  renderVocabList(vocabS12, "vocabGridS12");
+  renderExamplesGroup(examplesData, "examplesList", "ex", false);
+  renderExamplesGroup(dseExamplesData, "dseExamplesList", "dse-ex", true);
+  startMatchGame();
+  resetVocabQuiz();
+  resetFormulaQuiz();
+  generateNewCalcSet(true);
+  resetDseTest();
+</script>
+<button id="backToTopBtn" aria-label="Back to top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">↑</button>
+</body>
+</html>

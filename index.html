@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S3 Mathematics — Interactive Learning Hub</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #eef2ff;
+      --primary-dark: #3730a3;
+      --accent: #0d9488;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+      color: #fff;
+      padding: 36px 20px 30px;
+      text-align: center;
+      box-shadow: 0 4px 18px rgba(79, 70, 229, 0.2);
+    }
+    header h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 800; }
+    header p { margin-top: 8px; font-size: 0.98rem; opacity: 0.92; }
+
+    .container {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 16px 50px;
+      flex: 1;
+    }
+
+    .section-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+      gap: 18px;
+    }
+
+    .topic-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .topic-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.14);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      margin-bottom: 10px;
+      width: fit-content;
+    }
+    .badge.soon { background: #f1f5f9; color: var(--muted); }
+
+    .topic-card h2 { font-size: 1.15rem; margin-bottom: 6px; color: var(--text); }
+    .topic-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 16px; }
+
+    .open-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      width: 100%;
+    }
+    .topic-card.disabled { opacity: 0.65; pointer-events: none; }
+    .topic-card.disabled .open-btn { background: #cbd5e1; color: #475569; }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📐 S3 Mathematics Learning Hub</h1>
+  <p>中三數學互動自學平台 — 請選擇課題開始溫習與測驗</p>
+</header>
+
+<main class="container">
+  <div class="section-title">📚 Choose a Chapter (選擇課題)</div>
+
+  <div class="grid">
+    <!-- Chapter 3: Linear Inequalities -->
+    <a href="ch3_inequality.html" class="topic-card">
+      <div>
+        <span class="badge">Chapter 3 • Ready</span>
+        <h2>Linear Inequalities</h2>
+        <p>Inequality signs, number lines, solving linear inequalities &amp; word problems（一元一次不等式）</p>
+      </div>
+      <div class="open-btn">Start Learning (進入課題) →</div>
+    </a>
+
+    <!-- Chapter 7: Area & Volume (III) -->
+    <a href="s3_area_volume_platform.html" class="topic-card">
+      <div>
+        <span class="badge">Chapter 7 • Ready</span>
+        <h2>Area &amp; Volume (III)</h2>
+        <p>Pyramids, Cones, Frustums, Spheres, Similar Solids &amp; DSE Corner（立體面積與體積）</p>
+      </div>
+      <div class="open-btn">Start Learning (進入課題) →</div>
+    </a>
+
+    <!-- 預留給日後新課題 -->
+    <a href="next_topic.html" class="topic-card disabled">
+      <div>
+        <span class="badge soon">Template • 待加入</span>
+        <h2>Next Topic (新課題名稱)</h2>
+        <p>日後新增任何課題，只需上載新 HTML 並修改這裡的 href 檔名（移除 disabled）即可。</p>
+      </div>
+      <div class="open-btn">Coming Soon (即將開放)</div>
+    </a>
+  </div>
+</main>
+
+<footer>
+  S3 Mathematics Interactive Platform • Hosted on GitHub Pages
+</footer>
+
+</body>
+</html>
