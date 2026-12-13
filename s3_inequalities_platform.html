@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S3 Maths: Linear Inequalities in One Unknown — Interactive Learning Platform</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderAllMath()"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #eef2ff;
+      --primary-dark: #3730a3;
+      --accent: #0d9488;
+      --accent-light: #f0fdfa;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    button { touch-action: manipulation; font-family: inherit; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 70px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+      color: white; padding: 26px 20px 22px; text-align: center;
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.2);
+    }
+    header h1 { font-size: clamp(1.35rem, 3.5vw, 1.95rem); font-weight: 700; }
+    header p { margin-top: 6px; font-size: 0.95rem; opacity: 0.92; }
+    .header-actions { margin-top: 14px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn-global-zh {
+      background: rgba(255, 255, 255, 0.18); color: #fff; border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 7px 16px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-global-zh:hover { background: rgba(255, 255, 255, 0.3); }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px 16px; }
+
+    .tabs {
+      display: flex; gap: 6px; background: var(--card); padding: 6px; border-radius: var(--radius);
+      box-shadow: var(--shadow); margin-bottom: 24px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      flex: 1 0 auto; min-width: 122px; padding: 10px 11px; border: none; background: transparent;
+      color: var(--muted); font-weight: 600; font-size: 0.84rem; border-radius: 10px; cursor: pointer; white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3); }
+    .tab-btn:hover:not(.active) { background: var(--primary-light); color: var(--primary); }
+
+    .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 22px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.22rem; color: var(--primary-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card h3 { font-size: 1.04rem; color: var(--text); margin: 12px 0 8px; }
+
+    .zh-text {
+      display: none; color: var(--accent); font-weight: 500; margin-top: 8px;
+      padding: 7px 11px; background: var(--accent-light); border-left: 3px solid var(--accent);
+      border-radius: 6px; font-size: 0.9rem;
+    }
+    .zh-text.show { display: block; }
+
+    .btn-zh {
+      display: inline-flex; align-items: center; gap: 5px; background: var(--primary-light);
+      color: var(--primary); border: 1px solid #c7d2fe; padding: 4px 11px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer; margin-top: 8px; transition: all 0.15s;
+    }
+    .btn-zh:hover { background: #e0e7ff; }
+
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+    }
+    .badge-l1 { background: #dcfce7; color: #166534; }
+    .badge-l2 { background: #fef3c7; color: #92400e; }
+    .badge-l3 { background: #fce7f3; color: #9d174d; }
+    .badge-l4 { background: #ede9fe; color: #5b21b6; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
+
+    .sign-box {
+      border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: #fcfdff;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .sign-symbol { font-size: 2rem; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+    .sign-phrases { font-size: 0.86rem; color: var(--muted); margin-top: 6px; }
+
+    .op-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 18px; background: #ffffff;
+      border-top: 4px solid var(--primary); box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .op-card.op-sub { border-top-color: #e11d48; }
+    .op-card.op-mul { border-top-color: #0d9488; }
+    .op-card.op-div { border-top-color: #d97706; }
+
+    .op-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .op-icon {
+      width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; font-weight: 800; color: #fff; background: var(--primary); flex-shrink: 0;
+    }
+    .op-sub .op-icon { background: #e11d48; }
+    .op-mul .op-icon { background: #0d9488; }
+    .op-div .op-icon { background: #d97706; }
+
+    .kw-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .kw-pill {
+      background: #f1f5f9; color: #334155; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; border: 1px solid #e2e8f0;
+    }
+
+    .ex-table {
+      width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.89rem;
+    }
+    .ex-table th, .ex-table td {
+      padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left;
+    }
+    .ex-table th { background: #f8fafc; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+
+    .fig-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; margin: 10px 0; text-align: center; overflow-x: auto;
+    }
+    .fig-caption { font-size: 0.84rem; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+    .alert-warn {
+      background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text);
+      padding: 13px 16px; border-radius: 10px; font-size: 0.92rem; margin: 12px 0;
+    }
+
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .level-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .level-btn {
+      padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
+      font-size: 0.84rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.15s;
+    }
+    .level-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .score-pill {
+      background: var(--primary-light); color: var(--primary-dark); padding: 6px 14px;
+      border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+    }
+
+    .vocab-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #fff;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .vocab-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06); }
+    .vocab-en { font-size: 1.05rem; font-weight: 700; color: var(--primary-dark); }
+    .vocab-sym { display: inline-block; background: var(--primary-light); color: var(--primary); padding: 2px 9px; border-radius: 6px; font-weight: 700; font-size: 0.88rem; margin-top: 5px; }
+    .vocab-ex { font-size: 0.86rem; color: var(--muted); margin-top: 6px; }
+
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 14px 0; }
+    .opt-btn {
+      padding: 13px 16px; border: 2px solid var(--border); border-radius: 12px; background: #fff;
+      text-align: left; font-size: 0.96rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .opt-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+    .opt-btn.correct { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+    .opt-btn.wrong { border-color: var(--error); background: var(--error-bg); color: var(--error); }
+
+    .math-input {
+      width: 100%; padding: 13px 16px; font-size: 1.15rem; font-family: "Consolas", "Courier New", monospace;
+      border: 2px solid var(--border); border-radius: 12px; outline: none; transition: border-color 0.2s;
+      background: #fff;
+    }
+    .math-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+
+    .keypad { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
+    .key-btn {
+      min-width: 44px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 9px;
+      background: #f8fafc; font-size: 1rem; font-weight: 700; color: var(--text); cursor: pointer;
+      transition: all 0.12s;
+    }
+    .key-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .key-btn.key-sign { background: #eef2ff; border-color: #a5b4fc; color: var(--primary-dark); }
+    .key-btn.key-del { background: #fef2f2; border-color: #fecaca; color: var(--error); }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none; padding: 11px 22px;
+      border-radius: 10px; font-weight: 600; font-size: 0.94rem; cursor: pointer; transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: var(--accent); color: #fff; border: none; padding: 11px 22px;
+      border-radius: 10px; font-weight: 600; font-size: 0.94rem; cursor: pointer; transition: opacity 0.15s;
+    }
+    .btn-secondary:hover { opacity: 0.9; }
+    .btn-outline {
+      background: #fff; color: var(--text); border: 1px solid var(--border); padding: 10px 18px;
+      border-radius: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+
+    .feedback {
+      margin-top: 14px; padding: 14px 16px; border-radius: 12px; display: none; font-size: 0.95rem;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); border: 1px solid #86efac; color: #166534; }
+    .feedback.err { background: var(--error-bg); border: 1px solid #fca5a5; color: #991b1b; }
+
+    .q-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin-bottom: 14px; font-size: 1.06rem;
+    }
+
+    .nl-canvas-wrap {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; text-align: center; margin: 14px 0; overflow-x: auto;
+    }
+    .nl-controls {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 14px 0;
+    }
+    .nl-control-card {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .nl-control-card label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+    .seg-group { display: flex; gap: 6px; }
+    .seg-btn {
+      flex: 1; padding: 8px 6px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .back-to-top {
+      position: fixed; bottom: 22px; right: 22px; width: 44px; height: 44px; border-radius: 50%;
+      background: var(--primary); color: #fff; border: none; font-size: 1.2rem; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35); display: none; z-index: 99;
+    }
+    .back-to-top.visible { display: flex; align-items: center; justify-content: center; }
+
+    @media (max-width: 600px) {
+      .card { padding: 16px; }
+      .tab-btn { min-width: 108px; font-size: 0.8rem; padding: 9px 9px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📊 S3 Maths: Linear Inequalities in One Unknown</h1>
+  <p>Interactive English-Medium Learning Platform with Instant Chinese Support</p>
+  <div class="header-actions">
+    <button class="btn-global-zh" id="globalZhBtn" onclick="toggleAllZh()">🌐 Show All Chinese / 顯示全部中文翻譯</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Navigation Tabs -->
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" onclick="switchTab('emi', this)">🔤 EMI Basics (+−×÷)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">📐 Concept Vault</button>
+    <button class="tab-btn" onclick="switchTab('vocab', this)">📖 Vocab &amp; Quiz</button>
+    <button class="tab-btn" onclick="switchTab('translate', this)">✍️ Words → Inequality</button>
+    <button class="tab-btn" onclick="switchTab('graph', this)">📈 Number Line Lab</button>
+    <button class="tab-btn" onclick="switchTab('solve', this)">🧮 Solving Lab</button>
+    <button class="tab-btn" onclick="switchTab('wordprob', this)">📝 Word Problems</button>
+  </div>
+
+  <!-- ==================== TAB 0: EMI BASICS (+ - × ÷) ==================== -->
+  <section id="tab-emi" class="tab-panel active">
+    <div class="card">
+      <h2>🔤 F1 EMI Starter Guide: The Four Basic Operations (\(+\), \(-\), \(\times\), \(\div\))</h2>
+      <p>Before writing inequalities in English, let's master how English words translate into <strong>addition, subtraction, multiplication, and division</strong>! Click any <strong>🌐 顯示中文</strong> button whenever you need help.</p>
+      <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+      <div class="zh-text">在用英文列寫不等式之前，先打好四則運算（加、減、乘、除）的英文表達基礎！隨時可按「顯示中文」對照理解。</div>
+    </div>
+
+    <div class="grid-2">
+      <!-- ADDITION -->
+      <div class="op-card">
+        <div class="op-header">
+          <div class="op-icon">+</div>
+          <div>
+            <h3 style="margin:0;">Addition</h3>
+            <div style="font-size:0.84rem; color:var(--muted);">Result is called the <strong>sum</strong></div>
+          </div>
+        </div>
+        <div class="kw-pills">
+          <span class="kw-pill">add</span>
+          <span class="kw-pill">plus</span>
+          <span class="kw-pill">sum</span>
+          <span class="kw-pill">total</span>
+          <span class="kw-pill">increased by</span>
+        </div>
+        <table class="ex-table">
+          <thead><tr><th>English Phrase</th><th>Math Expression / Result</th></tr></thead>
+          <tbody>
+            <tr><td>The <strong>sum</strong> of \(5\) and \(8\)</td><td>\(5 + 8 = \mathbf{13}\) <span style="color:var(--primary);font-weight:700;">(13 is the sum)</span></td></tr>
+            <tr><td><strong>Add</strong> \(5\) to \(x\)</td><td>\(x + 5\)</td></tr>
+            <tr><td>The <strong>sum</strong> of \(x\) and \(8\)</td><td>\(x + 8\)</td></tr>
+            <tr><td>\(x\) <strong>increased by</strong> \(7\)</td><td>\(x + 7\)</td></tr>
+          </tbody>
+        </table>
+        <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+        <div class="zh-text"><strong>加法 (+)</strong>：加法的結果稱為 <strong>sum（和）</strong>，例如 \(5 + 8 = 13\)，當中 <strong>13</strong> 就是 sum。常見字眼包括 add（加）、plus（加）、sum（和）、total（總和）、increased by（增加了）。</div>
+      </div>
+
+      <!-- SUBTRACTION -->
+      <div class="op-card op-sub">
+        <div class="op-header">
+          <div class="op-icon">−</div>
+          <div>
+            <h3 style="margin:0;">Subtraction</h3>
+            <div style="font-size:0.84rem; color:var(--muted);">Result is called the <strong>difference</strong></div>
+          </div>
+        </div>
+        <div class="kw-pills">
+          <span class="kw-pill">minus</span>
+          <span class="kw-pill">subtract ... from ...</span>
+          <span class="kw-pill">difference</span>
+          <span class="kw-pill">decreased by</span>
+        </div>
+        <table class="ex-table">
+          <thead><tr><th>English Phrase</th><th>Math Expression / Result</th></tr></thead>
+          <tbody>
+            <tr><td>The <strong>difference</strong> between \(10\) and \(4\)</td><td>\(10 - 4 = \mathbf{6}\) <span style="color:#e11d48;font-weight:700;">(6 is the difference)</span></td></tr>
+            <tr><td>\(x\) <strong>minus</strong> \(4\)</td><td>\(x - 4\)</td></tr>
+            <tr><td><strong>Subtract</strong> \(3\) <strong>from</strong> \(x\)</td><td>\(x - 3\) <span style="color:#e11d48;font-weight:700;">(Order flips!)</span></td></tr>
+            <tr><td>\(x\) <strong>decreased by</strong> \(6\)</td><td>\(x - 6\)</td></tr>
+          </tbody>
+        </table>
+        <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+        <div class="zh-text"><strong>減法 (−)</strong>：減法的結果稱為 <strong>difference（差）</strong>，例如 \(10 - 4 = 6\)，當中 <strong>6</strong> 就是 difference。⚠️ 注意「Subtract 3 from x」（從 x 減去 3）要把 \(x\) 寫在前面：\(x - 3\)！</div>
+      </div>
+
+      <!-- MULTIPLICATION -->
+      <div class="op-card op-mul">
+        <div class="op-header">
+          <div class="op-icon">×</div>
+          <div>
+            <h3 style="margin:0;">Multiplication</h3>
+            <div style="font-size:0.84rem; color:var(--muted);">Result is called the <strong>product</strong></div>
+          </div>
+        </div>
+        <div class="kw-pills">
+          <span class="kw-pill">multiply</span>
+          <span class="kw-pill">times</span>
+          <span class="kw-pill">product</span>
+          <span class="kw-pill">twice of</span>
+          <span class="kw-pill">double the value of</span>
+          <span class="kw-pill">multiple of</span>
+        </div>
+        <table class="ex-table">
+          <thead><tr><th>English Phrase</th><th>Math Expression / Result</th></tr></thead>
+          <tbody>
+            <tr><td>The <strong>product</strong> of \(6\) and \(4\)</td><td>\(6 \times 4 = \mathbf{24}\) <span style="color:#0d9488;font-weight:700;">(24 is the product)</span></td></tr>
+            <tr><td><strong>Multiply</strong> \(x\) by \(4\)</td><td>\(4x\)</td></tr>
+            <tr><td><strong>Twice of</strong> \(x\)</td><td>\(2x\)</td></tr>
+            <tr><td><strong>Double the value of</strong> \(x\)</td><td>\(2x\)</td></tr>
+            <tr><td>\(3\) <strong>times</strong> the sum of \(x\) and \(2\)</td><td>\(3(x + 2)\)</td></tr>
+          </tbody>
+        </table>
+        <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+        <div class="zh-text"><strong>乘法 (×)</strong>：乘法的結果稱為 <strong>product（積）</strong>，例如 \(6 \times 4 = 24\)，當中 <strong>24</strong> 就是 product。代數中會省略乘號（如 \(4x\)、\(2x\)）。留意 <strong>multiply</strong> 是動詞「乘以」，<strong>multiple</strong> 是名詞「倍數」。</div>
+      </div>
+
+      <!-- DIVISION -->
+      <div class="op-card op-div">
+        <div class="op-header">
+          <div class="op-icon">÷</div>
+          <div>
+            <h3 style="margin:0;">Division</h3>
+            <div style="font-size:0.84rem; color:var(--muted);">Result is called the <strong>quotient</strong></div>
+          </div>
+        </div>
+        <div class="kw-pills">
+          <span class="kw-pill">divide ... by ...</span>
+          <span class="kw-pill">quotient</span>
+          <span class="kw-pill">half of</span>
+          <span class="kw-pill">one-third of</span>
+          <span class="kw-pill">shared equally</span>
+        </div>
+        <table class="ex-table">
+          <thead><tr><th>English Phrase</th><th>Math Expression / Result</th></tr></thead>
+          <tbody>
+            <tr><td>The <strong>quotient</strong> of \(12\) divided by \(3\)</td><td>\(12 \div 3 = \mathbf{4}\) <span style="color:#d97706;font-weight:700;">(4 is the quotient)</span></td></tr>
+            <tr><td><strong>Divide</strong> \(x\) <strong>by</strong> \(5\)</td><td>\(\dfrac{x}{5}\)</td></tr>
+            <tr><td><strong>Half of</strong> \(x\)</td><td>\(\dfrac{x}{2}\) or \(\dfrac{1}{2}x\)</td></tr>
+            <tr><td><strong>Divide</strong> \(12\) <strong>by</strong> \(x\)</td><td>\(\dfrac{12}{x}\)</td></tr>
+          </tbody>
+        </table>
+        <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+        <div class="zh-text"><strong>除法 (÷)</strong>：除法的結果稱為 <strong>quotient（商）</strong>，例如 \(12 \div 3 = 4\)，當中 <strong>4</strong> 就是 quotient。代數中通常用分數線表示除法，例如「Divide \(x\) by 5」寫成 \(\dfrac{x}{5}\)。</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2>⚠️ Common EMI Tips to Watch Out For!</h2>
+      <div class="grid-2">
+        <div class="alert-warn" style="margin:0;">
+          <strong>Tip 1: Order in Subtraction &amp; Division</strong><br>
+          • "Subtract \(3\) from \(x\)" = \(x - 3\) (NOT \(3 - x\))<br>
+          • "Divide \(x\) by \(5\)" = \(\dfrac{x}{5}\) (NOT \(\dfrac{5}{x}\))
+          <br><button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+          <div class="zh-text">提示 1：減法與除法的次序不能調轉！「Subtract 3 from x」是 \(x - 3\)；「Divide x by 5」是 \(\dfrac{x}{5}\)。</div>
+        </div>
+        <div class="alert-warn" style="margin:0;">
+          <strong>Tip 2: Brackets with "times the sum"</strong><br>
+          • "\(3\) times \(x\) plus \(2\)" = \(3x + 2\)<br>
+          • "\(3\) times <strong>the sum of</strong> \(x\) and \(2\)" = \(3(x + 2)\)
+          <br><button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+          <div class="zh-text">提示 2：看到 "the sum of ... and ..." 再乘以倍數時，記得要加括號 \(3(x + 2)\)！</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 1: CONCEPT VAULT ==================== -->
+  <section id="tab-concepts" class="tab-panel">
+    <div class="card">
+      <h2>1. The 4 Inequality Signs</h2>
+      <p>An inequality compares two expressions using one of four signs.</p>
+      <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+      <div class="zh-text">不等式用四個不等號來比較兩個代數式的大小。</div>
+
+      <div class="grid-4" style="margin-top:16px;">
+        <div class="sign-box">
+          <div>
+            <div class="sign-symbol">&gt;</div>
+            <strong>Greater than</strong>
+            <div class="sign-phrases">Keywords: exceeds, more than, above, larger than</div>
+          </div>
+          <div>
+            <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+            <div class="zh-text">大於（超過、多於、高於）</div>
+          </div>
+        </div>
+        <div class="sign-box">
+          <div>
+            <div class="sign-symbol">&lt;</div>
+            <strong>Less than</strong>
+            <div class="sign-phrases">Keywords: below, smaller than, fewer than, under</div>
+          </div>
+          <div>
+            <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+            <div class="zh-text">小於（低於、少於、細過）</div>
+          </div>
+        </div>
+        <div class="sign-box">
+          <div>
+            <div class="sign-symbol">&ge;</div>
+            <strong>Greater than or equal to</strong>
+            <div class="sign-phrases">Keywords: at least, not less than, minimum, or above</div>
+          </div>
+          <div>
+            <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+            <div class="zh-text">大於或等於（最少、不少於、最低、或以上）</div>
+          </div>
+        </div>
+        <div class="sign-box">
+          <div>
+            <div class="sign-symbol">&le;</div>
+            <strong>Less than or equal to</strong>
+            <div class="sign-phrases">Keywords: at most, not more than, maximum, cannot exceed</div>
+          </div>
+          <div>
+            <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+            <div class="zh-text">小於或等於（最多、不多於、最高、不可超過）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONCEPT 2 WITH CLEAN STEP-BY-STEP EXAMPLES -->
+    <div class="card">
+      <h2>2. Basic Properties of Inequalities (Worked Examples)</h2>
+      <div class="grid-2">
+        <div class="sign-box">
+          <div>
+            <h3>(a) Transitive Property</h3>
+            <p>If \(a > b\) and \(b > c\), then \(a > c\).</p>
+            <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-top:10px;">
+              <strong>Example 1:</strong><br>
+              If \(x > 4\) and \(4 > y\), then \(x > y\).<br><br>
+              <strong>Example 2:</strong><br>
+              If \(3 \le k\) and \(k \le t\), then \(3 \le t\).
+            </div>
+          </div>
+          <div>
+            <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+            <div class="zh-text">傳遞性質：若 \(a > b\) 且 \(b > c\)，則 \(a > c\)（對 \(<\)、\(\ge\)、\(\le\) 同樣適用）。</div>
+          </div>
+        </div>
+
+        <div class="sign-box">
+          <div>
+            <h3>(b) Additive Property</h3>
+            <p>Adding or subtracting the same number on both sides keeps the sign <strong>unchanged</strong>.</p>
+            <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-top:10px;">
+              <strong>Example 1:</strong> Solve \(a - 3 > 7\)<br>
+              \(\begin{aligned} a - 3 + 3 &> 7 + 3 \quad (\text{Add } 3 \text{ to both sides}) \\ a &> 10 \end{aligned}\)<br><br>
+              <strong>Example 2:</strong> Solve \(x + 5 \le 12\)<br>
+              \(\begin{aligned} x + 5 - 5 &\le 12 - 5 \quad (\text{Subtract } 5 \text{ from both sides}) \\ x &\le 7 \end{aligned}\)
+            </div>
+          </div>
+          <div>
+            <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+            <div class="zh-text">加法性質：不等式兩邊同時加上或減去同一個數，不等號方向不變。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-warn" style="margin-top:16px;">
+        <strong>⚠️ (c) Multiplicative Property &amp; The Golden Rule (Negative Sign Flip!)</strong>
+        <div class="grid-2" style="margin-top:10px;">
+          <div style="background:#ffffff; border:1px solid #fde68a; border-radius:10px; padding:12px 14px; color:var(--text);">
+            <strong style="color:#0d9488;">Positive number (\(c > 0\)) → Sign UNCHANGED</strong><br><br>
+            <strong>Example:</strong> Solve \(3x \ge 12\)<br>
+            \(\begin{aligned} \dfrac{3x}{3} &\ge \dfrac{12}{3} \quad (\text{Divide by } +3) \\ x &\ge 4 \end{aligned}\)
+          </div>
+          <div style="background:#ffffff; border:1px solid #fca5a5; border-radius:10px; padding:12px 14px; color:var(--text);">
+            <strong style="color:#dc2626;">Negative number (\(c < 0\)) → REVERSE the sign!</strong><br><br>
+            <strong>Example 1:</strong> Solve \(-a > 3\)<br>
+            \(\begin{aligned} \dfrac{-a}{-1} &< \dfrac{3}{-1} \quad (\text{Divide by } -1 \Rightarrow \text{flip!}) \\ a &< -3 \end{aligned}\)<br><br>
+            <strong>Example 2:</strong> Solve \(-2x \le 10\)<br>
+            \(\begin{aligned} \dfrac{-2x}{-2} &\ge \dfrac{10}{-2} \quad (\text{Divide by } -2 \Rightarrow \text{flip!}) \\ x &\ge -5 \end{aligned}\)
+          </div>
+        </div>
+        <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+        <div class="zh-text">⚠️ 乘法性質：兩邊同時乘除<strong>正數</strong>時，不等號不變；兩邊同時乘除<strong>負數</strong>時（例如 \(-a > 3 \implies a < -3\)），不等號<strong>必須反轉</strong>！</div>
+      </div>
+    </div>
+
+    <!-- CONCEPT 3 WITH 4 TEXTBOOK FIGURES -->
+    <div class="card">
+      <h2>3. Expressing Solutions Graphically (4 Standard Figures)</h2>
+      <p>Always mark <strong>0</strong> and the <strong>boundary number</strong>, choose <strong>hollow (\(\circ\))</strong> or <strong>solid (\(\bullet\))</strong> circle, and point the arrow in the correct direction.</p>
+      <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+      <div class="zh-text">畫數線表示不等式解的 4 種標準圖示：必須標示 0 及界線數字，空心圓（○）代表不包含（&gt; 或 &lt;），實心圓（●）代表包含（≥ 或 ≤），箭嘴向右代表大於、向左代表小於。</div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="fig-box">
+          <div style="font-weight:700; color:var(--primary-dark); margin-bottom:4px;">(i) \(x > 1\) (Hollow ○, Right →)</div>
+          <svg width="320" height="82" viewBox="0 0 320 82" style="max-width:100%;">
+            <line x1="22" y1="54" x2="296" y2="54" stroke="#334155" stroke-width="2"/>
+            <polygon points="300,54 290,49 290,59" fill="#334155"/>
+            <polygon points="18,54 28,49 28,59" fill="#334155"/>
+            <line x1="120" y1="48" x2="120" y2="60" stroke="#64748b" stroke-width="2"/>
+            <text x="120" y="75" text-anchor="middle" font-size="13" font-weight="600" fill="#64748b">0</text>
+            <line x1="190" y1="48" x2="190" y2="60" stroke="#4f46e5" stroke-width="2"/>
+            <text x="190" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#4f46e5">1</text>
+            <line x1="190" y1="54" x2="190" y2="24" stroke="#4f46e5" stroke-width="2.2"/>
+            <line x1="190" y1="24" x2="286" y2="24" stroke="#4f46e5" stroke-width="3"/>
+            <polygon points="290,24 279,18 279,30" fill="#4f46e5"/>
+            <circle cx="190" cy="24" r="6" fill="#ffffff" stroke="#4f46e5" stroke-width="2.8"/>
+          </svg>
+          <div class="fig-caption">1 is excluded; smallest integer is 2.</div>
+        </div>
+
+        <div class="fig-box">
+          <div style="font-weight:700; color:var(--primary-dark); margin-bottom:4px;">(ii) \(x < 1\) (Hollow ○, Left ←)</div>
+          <svg width="320" height="82" viewBox="0 0 320 82" style="max-width:100%;">
+            <line x1="22" y1="54" x2="296" y2="54" stroke="#334155" stroke-width="2"/>
+            <polygon points="300,54 290,49 290,59" fill="#334155"/>
+            <polygon points="18,54 28,49 28,59" fill="#334155"/>
+            <line x1="120" y1="48" x2="120" y2="60" stroke="#64748b" stroke-width="2"/>
+            <text x="120" y="75" text-anchor="middle" font-size="13" font-weight="600" fill="#64748b">0</text>
+            <line x1="190" y1="48" x2="190" y2="60" stroke="#4f46e5" stroke-width="2"/>
+            <text x="190" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#4f46e5">1</text>
+            <line x1="190" y1="54" x2="190" y2="24" stroke="#4f46e5" stroke-width="2.2"/>
+            <line x1="190" y1="24" x2="30" y2="24" stroke="#4f46e5" stroke-width="3"/>
+            <polygon points="26,24 37,18 37,30" fill="#4f46e5"/>
+            <circle cx="190" cy="24" r="6" fill="#ffffff" stroke="#4f46e5" stroke-width="2.8"/>
+          </svg>
+          <div class="fig-caption">1 is excluded; greatest integer is 0.</div>
+        </div>
+
+        <div class="fig-box">
+          <div style="font-weight:700; color:var(--primary-dark); margin-bottom:4px;">(iii) \(x \ge -2\) (Solid ●, Right →)</div>
+          <svg width="320" height="82" viewBox="0 0 320 82" style="max-width:100%;">
+            <line x1="22" y1="54" x2="296" y2="54" stroke="#334155" stroke-width="2"/>
+            <polygon points="300,54 290,49 290,59" fill="#334155"/>
+            <polygon points="18,54 28,49 28,59" fill="#334155"/>
+            <line x1="200" y1="48" x2="200" y2="60" stroke="#64748b" stroke-width="2"/>
+            <text x="200" y="75" text-anchor="middle" font-size="13" font-weight="600" fill="#64748b">0</text>
+            <line x1="115" y1="48" x2="115" y2="60" stroke="#4f46e5" stroke-width="2"/>
+            <text x="115" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#4f46e5">−2</text>
+            <line x1="115" y1="54" x2="115" y2="24" stroke="#4f46e5" stroke-width="2.2"/>
+            <line x1="115" y1="24" x2="286" y2="24" stroke="#4f46e5" stroke-width="3"/>
+            <polygon points="290,24 279,18 279,30" fill="#4f46e5"/>
+            <circle cx="115" cy="24" r="6" fill="#4f46e5" stroke="#4f46e5" stroke-width="2.8"/>
+          </svg>
+          <div class="fig-caption">−2 is on the LEFT of 0 and is included; smallest integer is −2.</div>
+        </div>
+
+        <div class="fig-box">
+          <div style="font-weight:700; color:var(--primary-dark); margin-bottom:4px;">(iv) \(x \le -2\) (Solid ●, Left ←)</div>
+          <svg width="320" height="82" viewBox="0 0 320 82" style="max-width:100%;">
+            <line x1="22" y1="54" x2="296" y2="54" stroke="#334155" stroke-width="2"/>
+            <polygon points="300,54 290,49 290,59" fill="#334155"/>
+            <polygon points="18,54 28,49 28,59" fill="#334155"/>
+            <line x1="200" y1="48" x2="200" y2="60" stroke="#64748b" stroke-width="2"/>
+            <text x="200" y="75" text-anchor="middle" font-size="13" font-weight="600" fill="#64748b">0</text>
+            <line x1="115" y1="48" x2="115" y2="60" stroke="#4f46e5" stroke-width="2"/>
+            <text x="115" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#4f46e5">−2</text>
+            <line x1="115" y1="54" x2="115" y2="24" stroke="#4f46e5" stroke-width="2.2"/>
+            <line x1="115" y1="24" x2="30" y2="24" stroke="#4f46e5" stroke-width="3"/>
+            <polygon points="26,24 37,18 37,30" fill="#4f46e5"/>
+            <circle cx="115" cy="24" r="6" fill="#4f46e5" stroke="#4f46e5" stroke-width="2.8"/>
+          </svg>
+          <div class="fig-caption">−2 is included; greatest integer is −2.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: VOCAB & QUIZ ==================== -->
+  <section id="tab-vocab" class="tab-panel">
+    <div class="card">
+      <h2>🎮 Dynamic English Vocab Quiz</h2>
+      <div class="toolbar">
+        <div class="level-group">
+          <button class="level-btn active" onclick="setVocabMode('all', this)">All Vocab</button>
+          <button class="level-btn" onclick="setVocabMode('ops', this)">Operations (+ − × ÷)</button>
+          <button class="level-btn" onclick="setVocabMode('ineq', this)">Inequality Phrases (&lt; &gt; ≤ ≥)</button>
+        </div>
+        <div class="score-pill" id="vocabScore">Score: 0 / 0</div>
+      </div>
+
+      <div class="q-box">
+        <div id="vocabQText" style="font-weight:600;">Loading question...</div>
+        <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文提示</button>
+        <div class="zh-text" id="vocabQZh"></div>
+      </div>
+
+      <div class="options-grid" id="vocabOptions"></div>
+      <div class="feedback" id="vocabFeedback"></div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="nextVocabQuestion()">Next Question ➔</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📖 Essential Maths Vocabulary Bank</h2>
+      <p>Click "🌐 顯示中文" on any card to check its Chinese meaning.</p>
+      <div class="grid-4" id="vocabGrid" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: WORDS -> INEQUALITY ==================== -->
+  <section id="tab-translate" class="tab-panel">
+    <div class="card">
+      <h2>✍️ Translate Words into an Inequality</h2>
+      <div class="toolbar">
+        <div class="level-group">
+          <button class="level-btn active" onclick="setTransLevel(1, this)">Level 1: Basic</button>
+          <button class="level-btn" onclick="setTransLevel(2, this)">Level 2: Operations</button>
+          <button class="level-btn" onclick="setTransLevel(3, this)">Level 3: Challenge</button>
+        </div>
+        <div class="score-pill" id="transScore">Score: 0 / 0</div>
+      </div>
+
+      <div class="q-box">
+        <span class="badge badge-l1" id="transBadge">Level 1</span>
+        <p id="transQText" style="margin-top:8px; font-weight:600;"></p>
+        <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文翻譯</button>
+        <div class="zh-text" id="transQZh"></div>
+      </div>
+
+      <label for="transInput" style="font-weight:600; font-size:0.92rem; display:block; margin-bottom:6px;">
+        Type your inequality (or tap the keypad below):
+      </label>
+      <input type="text" id="transInput" class="math-input" placeholder="e.g. x >= 10 or 2x + 5 < 18" autocomplete="off" />
+      <div class="keypad" id="transKeypad"></div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="checkTransAnswer()">✅ Check Answer 檢查答案</button>
+        <button class="btn-secondary" onclick="nextTransQuestion()">🎲 New Question 下一題</button>
+        <button class="btn-outline" onclick="showTransHint()">💡 Hint 提示</button>
+      </div>
+      <div class="feedback" id="transFeedback"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: NUMBER LINE LAB ==================== -->
+  <section id="tab-graph" class="tab-panel">
+    <div class="card">
+      <h2>📈 Interactive Number Line Lab</h2>
+      <div class="toolbar">
+        <div class="level-group">
+          <button class="level-btn active" onclick="setGraphMode('draw', this)">Mode A: Draw the Graph</button>
+          <button class="level-btn" onclick="setGraphMode('read', this)">Mode B: Read the Graph</button>
+        </div>
+        <div class="score-pill" id="graphScore">Score: 0 / 0</div>
+      </div>
+
+      <div class="alert-warn">
+        <strong>📌 Reminder:</strong> Always check <strong>0</strong>, the <strong>boundary number</strong> (left or right of 0), <strong>hollow (○) vs solid (●)</strong> circle, and the <strong>arrow direction (← or →)</strong>!
+        <br><button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+        <div class="zh-text">📌 溫馨提示：畫數線時記得標示 0 同本身數字（注意左右位置）、揀選空心 (○) 或實心 (●) 圓點，以及正確的左 (←) / 右 (→) 箭嘴！</div>
+      </div>
+
+      <div id="graphDrawArea">
+        <div class="q-box">
+          <div id="graphDrawPrompt" style="font-weight:600;">Represent the solutions of the inequality graphically:</div>
+          <div id="graphDrawTarget" style="font-size:1.4rem; margin-top:8px;"></div>
+          <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+          <div class="zh-text" id="graphDrawZh">用圖像（數線）表示以上不等式的解。</div>
+        </div>
+
+        <div class="nl-canvas-wrap">
+          <svg id="interactiveSvg" width="540" height="125" viewBox="0 0 540 125" style="max-width:100%; height:auto;"></svg>
+        </div>
+
+        <div class="nl-controls">
+          <div class="nl-control-card">
+            <label>1. Position of boundary relative to 0:</label>
+            <div class="seg-group">
+              <button class="seg-btn active" id="posLeft" onclick="setNlState('pos','left')">Left of 0 (負數)</button>
+              <button class="seg-btn" id="posZero" onclick="setNlState('pos','zero')">At 0 (零)</button>
+              <button class="seg-btn" id="posRight" onclick="setNlState('pos','right')">Right of 0 (正數)</button>
+            </div>
+          </div>
+          <div class="nl-control-card">
+            <label>2. Circle Type (Excluded / Included):</label>
+            <div class="seg-group">
+              <button class="seg-btn active" id="cirHollow" onclick="setNlState('circle','hollow')">○ Hollow (空心)</button>
+              <button class="seg-btn" id="cirSolid" onclick="setNlState('circle','solid')">● Solid (實心)</button>
+            </div>
+          </div>
+          <div class="nl-control-card">
+            <label>3. Arrow Direction:</label>
+            <div class="seg-group">
+              <button class="seg-btn active" id="dirLeft" onclick="setNlState('dir','left')">← Left (向左)</button>
+              <button class="seg-btn" id="dirRight" onclick="setNlState('dir','right')">→ Right (向右)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="checkGraphDraw()">✅ Check Graph 檢查答案</button>
+          <button class="btn-secondary" onclick="nextGraphDraw()">🎲 New Graph 下一題</button>
+        </div>
+        <div class="feedback" id="graphDrawFeedback"></div>
+      </div>
+
+      <div id="graphReadArea" style="display:none;">
+        <div class="q-box">
+          <div style="font-weight:600;">Write down the inequality in \(x\) represented by the number line below:</div>
+          <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+          <div class="zh-text">寫出下圖數線所代表關於 \(x\) 的不等式：</div>
+        </div>
+
+        <div class="nl-canvas-wrap">
+          <svg id="readSvg" width="540" height="125" viewBox="0 0 540 125" style="max-width:100%; height:auto;"></svg>
+        </div>
+
+        <input type="text" id="graphReadInput" class="math-input" placeholder="e.g. x > -4 or x <= 3" autocomplete="off" />
+        <div class="keypad" id="graphReadKeypad"></div>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="checkGraphRead()">✅ Check Answer 檢查答案</button>
+          <button class="btn-secondary" onclick="nextGraphRead()">🎲 New Graph 下一題</button>
+        </div>
+        <div class="feedback" id="graphReadFeedback"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: SOLVING LAB ==================== -->
+  <section id="tab-solve" class="tab-panel">
+    <div class="card">
+      <h2>🧮 Solve Linear Inequalities (Dynamic Practice)</h2>
+      <div class="toolbar">
+        <div class="level-group">
+          <button class="level-btn active" onclick="setSolveLevel(1, this)">Level 1: 2-Step &amp; Sign Flip</button>
+          <button class="level-btn" onclick="setSolveLevel(2, this)">Level 2: Both Sides</button>
+          <button class="level-btn" onclick="setSolveLevel(3, this)">Level 3: 1 Fraction</button>
+          <button class="level-btn" onclick="setSolveLevel(4, this)">Level 4: 2 Fractions (L.C.M.)</button>
+        </div>
+        <div class="score-pill" id="solveScore">Score: 0 / 0</div>
+      </div>
+
+      <div class="q-box">
+        <span class="badge badge-l1" id="solveBadge">Level 1</span>
+        <div style="margin-top:8px; font-weight:600;">Solve the following inequality for \(x\):</div>
+        <div id="solveQMath" style="font-size:1.35rem; margin:10px 0;"></div>
+        <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+        <div class="zh-text">解以下關於 \(x\) 的不等式（如兩邊乘除負數，記得反轉不等號！）。</div>
+      </div>
+
+      <label for="solveInput" style="font-weight:600; font-size:0.92rem; display:block; margin-bottom:6px;">
+        Enter your final answer (e.g., <code>x >= -3</code> or <code>x < 5/2</code>):
+      </label>
+      <input type="text" id="solveInput" class="math-input" placeholder="e.g. x <= 4" autocomplete="off" />
+      <div class="keypad" id="solveKeypad"></div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="checkSolveAnswer()">✅ Check Answer 檢查答案</button>
+        <button class="btn-secondary" onclick="nextSolveQuestion()">🎲 New Question 下一題</button>
+      </div>
+      <div class="feedback" id="solveFeedback"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 6: WORD PROBLEMS ==================== -->
+  <section id="tab-wordprob" class="tab-panel">
+    <div class="card">
+      <h2>📝 Inequality Word Problems</h2>
+      <div class="toolbar">
+        <div class="level-group">
+          <button class="level-btn active" onclick="setWpLevel(1, this)">Level 1: Budget</button>
+          <button class="level-btn" onclick="setWpLevel(2, this)">Level 2: Coins</button>
+          <button class="level-btn" onclick="setWpLevel(3, this)">Level 3: Consecutive</button>
+        </div>
+        <div class="score-pill" id="wpScore">Score: 0 / 0</div>
+      </div>
+
+      <div class="q-box">
+        <span class="badge badge-l1" id="wpBadge">Level 1</span>
+        <p id="wpText" style="margin-top:10px; font-weight:500;"></p>
+        <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文翻譯</button>
+        <div class="zh-text" id="wpZh"></div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="wpIneqInput" style="font-weight:600; font-size:0.9rem; display:block; margin-bottom:6px;">
+            Part (a): Set up the inequality in \(x\):
+          </label>
+          <input type="text" id="wpIneqInput" class="math-input" placeholder="e.g. 5x + 36 >= 150" autocomplete="off" />
+          <div class="keypad" id="wpKeypad"></div>
+        </div>
+        <div>
+          <label for="wpFinalInput" style="font-weight:600; font-size:0.9rem; display:block; margin-bottom:6px;">
+            Part (b): Final numerical answer (integer):
+          </label>
+          <input type="text" id="wpFinalInput" class="math-input" placeholder="e.g. 23" autocomplete="off" />
+          <p id="wpUnitHint" style="font-size:0.84rem; color:var(--muted); margin-top:6px;"></p>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="checkWpAnswer()">✅ Check Answer 檢查答案</button>
+        <button class="btn-secondary" onclick="nextWpQuestion()">🎲 Next Word Problem 下一題</button>
+      </div>
+      <div class="feedback" id="wpFeedback"></div>
+    </div>
+  </section>
+</div>
+
+<button class="back-to-top" id="backToTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function renderAllMath(root = document.body) {
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(root, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '\\[', right: '\\]', display: true },
+        { left: '\\(', right: '\\)', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+}
+
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('backToTopBtn');
+  if (btn) btn.classList.toggle('visible', window.scrollY > 280);
+}, { passive: true });
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  renderAllMath(document.getElementById('tab-' + id));
+}
+
+let allZhVisible = false;
+function toggleAllZh() {
+  allZhVisible = !allZhVisible;
+  document.querySelectorAll('.zh-text').forEach(el => el.classList.toggle('show', allZhVisible));
+  document.querySelectorAll('.btn-zh').forEach(btn => {
+    btn.textContent = allZhVisible ? '🌐 隱藏中文' : '🌐 顯示中文';
+  });
+  document.getElementById('globalZhBtn').textContent = allZhVisible
+    ? '🌐 Hide All Chinese / 隱藏全部中文翻譯'
+    : '🌐 Show All Chinese / 顯示全部中文翻譯';
+}
+
+function toggleZh(btn) {
+  const zh = btn.nextElementSibling;
+  if (!zh || !zh.classList.contains('zh-text')) return;
+  const shown = zh.classList.toggle('show');
+  btn.textContent = shown ? '🌐 隱藏中文' : '🌐 顯示中文';
+}
+
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function buildKeypad(containerId, inputId) {
+  const keys = [
+    { label: '<', cls: 'key-sign' },
+    { label: '>', cls: 'key-sign' },
+    { label: '≤', cls: 'key-sign' },
+    { label: '≥', cls: 'key-sign' },
+    { label: 'x', cls: '' },
+    { label: '+', cls: '' },
+    { label: '-', cls: '' },
+    { label: '/', cls: '' },
+    { label: '(', cls: '' },
+    { label: ')', cls: '' },
+    { label: '.', cls: '' },
+    { label: '⌫', cls: 'key-del', action: 'del' },
+    { label: 'Clear', cls: 'key-del', action: 'clear' }
+  ];
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = '';
+  keys.forEach(k => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'key-btn ' + k.cls;
+    b.textContent = k.label;
+    b.onclick = () => {
+      const inp = document.getElementById(inputId);
+      inp.focus();
+      if (k.action === 'clear') { inp.value = ''; return; }
+      if (k.action === 'del') { inp.value = inp.value.slice(0, -1); return; }
+      const start = inp.selectionStart ?? inp.value.length;
+      const end = inp.selectionEnd ?? inp.value.length;
+      inp.value = inp.value.slice(0, start) + k.label + inp.value.slice(end);
+      inp.setSelectionRange(start + k.label.length, start + k.label.length);
+    };
+    wrap.appendChild(b);
+  });
+}
+
+function normalizeExpr(str) {
+  return str
+    .replace(/\s+/g, '')
+    .replace(/≥/g, '>=')
+    .replace(/≤/g, '<=')
+    .replace(/−/g, '-')
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/(\d)([a-zA-Z(])/g, '$1*$2')
+    .replace(/(\))(\d|[a-zA-Z(])/g, '$1*$2')
+    .replace(/([a-zA-Z])(\()/g, '$1*$2');
+}
+
+function parseInequality(raw) {
+  const s = normalizeExpr(raw);
+  const m = s.match(/^(.+?)(>=|<=|>|<)(.+)$/);
+  if (!m) return null;
+  const lhsStr = m[1], op = m[2], rhsStr = m[3];
+  if (!/^[0-9x+\-*/.()]+$/i.test(lhsStr) || !/^[0-9x+\-*/.()]+$/i.test(rhsStr)) return null;
+  const evalAt = (expr, xVal) => Function(`"use strict"; return (${expr.replace(/x/gi, `(${xVal})`)});`)();
+  try {
+    const f0 = evalAt(lhsStr, 0) - evalAt(rhsStr, 0);
+    const f1 = evalAt(lhsStr, 1) - evalAt(rhsStr, 1);
+    const f2 = evalAt(lhsStr, 2) - evalAt(rhsStr, 2);
+    if (![f0, f1, f2].every(Number.isFinite)) return null;
+    if (Math.abs((f2 - f1) - (f1 - f0)) > 1e-6) return null;
+    const a = f1 - f0, b = f0;
+    if (Math.abs(a) < 1e-9) return null;
+    let finalOp = op;
+    if (a < 0) finalOp = { '>': '<', '<': '>', '>=': '<=', '<=': '>=' }[op];
+    return { op: finalOp, val: -b / a };
+  } catch (e) { return null; }
+}
+
+function areInequalitiesEquivalent(userRaw, targetRaw) {
+  const u = parseInequality(userRaw), t = parseInequality(targetRaw);
+  return !!(u && t && u.op === t.op && Math.abs(u.val - t.val) < 1e-5);
+}
+
+// ==================== VOCAB ====================
+const VOCAB_LIST = [
+  { en: 'sum', cat: 'ops', sym: '+', ex: 'the sum of x and 5 → x + 5', zh: '和（加法）' },
+  { en: 'add', cat: 'ops', sym: '+', ex: 'add 4 to x → x + 4', zh: '加上（加法）' },
+  { en: 'minus / difference', cat: 'ops', sym: '−', ex: 'x minus 3 → x − 3', zh: '減去 / 差（減法）' },
+  { en: 'multiply / product', cat: 'ops', sym: '×', ex: 'the product of 4 and x → 4x', zh: '乘以 / 積（乘法）' },
+  { en: 'multiple', cat: 'ops', sym: 'k × n', ex: 'multiples of 4 → 4, 8, 12, ...', zh: '倍數（名詞）' },
+  { en: 'quotient', cat: 'ops', sym: '÷', ex: 'the quotient of x divided by 3 → x/3', zh: '商（除法的結果）' },
+  { en: 'exceed / more than', cat: 'ineq', sym: '>', ex: 'x exceeds 10 → x > 10', zh: '超過 / 大於（不包括本身）' },
+  { en: 'below / less than', cat: 'ineq', sym: '<', ex: 'y is below 8 → y < 8', zh: '低於 / 小於（不包括本身）' },
+  { en: 'at most / maximum', cat: 'ineq', sym: '≤', ex: 'at most 50 → x ≤ 50', zh: '最多 / 最大值（小於或等於）' },
+  { en: 'at least / minimum', cat: 'ineq', sym: '≥', ex: 'at least 20 → x ≥ 20', zh: '最少 / 最小值（大於或等於）' },
+  { en: 'not less than', cat: 'ineq', sym: '≥', ex: 'not less than −5 → x ≥ −5', zh: '不少於（大於或等於）' },
+  { en: 'not more than / cannot exceed', cat: 'ineq', sym: '≤', ex: 'cannot exceed 100 → x ≤ 100', zh: '不多於 / 不可超過（小於或等於）' }
+];
+
+const VOCAB_QUESTIONS = [
+  { cat: 'ops', q: 'Which mathematical operation does "quotient" represent?', zh: '「quotient」代表哪一種數學運算？', opts: ['Addition (+)', 'Subtraction (−)', 'Multiplication (×)', 'Division (÷)'], ans: 3, exp: 'Quotient means the result of division (商).' },
+  { cat: 'ops', q: 'What does "the sum of x and 9" mean?', zh: '「the sum of x and 9」是什麼意思？', opts: ['x + 9', 'x − 9', '9x', 'x ÷ 9'], ans: 0, exp: 'Sum means addition (和): x + 9.' },
+  { cat: 'ops', q: 'How do you write "subtract 4 from x"?', zh: '如何寫出「subtract 4 from x」？', opts: ['4 − x', 'x − 4', '4 + x', '4x'], ans: 1, exp: '"Subtract 4 from x" means start with x and take away 4: x − 4.' },
+  { cat: 'ops', q: 'What does "the product of 6 and x" mean?', zh: '「the product of 6 and x」是什麼意思？', opts: ['6 + x', '6 − x', '6x', '6 ÷ x'], ans: 2, exp: 'Product means multiplication (積): 6x.' },
+  { cat: 'ops', q: 'Which of the following is a "multiple of 5"?', zh: '以下哪個是「multiple of 5」？', opts: ['12', '15', '18', '22'], ans: 1, exp: 'A multiple of 5 is divisible by 5 (5的倍數), e.g. 5, 10, 15, 20.' },
+  { cat: 'ineq', q: 'Which inequality sign matches "at most"?', zh: '「at most」對應哪一個不等號？', opts: ['>', '<', '≥', '≤'], ans: 3, exp: '"At most" (最多) means less than or equal to (≤).' },
+  { cat: 'ineq', q: 'Which inequality sign matches "at least"?', zh: '「at least」對應哪一個不等號？', opts: ['>', '<', '≥', '≤'], ans: 2, exp: '"At least" (最少) means greater than or equal to (≥).' },
+  { cat: 'ineq', q: 'Which inequality sign matches "exceeds"?', zh: '「exceeds」對應哪一個不等號？', opts: ['>', '<', '≥', '≤'], ans: 0, exp: '"Exceeds" (超過) means strictly greater than (>).' },
+  { cat: 'ineq', q: 'Which inequality sign matches "below"?', zh: '「below」對應哪一個不等號？', opts: ['>', '<', '≥', '≤'], ans: 1, exp: '"Below" (低於) means strictly less than (<).' },
+  { cat: 'ineq', q: 'Which inequality sign matches "not less than"?', zh: '「not less than」對應哪一個不等號？', opts: ['>', '<', '≥', '≤'], ans: 2, exp: '"Not less than" (不少於) means greater than or equal to (≥).' }
+];
+
+let vocabMode = 'all', vocabCorrect = 0, vocabTotal = 0, curVocabQ = null, vocabAnswered = false;
+function renderVocabBank() {
+  document.getElementById('vocabGrid').innerHTML = VOCAB_LIST.map(v => `
+    <div class="vocab-card">
+      <div class="vocab-en">${v.en}</div>
+      <div class="vocab-sym">${v.sym}</div>
+      <div class="vocab-ex">${v.ex}</div>
+      <button class="btn-zh" onclick="toggleZh(this)">🌐 顯示中文</button>
+      <div class="zh-text">${v.zh}</div>
+    </div>
+  `).join('');
+}
+function setVocabMode(mode, btn) {
+  vocabMode = mode;
+  btn.parentElement.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  nextVocabQuestion();
+}
+function nextVocabQuestion() {
+  const pool = vocabMode === 'all' ? VOCAB_QUESTIONS : VOCAB_QUESTIONS.filter(q => q.cat === vocabMode);
+  curVocabQ = pick(pool); vocabAnswered = false;
+  document.getElementById('vocabQText').textContent = curVocabQ.q;
+  const zhEl = document.getElementById('vocabQZh');
+  zhEl.textContent = curVocabQ.zh; zhEl.classList.toggle('show', allZhVisible);
+  document.getElementById('vocabFeedback').className = 'feedback';
+  const optWrap = document.getElementById('vocabOptions');
+  optWrap.innerHTML = '';
+  curVocabQ.opts.forEach((opt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn'; b.textContent = opt;
+    b.onclick = () => {
+      if (vocabAnswered) return;
+      vocabAnswered = true; vocabTotal++;
+      const fb = document.getElementById('vocabFeedback');
+      if (idx === curVocabQ.ans) {
+        vocabCorrect++; b.classList.add('correct');
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `<strong>✅ Correct! 答對了！</strong> ${curVocabQ.exp}`;
+      } else {
+        b.classList.add('wrong'); optWrap.children[curVocabQ.ans].classList.add('correct');
+        fb.className = 'feedback show err';
+        fb.innerHTML = `<strong>❌ Incorrect. 答錯了。</strong> ${curVocabQ.exp}`;
+      }
+      document.getElementById('vocabScore').textContent = `Score: ${vocabCorrect} / ${vocabTotal}`;
+    };
+    optWrap.appendChild(b);
+  });
+}
+
+// ==================== WORDS -> INEQUALITY ====================
+let transLevel = 1, transCorrect = 0, transTotal = 0, curTransQ = null, transScored = false;
+function setTransLevel(lvl, btn) {
+  transLevel = lvl;
+  btn.parentElement.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  nextTransQuestion();
+}
+function generateTransQuestion(lvl) {
+  const n = randInt(2, 25), k = randInt(2, 6), m = randInt(3, 18), neg = -randInt(2, 15);
+  if (lvl === 1) return pick([
+    { en: `x is at least ${n}.`, zh: `x 最少是 ${n}。`, ans: `x >= ${n}`, hint: '"at least" means ≥' },
+    { en: `x is at most ${n}.`, zh: `x 最多是 ${n}。`, ans: `x <= ${n}`, hint: '"at most" means ≤' },
+    { en: `x exceeds ${n}.`, zh: `x 超過 ${n}。`, ans: `x > ${n}`, hint: '"exceeds" means >' },
+    { en: `x is below ${neg}.`, zh: `x 低於 ${neg}。`, ans: `x < ${neg}`, hint: '"below" means <' },
+    { en: `x is not less than ${neg}.`, zh: `x 不少於 ${neg}。`, ans: `x >= ${neg}`, hint: '"not less than" means ≥' }
+  ]);
+  if (lvl === 2) return pick([
+    { en: `The sum of x and ${m} is less than ${n + m}.`, zh: `x 與 ${m} 之和細過 ${n + m}。`, ans: `x + ${m} < ${n + m}`, hint: '"sum" means +, "less than" means <' },
+    { en: `${k} times x minus ${m} is at least ${n}.`, zh: `x 的 ${k} 倍減去 ${m} 最少是 ${n}。`, ans: `${k}x - ${m} >= ${n}`, hint: '"times" means ×, "minus" means −, "at least" means ≥' },
+    { en: `The quotient of x divided by ${k} is at most ${m}.`, zh: `x 除以 ${k} 的商最多是 ${m}。`, ans: `x/${k} <= ${m}`, hint: '"quotient" means ÷ (x/k), "at most" means ≤' },
+    { en: `Subtract ${m} from ${k} times x; the result exceeds ${n}.`, zh: `從 x 的 ${k} 倍減去 ${m}，結果超過 ${n}。`, ans: `${k}x - ${m} > ${n}`, hint: 'Subtract m from kx → kx − m' }
+  ]);
+  return pick([
+    { en: `Twice of x plus ${m} is greater than x minus ${k}.`, zh: `x 的兩倍加 ${m} 大於 x 減 ${k}。`, ans: `2x + ${m} > x - ${k}`, hint: 'LHS: 2x + m, RHS: x − k' },
+    { en: `The sum of two consecutive integers (where the smaller is x) is below ${2 * n + 1}.`, zh: `兩個連續整數（較小的是 x）之和低於 ${2 * n + 1}。`, ans: `x + (x + 1) < ${2 * n + 1}`, hint: 'The two integers are x and x + 1.' },
+    { en: `${k} times the sum of x and 2 is not less than ${n + 15}.`, zh: `x 與 2 之和的 ${k} 倍不少於 ${n + 15}。`, ans: `${k}(x + 2) >= ${n + 15}`, hint: 'Use brackets: k(x + 2)' }
+  ]);
+}
+function nextTransQuestion() {
+  curTransQ = generateTransQuestion(transLevel); transScored = false;
+  const badge = document.getElementById('transBadge');
+  badge.className = `badge badge-l${transLevel}`; badge.textContent = `Level ${transLevel}`;
+  document.getElementById('transQText').textContent = curTransQ.en;
+  const zhEl = document.getElementById('transQZh');
+  zhEl.textContent = curTransQ.zh; zhEl.classList.toggle('show', allZhVisible);
+  document.getElementById('transInput').value = '';
+  document.getElementById('transFeedback').className = 'feedback';
+}
+function showTransHint() {
+  const fb = document.getElementById('transFeedback');
+  fb.className = 'feedback show'; fb.style.background = '#eff6ff'; fb.style.border = '1px solid #bfdbfe'; fb.style.color = '#1e40af';
+  fb.innerHTML = `<strong>💡 Hint:</strong> ${curTransQ.hint}`;
+}
+function checkTransAnswer() {
+  const val = document.getElementById('transInput').value.trim();
+  const fb = document.getElementById('transFeedback'); fb.style = '';
+  if (!val) { fb.className = 'feedback show err'; fb.innerHTML = 'Please enter an inequality first! 請先輸入不等式。'; return; }
+  if (!transScored) transTotal++;
+  if (areInequalitiesEquivalent(val, curTransQ.ans)) {
+    if (!transScored) transCorrect++;
+    transScored = true; fb.className = 'feedback show ok';
+    fb.innerHTML = `<strong>✅ Correct! 答對了！</strong> Model answer: <code>${curTransQ.ans.replace('>=','≥').replace('<=','≤')}</code>`;
+  } else {
+    fb.className = 'feedback show err';
+    fb.innerHTML = `<strong>❌ Not quite right. 答錯了。</strong><br>Suggested answer: <code>${curTransQ.ans.replace('>=','≥').replace('<=','≤')}</code><br>Hint: ${curTransQ.hint}`;
+  }
+  document.getElementById('transScore').textContent = `Score: ${transCorrect} / ${transTotal}`;
+}
+
+// ==================== NUMBER LINE LAB (TEXTBOOK-ACCURATE SVG) ====================
+let graphMode = 'draw', graphCorrect = 0, graphTotal = 0, curGraphTarget = null, graphDrawScored = false, graphReadScored = false;
+let nlState = { pos: 'left', circle: 'hollow', dir: 'left' };
+
+function setGraphMode(mode, btn) {
+  graphMode = mode;
+  btn.parentElement.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('graphDrawArea').style.display = mode === 'draw' ? 'block' : 'none';
+  document.getElementById('graphReadArea').style.display = mode === 'read' ? 'block' : 'none';
+  if (mode === 'draw') nextGraphDraw(); else nextGraphRead();
+}
+
+function drawNumberLineSVG(svgId, { pos, circle, dir, labelVal }) {
+  const svg = document.getElementById(svgId);
+  const yAxis = 82;
+  const xZero = pos === 'left' ? 330 : (pos === 'right' ? 210 : 270);
+  const xVal = pos === 'left' ? 185 : (pos === 'right' ? 355 : 270);
+  const yRay = 40;
+  const arrowEndX = dir === 'right' ? 495 : 45;
+  const arrowHead = dir === 'right'
+    ? `<polygon points="495,${yRay} 483,${yRay - 6} 483,${yRay + 6}" fill="#4f46e5"/>`
+    : `<polygon points="45,${yRay} 57,${yRay - 6} 57,${yRay + 6}" fill="#4f46e5"/>`;
+
+  let ticks = '';
+  if (pos === 'zero') {
+    ticks = `
+      <line x1="${xZero}" y1="${yAxis - 7}" x2="${xZero}" y2="${yAxis + 7}" stroke="#0f172a" stroke-width="2"/>
+      <text x="${xZero}" y="${yAxis + 28}" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">0</text>
+    `;
+  } else {
+    const displayVal = (Number(labelVal) === 0) ? '?' : labelVal;
+    ticks = `
+      <line x1="${xZero}" y1="${yAxis - 7}" x2="${xZero}" y2="${yAxis + 7}" stroke="#64748b" stroke-width="2"/>
+      <text x="${xZero}" y="${yAxis + 28}" text-anchor="middle" font-size="15" font-weight="600" fill="#64748b">0</text>
+      <line x1="${xVal}" y1="${yAxis - 7}" x2="${xVal}" y2="${yAxis + 7}" stroke="#4f46e5" stroke-width="2.5"/>
+      <text x="${xVal}" y="${yAxis + 28}" text-anchor="middle" font-size="16" font-weight="700" fill="#4f46e5">${displayVal}</text>
+    `;
+  }
+  const circleFill = circle === 'solid' ? '#4f46e5' : '#ffffff';
+
+  // Number line with arrows on BOTH left and right ends of the axis
+  svg.innerHTML = `
+    <line x1="28" y1="${yAxis}" x2="512" y2="${yAxis}" stroke="#334155" stroke-width="2.2"/>
+    <polygon points="518,${yAxis} 507,${yAxis - 5} 507,${yAxis + 5}" fill="#334155"/>
+    <polygon points="22,${yAxis} 33,${yAxis - 5} 33,${yAxis + 5}" fill="#334155"/>
+    ${ticks}
+    <line x1="${xVal}" y1="${yAxis}" x2="${xVal}" y2="${yRay}" stroke="#4f46e5" stroke-width="2.5"/>
+    <line x1="${xVal}" y1="${yRay}" x2="${arrowEndX}" y2="${yRay}" stroke="#4f46e5" stroke-width="3.5"/>
+    ${arrowHead}
+    <circle cx="${xVal}" cy="${yRay}" r="7" fill="${circleFill}" stroke="#4f46e5" stroke-width="3"/>
+  `;
+}
+
+function setNlState(key, value) {
+  nlState[key] = value;
+  const map = { pos: ['posLeft', 'posZero', 'posRight'], circle: ['cirHollow', 'cirSolid'], dir: ['dirLeft', 'dirRight'] };
+  map[key].forEach(id => document.getElementById(id).classList.remove('active'));
+  const activeId = key === 'pos'
+    ? (value === 'left' ? 'posLeft' : value === 'zero' ? 'posZero' : 'posRight')
+    : key === 'circle' ? (value === 'hollow' ? 'cirHollow' : 'cirSolid') : (value === 'left' ? 'dirLeft' : 'dirRight');
+  document.getElementById(activeId).classList.add('active');
+  drawNumberLineSVG('interactiveSvg', { ...nlState, labelVal: curGraphTarget ? curGraphTarget.val : '?' });
+}
+
+function nextGraphDraw() {
+  graphDrawScored = false; curGraphTarget = { op: pick(['>', '<', '>=', '<=']), val: pick([-8, -5, -3.5, -2, 0, 1, 2.5, 4, 7]) };
+  const texOp = { '>': '>', '<': '<', '>=': '\\ge', '<=': '\\le' }[curGraphTarget.op];
+  const targetEl = document.getElementById('graphDrawTarget');
+  targetEl.innerHTML = `\\( x ${texOp} ${curGraphTarget.val} \\)`;
+  renderAllMath(targetEl);
+  document.getElementById('graphDrawFeedback').className = 'feedback';
+  drawNumberLineSVG('interactiveSvg', { ...nlState, labelVal: curGraphTarget.val });
+}
+
+function checkGraphDraw() {
+  const expectedPos = curGraphTarget.val < 0 ? 'left' : (curGraphTarget.val > 0 ? 'right' : 'zero');
+  const expectedCircle = (curGraphTarget.op === '>=' || curGraphTarget.op === '<=') ? 'solid' : 'hollow';
+  const expectedDir = (curGraphTarget.op === '>' || curGraphTarget.op === '>=') ? 'right' : 'left';
+  if (!graphDrawScored) graphTotal++;
+  const fb = document.getElementById('graphDrawFeedback');
+  const errors = [];
+  if (nlState.pos !== expectedPos) errors.push(`Boundary ${curGraphTarget.val} should be ${expectedPos === 'left' ? 'on the LEFT of 0' : expectedPos === 'right' ? 'on the RIGHT of 0' : 'AT 0'}.`);
+  if (nlState.circle !== expectedCircle) errors.push(`Use a ${expectedCircle.toUpperCase()} circle (${expectedCircle === 'solid' ? '● included' : '○ excluded'}).`);
+  if (nlState.dir !== expectedDir) errors.push(`Arrow should point ${expectedDir.toUpperCase()} (${expectedDir === 'right' ? '→ greater than' : '← less than'}).`);
+  if (errors.length === 0) {
+    if (!graphDrawScored) graphCorrect++;
+    graphDrawScored = true; fb.className = 'feedback show ok';
+    fb.innerHTML = `<strong>✅ Perfect Graph! 完全正確！</strong>`;
+  } else {
+    fb.className = 'feedback show err';
+    fb.innerHTML = `<strong>❌ Check these details 請檢查以下要點：</strong><br>• ${errors.join('<br>• ')}`;
+  }
+  document.getElementById('graphScore').textContent = `Score: ${graphCorrect} / ${graphTotal}`;
+}
+
+let curReadTarget = null;
+function nextGraphRead() {
+  graphReadScored = false; curReadTarget = { op: pick(['>', '<', '>=', '<=']), val: pick([-7, -4, -1.5, 0, 2, 3.5, 5, 9]) };
+  const pos = curReadTarget.val < 0 ? 'left' : (curReadTarget.val > 0 ? 'right' : 'zero');
+  const circle = (curReadTarget.op === '>=' || curReadTarget.op === '<=') ? 'solid' : 'hollow';
+  const dir = (curReadTarget.op === '>' || curReadTarget.op === '>=') ? 'right' : 'left';
+  drawNumberLineSVG('readSvg', { pos, circle, dir, labelVal: curReadTarget.val });
+  document.getElementById('graphReadInput').value = '';
+  document.getElementById('graphReadFeedback').className = 'feedback';
+}
+function checkGraphRead() {
+  const userAns = document.getElementById('graphReadInput').value.trim();
+  const targetStr = `x ${curReadTarget.op} ${curReadTarget.val}`;
+  const fb = document.getElementById('graphReadFeedback');
+  if (!userAns) { fb.className = 'feedback show err'; fb.innerHTML = 'Please enter an inequality first! 請先輸入不等式。'; return; }
+  if (!graphReadScored) graphTotal++;
+  if (areInequalitiesEquivalent(userAns, targetStr)) {
+    if (!graphReadScored) graphCorrect++;
+    graphReadScored = true; fb.className = 'feedback show ok';
+    fb.innerHTML = `<strong>✅ Correct! 答對了！</strong> The inequality is <code>${targetStr.replace('>=','≥').replace('<=','≤')}</code>.`;
+  } else {
+    fb.className = 'feedback show err';
+    fb.innerHTML = `<strong>❌ Incorrect. 答錯了。</strong> Correct answer: <code>${targetStr.replace('>=','≥').replace('<=','≤')}</code>`;
+  }
+  document.getElementById('graphScore').textContent = `Score: ${graphCorrect} / ${graphTotal}`;
+}
+
+// ==================== SOLVING LAB ====================
+let solveLevel = 1, solveCorrect = 0, solveTotal = 0, curSolveQ = null, solveScored = false;
+function setSolveLevel(lvl, btn) {
+  solveLevel = lvl;
+  btn.parentElement.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  nextSolveQuestion();
+}
+function generateSolveQuestion(lvl) {
+  const op = pick(['>', '<', '>=', '<=']);
+  const flipOp = { '>': '<', '<': '>', '>=': '<=', '<=': '>=' }[op];
+  const texOp = o => ({ '>': '>', '<': '<', '>=': '\\ge', '<=': '\\le' }[o]);
+  if (lvl === 1) {
+    const a = pick([-5, -4, -3, -2, 2, 3, 4, 5]), xSol = randInt(-6, 6), b = randInt(-9, 9), c = a * xSol + b;
+    const bStr = b > 0 ? `+ ${b}` : (b < 0 ? `- ${-b}` : ''), finalOp = a < 0 ? flipOp : op;
+    return {
+      math: `\\( ${a}x ${bStr} ${texOp(op)} ${c} \\)`,
+      ans: `x ${finalOp} ${xSol}`,
+      steps: `\\(${a}x ${bStr} ${texOp(op)} ${c} \\implies ${a}x ${texOp(op)} ${c - b} \\implies x ${texOp(finalOp)} ${xSol}\\)` + (a < 0 ? ' (Divided by negative, sign reversed!)' : '')
+    };
+  }
+  if (lvl === 2) {
+    let a = randInt(2, 8), c = randInt(2, 9); if (a === c) c += 2;
+    const xSol = randInt(-5, 5), b = randInt(-10, 10), d = (a - c) * xSol + b;
+    const bStr = b > 0 ? `+ ${b}` : (b < 0 ? `- ${-b}` : ''), dStr = d >= 0 ? `+ ${d}` : `- ${-d}`;
+    const coeff = a - c, finalOp = coeff < 0 ? flipOp : op;
+    return {
+      math: `\\( ${a}x ${bStr} ${texOp(op)} ${c}x ${dStr} \\)`,
+      ans: `x ${finalOp} ${xSol}`,
+      steps: `\\(${coeff}x ${texOp(op)} ${d - b} \\implies x ${texOp(finalOp)} ${xSol}\\)`
+    };
+  }
+  if (lvl === 3) {
+    const d = pick([2, 3, 4, 5]), b = pick([-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7]), c = randInt(-4, 6), xSol = c * d - b;
+    const bStr = b > 0 ? `+ ${b}` : (b < 0 ? `- ${-b}` : '');
+    return {
+      math: `\\( \\dfrac{x ${bStr}}{${d}} ${texOp(op)} ${c} \\)`,
+      ans: `x ${op} ${xSol}`,
+      steps: `Multiply both sides by ${d}: \\(x ${bStr} ${texOp(op)} ${c * d} \\implies x ${texOp(op)} ${xSol}\\)`
+    };
+  }
+  // Level 4: Two fractions with different denominators (both sides OR with constant)
+  const pairs = [[2,3,6], [3,4,12], [2,5,10], [3,5,15], [4,3,12], [5,2,10]];
+  const [d1, d2, lcm] = pick(pairs);
+  const m1 = lcm / d1, m2 = lcm / d2;
+  const xSol = randInt(-5, 6);
+  const fmtC = v => v > 0 ? `+ ${v}` : (v < 0 ? `- ${-v}` : '');
+
+  if (Math.random() < 0.5) {
+    // Type A: (x + b1)/d1 <op> (x + b2)/d2
+    // m1*(x + b1) = m2*(x + b2) at x = xSol  =>  (m1 - m2)*xSol = m2*b2 - m1*b1
+    const b1 = pick([-5,-4,-3,-2,-1,1,2,3,4,5]);
+    const rhsNum = (m1 - m2) * xSol + m1 * b1;
+    // Choose b2 so that rhsNum is divisible by m2, else add a constant c on RHS
+    const b2 = pick([-4,-3,-2,-1,1,2,3,4]);
+    const diff = m1 * (xSol + b1) - m2 * (xSol + b2);
+    // (x + b1)/d1 <op> (x + b2)/d2 + diff/lcm  -> keep clean by using constant c on RHS:
+    // Actually: m1*(x + b1) - m2*(x + b2) = c * lcm  =>  choose c, solve exact rational xSol!
+    const c = randInt(-2, 3);
+    const coeff = m1 - m2; // non-zero since d1 != d2
+    const constTerm = c * lcm + m2 * b2 - m1 * b1;
+    const finalOp = coeff < 0 ? flipOp : op;
+    const g = Math.abs((function G(a,b){return b?G(b,a%b):a;})(constTerm, coeff));
+    let num = constTerm / g, den = coeff / g;
+    if (den < 0) { num = -num; den = -den; }
+    const coeffStr = coeff === 1 ? 'x' : (coeff === -1 ? '-x' : `${coeff}x`);
+    const ansPlain = den === 1 ? `${num}` : `${num}/${den}`;
+    const ansTex = den === 1 ? `${num}` : (num < 0 ? `-\\frac{${-num}}{${den}}` : `\\frac{${num}}{${den}}`);
+    const cStr = c === 0 ? '' : (c > 0 ? `+ ${c}` : `- ${-c}`);
+    return {
+      math: `\\( \\dfrac{x ${fmtC(b1)}}{${d1}} ${texOp(op)} \\dfrac{x ${fmtC(b2)}}{${d2}} ${cStr} \\)`,
+      ans: `x ${finalOp} ${ansPlain}`,
+      steps: `Multiply both sides by L.C.M. (${lcm}): \\(${m1}(x ${fmtC(b1)}) ${texOp(op)} ${m2}(x ${fmtC(b2)}) ${c === 0 ? '' : (c*lcm > 0 ? '+ ' + c*lcm : '- ' + (-c*lcm))} \\implies ${coeffStr} ${texOp(op)} ${constTerm} \\implies x ${texOp(finalOp)} ${ansTex}\\)` + (coeff < 0 ? ' (Divided by negative, sign reversed!)' : '')
+    };
+  } else {
+    // Type B: (x + b1)/d1 - (x + b2)/d2 <op> c
+    const b1 = pick([-5,-4,-3,-2,-1,1,2,3,4,5]);
+    const b2 = pick([-4,-3,-2,-1,1,2,3,4]);
+    const c = pick([-2,-1,1,2,3]);
+    const coeff = m1 - m2;
+    const constTerm = c * lcm - m1 * b1 + m2 * b2;
+    const finalOp = coeff < 0 ? flipOp : op;
+    const g = Math.abs((function G(a,b){return b?G(b,a%b):a;})(constTerm, coeff));
+    let num = constTerm / g, den = coeff / g;
+    if (den < 0) { num = -num; den = -den; }
+    const coeffStr = coeff === 1 ? 'x' : (coeff === -1 ? '-x' : `${coeff}x`);
+    const ansPlain = den === 1 ? `${num}` : `${num}/${den}`;
+    const ansTex = den === 1 ? `${num}` : (num < 0 ? `-\\frac{${-num}}{${den}}` : `\\frac{${num}}{${den}}`);
+    return {
+      math: `\\( \\dfrac{x ${fmtC(b1)}}{${d1}} - \\dfrac{x ${fmtC(b2)}}{${d2}} ${texOp(op)} ${c} \\)`,
+      ans: `x ${finalOp} ${ansPlain}`,
+      steps: `Multiply both sides by L.C.M. (${lcm}): \\(${m1}(x ${fmtC(b1)}) - ${m2}(x ${fmtC(b2)}) ${texOp(op)} ${c * lcm} \\implies ${coeffStr} ${texOp(op)} ${constTerm} \\implies x ${texOp(finalOp)} ${ansTex}\\)` + (coeff < 0 ? ' (Divided by negative, sign reversed!)' : '')
+    };
+  }
+}
+function nextSolveQuestion() {
+  curSolveQ = generateSolveQuestion(solveLevel); solveScored = false;
+  const badge = document.getElementById('solveBadge');
+  badge.className = `badge badge-l${solveLevel}`; badge.textContent = `Level ${solveLevel}`;
+  const mEl = document.getElementById('solveQMath'); mEl.innerHTML = curSolveQ.math; renderAllMath(mEl);
+  document.getElementById('solveInput').value = '';
+  document.getElementById('solveFeedback').className = 'feedback';
+}
+function checkSolveAnswer() {
+  const val = document.getElementById('solveInput').value.trim();
+  const fb = document.getElementById('solveFeedback');
+  if (!val) { fb.className = 'feedback show err'; fb.innerHTML = 'Please enter your solution first! 請先輸入答案。'; return; }
+  if (!solveScored) solveTotal++;
+  if (areInequalitiesEquivalent(val, curSolveQ.ans)) {
+    if (!solveScored) solveCorrect++;
+    solveScored = true; fb.className = 'feedback show ok';
+    fb.innerHTML = `<strong>✅ Correct! 答對了！</strong><br>Steps: ${curSolveQ.steps}`;
+  } else {
+    fb.className = 'feedback show err';
+    fb.innerHTML = `<strong>❌ Incorrect. 答錯了。</strong><br>Correct answer: <code>${curSolveQ.ans.replace('>=','≥').replace('<=','≤')}</code><br>Steps: ${curSolveQ.steps}`;
+  }
+  renderAllMath(fb);
+  document.getElementById('solveScore').textContent = `Score: ${solveCorrect} / ${solveTotal}`;
+}
+
+// ==================== WORD PROBLEMS ====================
+let wpLevel = 1, wpCorrect = 0, wpTotal = 0, curWpQ = null, wpScored = false;
+function setWpLevel(lvl, btn) {
+  wpLevel = lvl;
+  btn.parentElement.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  nextWpQuestion();
+}
+function generateWordProblem(lvl) {
+  if (lvl === 1) {
+    const price = randInt(12, 25), budget = price * randInt(4, 9) + randInt(3, price - 1), maxItems = Math.floor(budget / price);
+    return {
+      en: `A notebook costs $${price}. Amy has $${budget} to buy x notebooks. At most how many notebooks can she buy?`,
+      zh: `一本筆記簿售 $${price}。Amy 有 $${budget} 去買 x 本筆記簿。她最多可以買多少本筆記簿？`,
+      ineq: `${price}x <= ${budget}`, ans: maxItems, unit: 'Enter a whole number (notebooks).',
+      sol: `\\(${price}x \\le ${budget} \\implies x \\le ${(budget/price).toFixed(2)}\\). At most <strong>${maxItems}</strong> notebooks.`
+    };
+  }
+  if (lvl === 2) {
+    const n2 = randInt(10, 20), target = n2 * 2 + 5 * randInt(12, 24) + randInt(1, 4), min5 = Math.ceil((target - 2 * n2) / 5);
+    return {
+      en: `Peter has ${n2} $2 coins and x $5 coins. The total value of these coins is not less than $${target}. At least how many $5 coins does Peter have?`,
+      zh: `Peter 有 ${n2} 個 $2 硬幣和 x 個 $5 硬幣。這些硬幣的總值不少於 $${target}。Peter 最少有多少個 $5 硬幣？`,
+      ineq: `5x + ${2 * n2} >= ${target}`, ans: min5, unit: 'Enter a whole number ($5 coins).',
+      sol: `\\(5x + 2(${n2}) \\ge ${target} \\implies 5x \\ge ${target - 2*n2} \\implies x \\ge ${((target - 2*n2)/5).toFixed(2)}\\). At least <strong>${min5}</strong> $5 coins.`
+    };
+  }
+  const wpType = pick(['2int', '2odd', '2even', '3even']);
+  if (wpType === '2int') {
+    const lim = randInt(40, 80), maxSmaller = Math.floor((lim - 1.0001) / 2);
+    return {
+      en: `The sum of two consecutive integers is less than ${lim}. Let x be the smaller integer. Find the greatest possible value of x.`,
+      zh: `兩個連續整數之和細過 ${lim}。設 x 為較小的整數，求 x 的最大可能值。`,
+      ineq: `x + (x + 1) < ${lim}`, ans: maxSmaller, unit: 'Enter the greatest possible integer x.',
+      sol: `\\(x + (x + 1) < ${lim} \\implies 2x < ${lim - 1} \\implies x < ${(lim - 1)/2}\\). Greatest integer x is <strong>${maxSmaller}</strong>.`
+    };
+  }
+  if (wpType === '2odd') {
+    const lim = randInt(45, 95);
+    // x + (x + 2) < lim => x < (lim - 2)/2; find greatest ODD integer < (lim - 2)/2
+    let ans = Math.floor((lim - 2.0001) / 2);
+    if (ans % 2 === 0) ans -= 1;
+    return {
+      en: `The sum of two consecutive odd integers is less than ${lim}. Let x be the smaller odd integer. Find the greatest possible value of x.`,
+      zh: `兩個連續奇數（單數）之和細過 ${lim}。設 x 為較小的奇數，求 x 的最大可能值。`,
+      ineq: `x + (x + 2) < ${lim}`, ans, unit: 'Enter the greatest possible ODD integer x.',
+      sol: `Let the two consecutive odd integers be \\(x\\) and \\(x + 2\\). \\(x + (x + 2) < ${lim} \\implies 2x < ${lim - 2} \\implies x < ${(lim - 2)/2}\\). Since x is an odd integer, the greatest possible value of x is <strong>${ans}</strong>.`
+    };
+  }
+  if (wpType === '2even') {
+    const lim = randInt(45, 95);
+    // x + (x + 2) >= lim => x >= (lim - 2)/2; find smallest EVEN integer >= (lim - 2)/2
+    let ans = Math.ceil((lim - 2) / 2);
+    if (ans % 2 !== 0) ans += 1;
+    return {
+      en: `The sum of two consecutive even integers is at least ${lim}. Let x be the smaller even integer. Find the smallest possible value of x.`,
+      zh: `兩個連續偶數（雙數）之和最少是 ${lim}。設 x 為較小的偶數，求 x 的最小可能值。`,
+      ineq: `x + (x + 2) >= ${lim}`, ans, unit: 'Enter the smallest possible EVEN integer x.',
+      sol: `Let the two consecutive even integers be \\(x\\) and \\(x + 2\\). \\(x + (x + 2) \\ge ${lim} \\implies 2x \\ge ${lim - 2} \\implies x \\ge ${(lim - 2)/2}\\). Since x is an even integer, the smallest possible value of x is <strong>${ans}</strong>.`
+    };
+  }
+  // 3 consecutive even integers
+  const lim = randInt(60, 120);
+  // x + (x + 2) + (x + 4) <= lim => 3x + 6 <= lim => x <= (lim - 6)/3; find greatest EVEN integer
+  let ans = Math.floor((lim - 6) / 3);
+  if (ans % 2 !== 0) ans -= 1;
+  return {
+    en: `The sum of three consecutive even integers is at most ${lim}. Let x be the smallest even integer. Find the greatest possible value of x.`,
+    zh: `三個連續偶數（雙數）之和最多是 ${lim}。設 x 為最小的偶數，求 x 的最大可能值。`,
+    ineq: `x + (x + 2) + (x + 4) <= ${lim}`, ans, unit: 'Enter the greatest possible EVEN integer x.',
+    sol: `Let the three consecutive even integers be \\(x\\), \\(x + 2\\) and \\(x + 4\\). \\(x + (x + 2) + (x + 4) \\le ${lim} \\implies 3x + 6 \\le ${lim} \\implies x \\le ${((lim - 6)/3).toFixed(2)}\\). Since x is an even integer, the greatest possible value of x is <strong>${ans}</strong>.`
+  };
+}
+function nextWpQuestion() {
+  curWpQ = generateWordProblem(wpLevel); wpScored = false;
+  const badge = document.getElementById('wpBadge');
+  badge.className = `badge badge-l${wpLevel}`; badge.textContent = `Level ${wpLevel}`;
+  document.getElementById('wpText').textContent = curWpQ.en;
+  const zhEl = document.getElementById('wpZh');
+  zhEl.textContent = curWpQ.zh; zhEl.classList.toggle('show', allZhVisible);
+  document.getElementById('wpUnitHint').textContent = curWpQ.unit;
+  document.getElementById('wpIneqInput').value = '';
+  document.getElementById('wpFinalInput').value = '';
+  document.getElementById('wpFeedback').className = 'feedback';
+}
+function checkWpAnswer() {
+  const uIneq = document.getElementById('wpIneqInput').value.trim(), uFinal = document.getElementById('wpFinalInput').value.trim();
+  const fb = document.getElementById('wpFeedback');
+  if (!uIneq || !uFinal) { fb.className = 'feedback show err'; fb.innerHTML = 'Please complete both Part (a) and Part (b)! 請同時填寫 (a) 及 (b) 部分。'; return; }
+  const okA = areInequalitiesEquivalent(uIneq, curWpQ.ineq), okB = Number(uFinal) === curWpQ.ans;
+  if (!wpScored) wpTotal++;
+  if (okA && okB) {
+    if (!wpScored) wpCorrect++;
+    wpScored = true; fb.className = 'feedback show ok';
+    fb.innerHTML = `<strong>✅ Both parts correct! 全部答對！</strong><br>${curWpQ.sol}`;
+  } else {
+    fb.className = 'feedback show err';
+    fb.innerHTML = `<strong>${okA ? '✅ Part (a) correct' : '❌ Part (a) incorrect'} | ${okB ? '✅ Part (b) correct' : '❌ Part (b) incorrect'}</strong><br>Solution: ${curWpQ.sol}`;
+  }
+  renderAllMath(fb);
+  document.getElementById('wpScore').textContent = `Score: ${wpCorrect} / ${wpTotal}`;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  buildKeypad('transKeypad', 'transInput');
+  buildKeypad('graphReadKeypad', 'graphReadInput');
+  buildKeypad('solveKeypad', 'solveInput');
+  buildKeypad('wpKeypad', 'wpIneqInput');
+  renderVocabBank();
+  nextVocabQuestion();
+  nextTransQuestion();
+  nextGraphDraw();
+  nextSolveQuestion();
+  nextWpQuestion();
+
+  // Allow pressing Enter to submit in all input boxes
+  const bindEnter = (id, fn) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') fn(); });
+  };
+  bindEnter('transInput', checkTransAnswer);
+  bindEnter('graphReadInput', checkGraphRead);
+  bindEnter('solveInput', checkSolveAnswer);
+  bindEnter('wpIneqInput', checkWpAnswer);
+  bindEnter('wpFinalInput', checkWpAnswer);
+  renderAllMath();
+});
+</script>
+</body>
+</html>
