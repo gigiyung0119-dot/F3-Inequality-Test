@@ -241,7 +241,7 @@ function levelInfo(totalExp) {
     const mySid = (localStorage.getItem("s3_student_id") || "").toUpperCase();
 
     async function loadLeaderboard() {
-      if (!API_URL || API_URL === "https://script.google.com/macros/s/AKfycbwdXM8CTysHGIllbL6n7s_etoWia3t7PV8b1RWbebOs1yckGAInXOZb5xUi6KLZulQ0/exec") {
+      if (!API_URL || API_URL.indexOf("script.google.com") === -1) {
         document.getElementById("demoBanner").style.display = "block";
         initData(DEMO_DATA);
         return;
