@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中三數學 Ch4：百分法 — 互動式學習及 DSE 實戰平台</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderAllMath()"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #eef2ff;
+      --primary-dark: #3730a3;
+      --accent: #0d9488;
+      --accent-light: #f0fdfa;
+      --dse-bg: #fce7f3;
+      --dse-text: #9d174d;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    button { touch-action: manipulation; font-family: inherit; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.65; padding-bottom: 70px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+      color: white; padding: 26px 20px 22px; text-align: center;
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.2);
+    }
+    header h1 { font-size: clamp(1.35rem, 3.5vw, 1.95rem); font-weight: 700; }
+    header p { margin-top: 6px; font-size: 0.95rem; opacity: 0.92; }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 20px 16px; }
+
+    .tabs {
+      display: flex; gap: 6px; background: var(--card); padding: 6px; border-radius: var(--radius);
+      box-shadow: var(--shadow); margin-bottom: 24px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      flex: 1 0 auto; min-width: 128px; padding: 10px 12px; border: none; background: transparent;
+      color: var(--muted); font-weight: 600; font-size: 0.88rem; border-radius: 10px; cursor: pointer; white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3); }
+    .tab-btn:hover:not(.active) { background: var(--primary-light); color: var(--primary); }
+    .tab-btn.dse-tab.active { background: #be185d; box-shadow: 0 2px 8px rgba(190, 24, 93, 0.3); }
+
+    .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 22px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.22rem; color: var(--primary-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card h3 { font-size: 1.04rem; color: var(--text); margin: 10px 0 6px; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .badge-l1 { background: #dcfce7; color: #166534; }
+    .badge-l2 { background: #fef3c7; color: #92400e; }
+    .badge-l3 { background: #fce7f3; color: #9d174d; }
+    .badge-l4 { background: #ede9fe; color: #5b21b6; }
+    .badge-dse { background: var(--dse-bg); color: var(--dse-text); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+
+    .formula-box {
+      border: 1px solid var(--border); border-radius: 12px; padding: 15px; background: #fcfdff;
+    }
+    .formula-math {
+      font-size: 1.15rem; color: var(--primary-dark); margin: 8px 0;
+      padding: 8px 10px; background: var(--primary-light); border-radius: 8px; text-align: center;
+    }
+    .formula-ex { font-size: 0.9rem; color: var(--muted); margin-top: 6px; }
+
+    .alert-warn {
+      background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text);
+      padding: 13px 16px; border-radius: 10px; font-size: 0.92rem; margin: 12px 0;
+    }
+
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .level-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .level-btn {
+      padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
+      font-size: 0.86rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.15s;
+    }
+    .level-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .score-pill {
+      background: var(--primary-light); color: var(--primary-dark); padding: 6px 14px;
+      border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+    }
+
+    .q-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin-bottom: 14px; font-size: 1.05rem;
+    }
+
+    .math-input {
+      width: 100%; padding: 13px 16px; font-size: 1.12rem; font-family: "Consolas", "Courier New", monospace;
+      border: 2px solid var(--border); border-radius: 12px; outline: none; transition: border-color 0.2s;
+      background: #fff;
+    }
+    .math-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+
+    .sci-input-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 18px 0 16px;
+    }
+    .sci-input-row #sciA { width: 135px; text-align: center; }
+    .sci-ten-wrap {
+      display: inline-flex; align-items: flex-start; gap: 4px;
+    }
+    .sci-ten-base { font-size: 1.55rem; font-weight: 700; line-height: 1.2; padding-top: 8px; }
+    .sci-input-row #sciN {
+      width: 78px; padding: 6px 8px; font-size: 1rem; text-align: center;
+      margin-top: -12px; border-radius: 9px;
+    }
+    .short-div {
+      display: inline-block; background: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 16px; margin-top: 8px; font-family: "Consolas", "Noto Sans TC", monospace;
+      font-size: 0.92rem;
+    }
+    .sd-table { border-collapse: collapse; }
+    .sd-table td { padding: 2px 8px; vertical-align: middle; white-space: nowrap; }
+    .sd-div { text-align: right; font-weight: 700; color: var(--primary); }
+    .sd-num {
+      text-align: right; min-width: 38px; border-left: 2px solid #334155;
+      border-bottom: 2px solid #334155; font-weight: 700;
+    }
+    .sd-last { text-align: right; min-width: 38px; font-weight: 700; color: #dc2626; }
+    .sd-rem { color: #dc2626; font-weight: 700; padding-left: 12px !important; }
+    .sd-note { margin-top: 8px; font-size: 0.88rem; font-weight: 700; color: var(--accent); }
+
+    .keypad { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
+    .key-btn {
+      min-width: 44px; min-height: 44px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 9px;
+      background: #f8fafc; font-size: 1rem; font-weight: 700; color: var(--text); cursor: pointer;
+      transition: all 0.12s;
+    }
+    .key-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .key-btn.key-sign { background: #eef2ff; border-color: #a5b4fc; color: var(--primary-dark); }
+    .key-btn.key-del { background: #fef2f2; border-color: #fecaca; color: var(--error); }
+
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 14px 0; }
+    .opt-btn {
+      padding: 14px 16px; border: 2px solid var(--border); border-radius: 12px; background: #fff;
+      text-align: left; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .opt-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+    .opt-btn.correct { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+    .opt-btn.wrong { border-color: var(--error); background: var(--error-bg); color: var(--error); }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none; padding: 11px 22px;
+      border-radius: 10px; font-weight: 600; font-size: 0.94rem; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: var(--accent); color: #fff; border: none; padding: 11px 22px;
+      border-radius: 10px; font-weight: 600; font-size: 0.94rem; cursor: pointer;
+    }
+    .btn-secondary:hover { opacity: 0.9; }
+
+    .feedback {
+      margin-top: 14px; padding: 14px 16px; border-radius: 12px; display: none; font-size: 0.95rem;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); border: 1px solid #86efac; color: #166534; }
+    .feedback.err { background: var(--error-bg); border: 1px solid #fca5a5; color: #991b1b; }
+
+    .ms-box {
+      background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 10px; padding: 12px 14px;
+      margin-top: 10px; color: #831843; font-size: 0.92rem;
+    }
+
+    .back-to-top {
+      position: fixed; bottom: 22px; right: 22px; width: 44px; height: 44px; border-radius: 50%;
+      background: var(--primary); color: #fff; border: none; font-size: 1.2rem; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35); display: none; z-index: 99;
+    }
+    .back-to-top.visible { display: flex; align-items: center; justify-content: center; }
+
+    @media (max-width: 600px) {
+      .keypad { gap: 6px; }
+      .key-btn { flex: 1 0 17%; }
+      .card { padding: 16px; }
+      .tab-btn { min-width: 112px; font-size: 0.82rem; padding: 9px 10px; }
+    }
+  
+    .badge-l5 { background: #ffedd5; color: #9a3412; }
+    .cmp-table { border-collapse: collapse; width: 100%; font-size: 0.92rem; margin-top: 6px; }
+    .cmp-table th, .cmp-table td { border: 1px solid var(--border); padding: 7px 10px; text-align: center; }
+    .cmp-table th { background: var(--primary-light); color: var(--primary-dark); }
+    .cmp-table tr:nth-child(even) td { background: #f8fafc; }
+    .cmp-controls { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 12px; align-items: flex-end; }
+    .cmp-controls label { font-size: 0.9rem; font-weight: 600; display: flex; flex-direction: column; gap: 4px; }
+    .cmp-controls select { padding: 8px 10px; border: 2px solid var(--border); border-radius: 10px; font-size: 1rem; }
+    .cmp-controls input[type=range] { width: 200px; }
+    .hint-box { background: #fffbeb; border: 1px dashed #fcd34d; color: #92400e; padding: 12px 14px; border-radius: 10px; margin-top: 12px; display: none; font-size: 0.93rem; }
+    .hint-box.show { display: block; }
+    .marks-box { background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 10px; padding: 12px 14px; margin-top: 10px; color: #831843; font-size: 0.92rem; }
+
+    .btn-hint { background: #f59e0b; color: #fff; border: none; padding: 11px 22px; border-radius: 10px; font-weight: 600; font-size: 0.94rem; cursor: pointer; }
+    .btn-hint:hover { opacity: 0.9; }
+    .lv-desc { font-size: 0.88rem; color: var(--muted); margin: -4px 0 12px; }
+    .dse-part { margin: 14px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    .dse-part .math-input { margin-top: 8px; }
+    .dse-choice { padding: 8px 20px; }
+    .trap-msg { margin-top: 8px; padding: 8px 12px; background: #fff7ed; border: 1px solid #fdba74; border-radius: 8px; color: #9a3412; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📈 中三數學 Ch4：百分法</h1>
+  <p>互動式概念溫習、動態練習及 DSE 實戰平台（重點加強：單利息及複利息）</p>
+</header>
+
+<div class="container">
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" onclick="switchTab('vault', this)">📐 公式寶庫</button>
+    <button class="tab-btn" onclick="switchTab('pct', this)">🔄 4.1 續百分變化</button>
+    <button class="tab-btn" onclick="switchTab('grow', this)">📈 4.2 增長與折舊</button>
+    <button class="tab-btn" onclick="switchTab('simple', this)">💵 4.3A 單利息</button>
+    <button class="tab-btn" onclick="switchTab('comp', this)">🏦 4.3B 複利息</button>
+    <button class="tab-btn" onclick="switchTab('tax', this)">🧾 4.4 稅項</button>
+    <button class="tab-btn dse-tab" onclick="switchTab('dse', this)">🏆 DSE 實戰專區</button>
+  </div>
+
+  <!-- ==================== 公式寶庫 ==================== -->
+  <section id="tab-vault" class="tab-panel active">
+    <div class="card">
+      <h2>🔄 4.1 續百分變化</h2>
+      <div class="grid-2">
+        <div class="formula-box">
+          <h3>① 百分變化</h3>
+          <div class="formula-math">\(\text{百分變化} = \dfrac{\text{新值} - \text{原值}}{\text{原值}} \times 100\%\)</div>
+          <div class="formula-ex">例：由 $80 加至 $92 → \(\dfrac{92-80}{80} \times 100\% = 15\%\) 增加。<br><strong>分母永遠是「原值」！</strong></div>
+        </div>
+        <div class="formula-box">
+          <h3>② 已知原值，求新值</h3>
+          <div class="formula-math">增加：新值 \(=\) 原值 \(\times (1 + p\%)\)<br>減少：新值 \(=\) 原值 \(\times (1 - p\%)\)</div>
+          <div class="formula-ex">例：$200 加價 20% → \(200 \times 1.2 = 240\)；減價 20% → \(200 \times 0.8 = 160\)。</div>
+        </div>
+        <div class="formula-box" style="border-color:#a5b4fc; background:#eef2ff;">
+          <h3>③ 已知新值，求原值（逆向）</h3>
+          <div class="formula-math" style="background:#fff;">原值 \(=\) 新值 \(\div (1 \pm p\%)\)</div>
+          <div class="formula-ex">例：減價 20% 後售 $480 → 原價 \(= 480 \div 0.8 = 600\)。<br><strong>不是</strong> \(480 \times 1.2 = 576\)！因為 20% 是原價的 20%。</div>
+        </div>
+        <div class="formula-box">
+          <h3>④ 連續兩次變化</h3>
+          <div class="formula-math">最終值 \(=\) 原值 \(\times (1 \pm a\%) \times (1 \pm b\%)\)</div>
+          <div class="formula-ex">例：先加 20% 再減 20% → \(1.2 \times 0.8 = 0.96\)，整體 <strong>減少 4%</strong>，不是不變！</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🛍️ 買賣：成本、標價、售價、折扣</h2>
+      <div class="grid-2">
+        <div class="formula-box">
+          <h3>① 折扣與售價</h3>
+          <div class="formula-math">售價 \(=\) 標價 \(\times (1 - \text{折扣}\%)\)</div>
+          <div class="formula-ex">折扣 \(20\%\)＝減價 \(20\%\)，即以標價的 \(80\%\) 出售。<br>例：標價 $500，折扣 20% → 售價 \(= 500 \times 0.8 = 400\)。</div>
+        </div>
+        <div class="formula-box">
+          <h3>② 盈利／虧蝕百分率</h3>
+          <div class="formula-math">盈利 \(\% = \dfrac{\text{售價} - \text{成本}}{\text{成本}} \times 100\%\)</div>
+          <div class="formula-ex"><strong>基準是「成本」</strong>（不是售價）！負數即虧蝕。<br>例：成本 $400，售價 $480 → \(\dfrac{80}{400} \times 100\% = 20\%\) 盈利。</div>
+        </div>
+        <div class="formula-box" style="border-color:#a5b4fc; background:#eef2ff;">
+          <h3>③ 已知售價，求成本（逆向）</h3>
+          <div class="formula-math" style="background:#fff;">成本 \(=\) 售價 \(\div (1 \pm \text{盈虧}\%)\)</div>
+          <div class="formula-ex">例：盈利 25% 後售 $500 → 成本 \(= 500 \div 1.25 = 400\)。</div>
+        </div>
+        <div class="formula-box">
+          <h3>④ 標價、成本、折扣的關係</h3>
+          <div class="formula-math">成本 \(\xrightarrow{\times(1+\text{加成}\%)}\) 標價 \(\xrightarrow{\times(1-\text{折扣}\%)}\) 售價</div>
+          <div class="formula-ex">畫成「成本 → 標價 → 售價」的箭頭圖，每一步乘一個乘數，逆向就除。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🧮 未知數題型：面積／體積的百分變化</h2>
+      <div class="alert-warn"><strong>📌 方法：</strong>題目沒有給數字時，把原本的長度設為<strong>未知數</strong>（例如 \(x\)、\(y\)），寫出新長度，再計新面積／體積，最後與原來比較，\(x\)、\(y\) 會約去。</div>
+      <div class="grid-2">
+        <div class="formula-box">
+          <h3>例 1：高增加 10%（長方形，闊不變）</h3>
+          <div class="formula-ex">設原長 \(x\)、闊 \(y\)，面積 \(xy\)。新面積 \(= (1.1x)(y) = 1.1xy\)，增加 \(10\%\)。</div>
+        </div>
+        <div class="formula-box">
+          <h3>例 2：正方形邊長增加 10%</h3>
+          <div class="formula-ex">設原邊長 \(x\)，面積 \(x^2\)。新面積 \(= (1.1x)^2 = 1.21x^2\)，增加 <strong>21%</strong>（不是 10%！）。</div>
+        </div>
+        <div class="formula-box">
+          <h3>例 3：圓半徑增加 20%</h3>
+          <div class="formula-ex">面積 \(\pi r^2 \to \pi(1.2r)^2 = 1.44\pi r^2\)，增加 <strong>44%</strong>；但圓周 \(2\pi r\) 只增加 20%。</div>
+        </div>
+        <div class="formula-box">
+          <h3>例 4：立方體邊長增加 10%</h3>
+          <div class="formula-ex">體積 \(x^3 \to (1.1x)^3 = 1.331x^3\)，增加 <strong>33.1%</strong>。</div>
+        </div>
+      </div>
+      <p class="formula-ex" style="margin-top:8px;">記住：長度變 \(k\) 倍 → 面積變 \(k^2\) 倍 → 體積變 \(k^3\) 倍。</p>
+    </div>
+
+    <div class="card">
+      <h2>📈 4.2 持續增加／持續減少</h2>
+      <div class="grid-2">
+        <div class="formula-box">
+          <h3>持續增加（增長）</h3>
+          <div class="formula-math">\(A = P\left(1 + r\%\right)^n\)</div>
+          <div class="formula-ex">每年增加 \(r\%\)，共 \(n\) 年。每年都以<strong>上一年的值</strong>為基準。<br>例：10 000 人，每年增 5%，3 年後 \(= 10\,000 \times 1.05^3 \approx 11\,576\)。</div>
+        </div>
+        <div class="formula-box">
+          <h3>持續減少（折舊）</h3>
+          <div class="formula-math">\(A = P\left(1 - r\%\right)^n\)</div>
+          <div class="formula-ex">例：$200 000 的汽車，每年折舊 10%，2 年後 \(= 200\,000 \times 0.9^2 = 162\,000\)。</div>
+        </div>
+      </div>
+      <div class="alert-warn"><strong>📌 三種逆向題：</strong>求原值 \(P = A \div (1 \pm r\%)^n\)；求每年變化率 \(r\)（先開方：\((1 \pm r\%)^2 = A \div P\)）；求年期 \(n\)（用試算表逐年試）。</div>
+    </div>
+
+    <div class="card" style="border:2px solid #fca5a5;">
+      <h2>🔥 4.3 利息：弱項攻略（單利息 vs 複利息）</h2>
+      <div class="alert-warn">
+        <strong>📋 做利息題的 5 步心法：</strong><br>
+        ① 先認清是<strong>單利息</strong>還是<strong>複利息</strong>（題目有沒有寫「複利」「每半年結算」）。<br>
+        ② 寫出 \(P\)（本金）、\(r\)（年利率）、時間。<br>
+        ③ <strong>統一單位</strong>：月 \(\div 12\) 變成年；每半年／季／月複利要改每期利率及期數。<br>
+        ④ 代入公式，用計數機<strong>一次過</strong>計出答案。<br>
+        ⑤ 最後一步才四捨五入，不要中途約簡！
+      </div>
+      <div class="grid-2">
+        <div class="formula-box">
+          <h3>💵 單利息（每年利息固定）</h3>
+          <div class="formula-math">\(I = P \times r\% \times t\)<br>\(A = P + I = P(1 + r\% \times t)\)</div>
+          <div class="formula-ex">\(P\)：本金　\(r\)：年利率　\(t\)：<strong>年數</strong>　\(I\)：利息　\(A\)：本利和<br>例：$10 000，5%，6 個月：\(t = 6 \div 12 = 0.5\)，\(I = 10\,000 \times 5\% \times 0.5 = 250\)。</div>
+        </div>
+        <div class="formula-box" style="border-color:#a5b4fc; background:#eef2ff;">
+          <h3>🏦 複利息（利息再生利息）</h3>
+          <div class="formula-math" style="background:#fff;">\(A = P\left(1 + \dfrac{r\%}{k}\right)^{nk}\)<br>\(I = A - P\)</div>
+          <div class="formula-ex">\(k\)：每年複利次數　\(n\)：年數　\(nk\)：總期數　\(\dfrac{r\%}{k}\)：每期利率<br>例：$10 000，5%，每年複利，3 年：\(A = 10\,000 \times 1.05^3 = 11\,576.25\)。</div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:16px;">📊 同一筆錢：$10 000、年利率 5%，單利息 vs 複利息</h3>
+      <div style="overflow-x:auto;">
+        <table class="cmp-table">
+          <tr><th>年數</th><th>單利息本利和</th><th>複利息本利和</th><th>差額</th></tr>
+          <tr><td>1</td><td>$10,500.00</td><td>$10,500.00</td><td>$0.00</td></tr>
+          <tr><td>2</td><td>$11,000.00</td><td>$11,025.00</td><td>$25.00</td></tr>
+          <tr><td>3</td><td>$11,500.00</td><td>$11,576.25</td><td>$76.25</td></tr>
+          <tr><td>5</td><td>$12,500.00</td><td>$12,762.82</td><td>$262.82</td></tr>
+          <tr><td>10</td><td>$15,000.00</td><td>$16,288.95</td><td>$1,288.95</td></tr>
+        </table>
+      </div>
+      <p style="margin-top:8px;">👉 單利息：每年加 <strong>同一個數目</strong>（$500）；複利息：每年加的錢<strong>越來越多</strong>。到「複利息」分頁有互動圖表可以自己試！</p>
+
+      <h3 style="margin-top:16px;">🔁 不同複利次數：每期利率 與 期數</h3>
+      <div style="overflow-x:auto;">
+        <table class="cmp-table">
+          <tr><th>複利方式</th><th>\(k\)</th><th>每期利率</th><th>\(n\) 年的總期數</th></tr>
+          <tr><td>每年複利</td><td>1</td><td>\(r\%\)</td><td>\(n\)</td></tr>
+          <tr><td>每半年複利</td><td>2</td><td>\(r\% \div 2\)</td><td>\(2n\)</td></tr>
+          <tr><td>每季複利</td><td>4</td><td>\(r\% \div 4\)</td><td>\(4n\)</td></tr>
+          <tr><td>每月複利</td><td>12</td><td>\(r\% \div 12\)</td><td>\(12n\)</td></tr>
+        </table>
+      </div>
+      <div class="alert-warn" style="margin-top:12px;"><strong>⚠️ 最常見錯誤：</strong><br>① 把複利息當單利息計（用 \(P \times r \times n\)）。<br>② 忘記月數要 \(\div 12\)。<br>③ 每半年複利卻仍用整個年利率及年數。<br>④ 「複利息」要用 \(A - P\)，不是直接答 \(A\)。</div>
+    </div>
+
+    <div class="card">
+      <h2>🧾 4.4 稅項</h2>
+      <div class="grid-3">
+        <div class="formula-box">
+          <h3>🏠 差餉</h3>
+          <div class="formula-math">差餉 \(=\) 應課差餉租值 \(\times\) 差餉徵收率</div>
+          <div class="formula-ex">本章假設徵收率 \(5\%\)。差餉按年計算，通常每季繳交（全年 \(\div 4\)）。<br>例：租值 $120 000 → \(120\,000 \times 5\% = 6\,000\)。</div>
+        </div>
+        <div class="formula-box">
+          <h3>🏢 物業稅</h3>
+          <div class="formula-math">應評稅值 \(=\) 租金 \(-\) 業主繳付的差餉<br>應評稅淨值 \(=\) 應評稅值 \(\times 80\%\)<br>物業稅 \(=\) 應評稅淨值 \(\times 15\%\)</div>
+          <div class="formula-ex">扣除 \(20\%\) 修葺及支出免稅額後，按標準稅率 \(15\%\) 計算。</div>
+        </div>
+        <div class="formula-box">
+          <h3>💼 薪俸稅</h3>
+          <div class="formula-math">應課稅入息實額 \(=\) 總入息 \(-\) 扣除額 \(-\) 免稅額</div>
+          <div class="formula-ex">再按累進稅率分段計算（見下表）。另有標準稅率 \(15\%\)（按入息淨額），<strong>兩者取較低</strong>。</div>
+        </div>
+      </div>
+      <h3 style="margin-top:14px;">薪俸稅累進稅率表（課堂練習採用）</h3>
+      <div style="overflow-x:auto;">
+        <table class="cmp-table">
+          <tr><th>應課稅入息實額</th><th>稅率</th></tr>
+          <tr><td>首 $50 000</td><td>2%</td></tr>
+          <tr><td>其後 $50 000</td><td>6%</td></tr>
+          <tr><td>其後 $50 000</td><td>10%</td></tr>
+          <tr><td>其後 $50 000</td><td>14%</td></tr>
+          <tr><td>餘額</td><td>17%</td></tr>
+        </table>
+      </div>
+      <p class="formula-ex" style="margin-top:8px;">例：應課稅入息實額 $235 000 → \(1\,000 + 3\,000 + 5\,000 + 7\,000 + 35\,000 \times 17\% = 21\,950\)。<br>＊ 稅率及免稅額會按年度調整，題目會註明所用數字，以題目為準。</p>
+    </div>
+  </section>
+
+  <!-- ==================== 4.1 ==================== -->
+  <section id="tab-pct" class="tab-panel"><div id="eng-pct"></div></section>
+
+  <!-- ==================== 4.2 ==================== -->
+  <section id="tab-grow" class="tab-panel"><div id="eng-grow"></div></section>
+
+  <!-- ==================== 4.3A ==================== -->
+  <section id="tab-simple" class="tab-panel"><div id="eng-simple"></div></section>
+
+  <!-- ==================== 4.3B ==================== -->
+  <section id="tab-comp" class="tab-panel">
+    <div class="card">
+      <h2>📊 單利息 vs 複利息：互動比較</h2>
+      <div class="cmp-controls">
+        <label>本金
+          <select id="cmpP" onchange="updateCompare()">
+            <option value="10000">$10,000</option><option value="50000">$50,000</option><option value="100000">$100,000</option>
+          </select>
+        </label>
+        <label>年利率：<strong id="cmpRv">5</strong>%
+          <input type="range" id="cmpR" min="1" max="15" step="0.5" value="5" oninput="updateCompare()">
+        </label>
+        <label>年期：<strong id="cmpNv">10</strong> 年
+          <input type="range" id="cmpN" min="1" max="30" step="1" value="10" oninput="updateCompare()">
+        </label>
+      </div>
+      <canvas id="cmpCanvas" width="640" height="300" style="width:100%; max-width:640px; background:#fff; border:1px solid var(--border); border-radius:10px;"></canvas>
+      <div id="cmpSummary" class="alert-warn" style="margin-top:10px;"></div>
+      <div style="overflow-x:auto;"><table class="cmp-table" id="cmpTable"></table></div>
+    </div>
+    <div id="eng-comp"></div>
+  </section>
+
+  <!-- ==================== 4.4 ==================== -->
+  <section id="tab-tax" class="tab-panel"><div id="eng-tax"></div></section>
+
+  <!-- ==================== DSE ==================== -->
+  <section id="tab-dse" class="tab-panel">
+    <div class="card">
+      <h2>🏆 DSE 實戰專區（DSE 風格題）</h2>
+      <div class="toolbar">
+        <div class="level-group">
+          <button class="level-btn active" onclick="setDseMode('p1', this)">📝 卷一 長題（4–5 分，多部分）</button>
+          <button class="level-btn" onclick="setDseMode('p2', this)">🎯 卷二 MC</button>
+        </div>
+        <div class="score-pill" id="dseScore">得分：0 / 0</div>
+      </div>
+      <div class="alert-warn"><strong>📌 評分貼士：</strong>卷一百分法題通常是 <strong>(a)(b) 兩部分、共 4–5 分</strong>，每部分 <strong>1M（列式）+ 1A（答案）</strong>；常有「你同意嗎？試解釋」的判斷題。最後答案要按題目要求四捨五入，中途不要約簡！卷二則是選擇題。以下題目參考歷屆題型自編，數字為原創，並非考評局原題。</div>
+      <div id="dseP1Area"><div id="eng-dse1"></div></div>
+      <div id="dseP2Area" style="display:none;">
+        <div class="q-box">
+          <span class="badge badge-dse" id="dseP2Tag">DSE 風格 MC</span>
+          <div id="dseP2Math" style="font-size:1.12rem; margin-top:10px; font-weight:600;"></div>
+        </div>
+        <div class="options-grid" id="dseP2Options"></div>
+        <div class="feedback" id="dseP2Feedback"></div>
+        <div class="btn-row"><button class="btn-secondary" onclick="nextDseP2()">🎲 下一題 MC</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<button class="back-to-top" id="backToTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+
+// ==================== 工具函數 ====================
+function renderAllMath(root = document.body) {
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(root, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '\\[', right: '\\]', display: true },
+        { left: '\\(', right: '\\)', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+}
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('backToTopBtn');
+  if (btn) btn.classList.toggle('visible', window.scrollY > 280);
+}, { passive: true });
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  renderAllMath(document.getElementById('tab-' + id));
+  if (id === 'comp') updateCompare();
+}
+
+const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+const isInt = x => Math.abs(x - Math.round(x)) < 1e-7;
+const rnd = (x, dp = 0) => { const f = Math.pow(10, dp); return Math.round((x + Number.EPSILON) * f) / f; };
+const num = (n, dp = 0) => Number(n).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+const mn = (n, dp = 0) => num(n, dp).replace(/,/g, '{,}');
+const T = (n, dp = 0) => '$' + num(n, dp);
+const D = (n, dp = 0) => '\\$' + mn(n, dp);
+const pcs = x => String(rnd(x, 2));
+const rate = pc => String(rnd(1 + pc / 100, 6));
+const NAMES = ['阿明', '小欣', '嘉嘉', '志強', '美玲', '家豪', '詠詩', '子軒'];
+
+// ==================== 數字鍵盤 ====================
+function buildNumKeypad(containerId, inputId) {
+  const keys = ['1','2','3','4','5','6','7','8','9','0','.','-'].map(l => ({ label: l, cls: ['.','-'].includes(l) ? 'key-sign' : '' }))
+    .concat([{ label: '⌫', cls: 'key-del', action: 'del' }, { label: '清除', cls: 'key-del', action: 'clear' }]);
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  keys.forEach(k => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'key-btn ' + k.cls; b.textContent = k.label;
+    b.addEventListener('pointerdown', e => e.preventDefault());
+    b.onclick = () => {
+      const inp = document.getElementById(inputId);
+      inp.focus({ preventScroll: true });
+      if (k.action === 'clear') { inp.value = ''; return; }
+      if (k.action === 'del') { inp.value = inp.value.slice(0, -1); return; }
+      const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
+      inp.value = inp.value.slice(0, s) + k.label + inp.value.slice(e);
+      inp.setSelectionRange(s + k.label.length, s + k.label.length);
+    };
+    wrap.appendChild(b);
+  });
+}
+function parseNum(raw) {
+  let s = String(raw).normalize('NFKC').replace(/[,\s$%元年人個]/g, '').replace(/[−–—]/g, '-');
+  if (s === '' || s === '-' || s === '.') return NaN;
+  return Number(s);
+}
+
+// ==================== 通用數值題引擎 ====================
+const engines = {};
+const triedQ = new WeakSet();
+
+function createEngine(key, cfg) {
+  const st = { key, cfg, level: cfg.levels[0].id, q: null, correct: 0, total: 0 };
+  engines[key] = st;
+  const host = document.getElementById('eng-' + key);
+  const lvBtns = cfg.levels.length > 1
+    ? `<div class="level-group">${cfg.levels.map((l, i) => `<button class="level-btn ${i === 0 ? 'active' : ''}" onclick="engSetLevel('${key}', ${l.id}, this)">${l.name}</button>`).join('')}</div>`
+    : '<div></div>';
+  host.innerHTML = `
+    <div class="${cfg.bare ? '' : 'card'}">
+      ${cfg.title ? `<h2>${cfg.title}</h2>` : ''}
+      ${cfg.tip ? `<div class="alert-warn">${cfg.tip}</div>` : ''}
+      ${cfg.noPill ? '' : `<div class="toolbar">${lvBtns}<div class="score-pill" id="${key}Score">得分：0 / 0</div></div><div class="lv-desc" id="${key}Desc"></div>`}
+      <div class="q-box">
+        <span class="badge ${cfg.dse ? 'badge-dse' : 'badge-l1'}" id="${key}Badge">${cfg.dse ? 'DSE 風格 ‧ 3 分' : 'Level 1'}</span>
+        <div id="${key}Prompt" style="margin-top:10px; font-weight:600; line-height:1.9;"></div>
+      </div>
+      <label for="${key}Input" style="font-weight:600; font-size:0.92rem; display:block; margin-bottom:6px;">輸入答案（只需輸入數字，不用寫 $ 或 %；減少／虧蝕請用負號 <code>-</code>）：</label>
+      <input type="text" inputmode="decimal" autocapitalize="off" autocorrect="off" spellcheck="false" id="${key}Input" class="math-input" placeholder="例如：1158 或 12.5" autocomplete="off" />
+      <div class="keypad" id="${key}Keypad"></div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="engCheck('${key}')">✅ 檢查答案</button>
+        <button class="btn-hint" onclick="engHint('${key}')">💡 提示</button>
+        <button class="btn-secondary" onclick="engNext('${key}')">🎲 下一題</button>
+      </div>
+      <div class="hint-box" id="${key}Hint"></div>
+      <div class="feedback" id="${key}Feedback"></div>
+    </div>`;
+  buildNumKeypad(key + 'Keypad', key + 'Input');
+  const inp = document.getElementById(key + 'Input');
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') engCheck(key); });
+  engNext(key);
+}
+
+function engSetLevel(key, lv, btn) {
+  const st = engines[key]; st.level = lv;
+  btn.parentElement.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  engNext(key);
+}
+
+function engNext(key) {
+  const st = engines[key];
+  st.q = st.cfg.gen[st.level]();
+  const badge = document.getElementById(key + 'Badge');
+  if (!st.cfg.dse) { badge.textContent = 'Level ' + st.level; badge.className = 'badge badge-l' + Math.min(st.level, 5); }
+  const dEl = document.getElementById(key + 'Desc'); if (dEl) { const lv = st.cfg.levels.find(l => l.id === st.level); dEl.textContent = lv && lv.desc ? '📖 ' + lv.desc : ''; }
+  const p = document.getElementById(key + 'Prompt'); p.innerHTML = st.q.prompt;
+  document.getElementById(key + 'Input').value = '';
+  document.getElementById(key + 'Feedback').className = 'feedback';
+  const h = document.getElementById(key + 'Hint'); h.className = 'hint-box'; h.innerHTML = '';
+  renderAllMath(p);
+}
+
+function engHint(key) {
+  const st = engines[key], h = document.getElementById(key + 'Hint');
+  h.innerHTML = '💡 <strong>提示：</strong>' + st.q.hint;
+  h.className = 'hint-box show';
+  renderAllMath(h);
+}
+
+function engCheck(key) {
+  const st = engines[key], q = st.q, cfg = st.cfg;
+  const fb = document.getElementById(key + 'Feedback');
+  const u = parseNum(document.getElementById(key + 'Input').value);
+  if (Number.isNaN(u)) { fb.className = 'feedback show err'; fb.innerHTML = '請先輸入一個數字！'; return; }
+  const first = !triedQ.has(q); triedQ.add(q);
+  const tol = 0.5 * Math.pow(10, -(q.dp || 0)) + 1e-9;
+  const ok = Math.abs(u - q.ans) <= tol;
+  if (first) { st.total++; if (ok) st.correct++; }
+  const marks = q.marks ? `<div class="marks-box"><strong>📋 評分標準：</strong><br>${q.marks.join('<br>')}</div>` : '';
+  if (ok) {
+    fb.className = 'feedback show ok';
+    fb.innerHTML = `<strong>✅ 答對了！</strong>${first ? '' : '（第一次答錯，不計分）'}<br>${q.steps}${marks}`;
+  } else {
+    let trapMsg = '';
+    (q.traps || []).forEach(t => { if (!trapMsg && Math.abs(u - t.v) <= tol && Math.abs(t.v - q.ans) > tol) trapMsg = `<div class="trap-msg">⚠️ ${t.msg}</div>`; });
+    fb.className = 'feedback show err';
+    fb.innerHTML = `<strong>❌ 答錯了。</strong>${trapMsg}<br>正確答案：${q.ansTxt}<br>${q.steps}${marks}`;
+  }
+  renderAllMath(fb);
+  if (cfg.onScore) { if (first) cfg.onScore(ok); } else document.getElementById(key + 'Score').textContent = `得分：${st.correct} / ${st.total}`;
+  if (first && window.SetEXP) {
+    const lv = cfg.dse ? 'dse' : Math.min(st.level, 4);
+    SetEXP.record({
+      type: cfg.dse ? 'Ch.4|dse-p1' : `Ch.4|${key}|L${st.level}`, token: q, ok, chapter: 'Ch.4',
+      level: lv, label: cfg.dse ? 'DSE 風格卷一' : `${cfg.label} L${st.level}`
+    });
+  }
+}
+
+// ==================== 4.1 續百分變化 ====================
+const PCT_CTX = [
+  { subj: '一部平板電腦的售價', noun: '售價', money: true },
+  { subj: '某學校的學生人數', noun: '學生人數', money: false, unit: '人' },
+  { subj: '小明的體重', noun: '體重', money: false, unit: 'kg' },
+  { subj: '某餐廳每月的營業額', noun: '營業額', money: true },
+  { subj: '某家庭每月的電費', noun: '電費', money: true }
+];
+const fv = (c, x) => c.money ? T(x) : `${num(x, isInt(x) ? 0 : 1)} ${c.unit}`;
+
+function genPct1(mode) {
+  const c = pick(PCT_CTX), up = Math.random() < 0.5;
+  mode = mode || (Math.random() < 0.6 ? 'change' : 'new');
+  if (mode === 'change') {
+    let o, p, d, t = 0;
+    do { o = pick([40, 60, 80, 120, 150, 160, 200, 240, 250, 300, 320, 400, 480, 500, 640, 800, 1200]); p = pick([5, 10, 12.5, 15, 20, 25, 30, 37.5, 40, 60]); d = o * p / 100; t++; } while (!isInt(d) && t < 80);
+    const n = up ? o + d : o - d;
+    return {
+      prompt: `${c.subj}由 ${fv(c, o)} ${up ? '增加至' : '減少至'} ${fv(c, n)}。求${c.noun}的百分${up ? '增加' : '減少'}。`,
+      ans: p, dp: 1, ansTxt: `\\(${pcs(p)}\\%\\)`,
+      hint: '百分變化 = 改變量 ÷ <strong>原值</strong> × 100%。先求出新舊兩個數值相差多少。',
+      steps: `改變量 \\(= ${mn(Math.max(o, n))} - ${mn(Math.min(o, n))} = ${mn(d)}\\)<br>百分${up ? '增加' : '減少'} \\(= \\dfrac{${mn(d)}}{${mn(o)}} \\times 100\\% = ${pcs(p)}\\%\\)`,
+      traps: [{ v: rnd(d / n * 100, 1), msg: '你用了「新值」作分母。百分變化是以<strong>原值</strong>為基準！' }]
+    };
+  }
+  let o, p, n, t = 0;
+  do { o = pick([80, 120, 200, 240, 250, 400, 500, 800, 1000, 1500, 2000]); p = pick([5, 8, 10, 12, 15, 20, 25, 30, 40]); n = o * (up ? 100 + p : 100 - p) / 100; t++; } while (!isInt(n) && t < 80);
+  const wrong = o * (up ? 100 - p : 100 + p) / 100;
+  return {
+    prompt: `${c.subj}為 ${fv(c, o)}。若${c.noun}${up ? '增加' : '減少'} ${p}%，求新的${c.noun}。`,
+    ans: n, dp: 0, ansTxt: c.money ? `\\(${D(n)}\\)` : `\\(${mn(n)}\\)`,
+    hint: `${up ? '增加' : '減少'} ${p}% → 新值 = 原值 × (1 ${up ? '+' : '−'} ${p}%) = 原值 × ${rate(up ? p : -p)}。`,
+    steps: `新值 \\(= ${mn(o)} \\times (1 ${up ? '+' : '-'} ${p}\\%) = ${mn(o)} \\times ${rate(up ? p : -p)} = ${mn(n)}\\)`,
+    traps: [{ v: wrong, msg: `${up ? '增加' : '減少'}要用 ${up ? '加' : '減'}，方向弄錯了。` }]
+  };
+}
+
+function genPct2() {
+  const up = Math.random() < 0.5, money = Math.random() < 0.6;
+  let o, p, n, t = 0;
+  do { o = pick([200, 250, 400, 500, 800, 1000, 1200, 1500, 2000, 2500, 4000]); p = pick([10, 20, 25, 30, 40, 50]); n = o * (up ? 100 + p : 100 - p) / 100; t++; } while (!isInt(n) && t < 80);
+  const m = rate(up ? p : -p), naive = rnd(n * (up ? 1 - p / 100 : 1 + p / 100), 2);
+  const prompt = money
+    ? `某件貨品${up ? '加價' : '減價'} ${p}% 後的售價為 ${T(n)}。求貨品的原價。`
+    : `某社區現有居民 ${num(n)} 人，較去年${up ? '增加' : '減少'} ${p}%。求去年的居民人數。`;
+  return {
+    prompt, ans: o, dp: 0, ansTxt: money ? `\\(${D(o)}\\)` : `\\(${mn(o)}\\)`,
+    hint: `設原值為 100%，則新值 = 原值 × ${m}。所以 <strong>原值 = 新值 ÷ ${m}</strong>。`,
+    steps: `新值 \\(=\\) 原值 \\(\\times ${m}\\)<br>原值 \\(= ${mn(n)} \\div ${m} = ${mn(o)}\\)`,
+    traps: [{ v: naive, msg: `你把 ${p}% 直接加減在<strong>新值</strong>上。百分數是原值的 ${p}%，要用「新值 ÷ ${m}」！` }]
+  };
+}
+
+function genPct3() {
+  const combos = [[20, -20], [10, 10], [25, -20], [50, -20], [20, 10], [-10, -10], [30, -10], [40, -25], [10, -10], [20, -25], [-20, -20], [50, 20]];
+  const [a, b] = pick(combos), o = pick([200, 400, 500, 800, 1000, 2000]);
+  const f = o * (1 + a / 100), g = f * (1 + b / 100), total = rnd((g / o - 1) * 100, 1);
+  const w = x => x > 0 ? `加價 ${x}%` : `減價 ${-x}%`;
+  return {
+    prompt: `一件貨品原價 ${T(o)}，先${w(a)}，再${w(b)}。求最終價格相對原價的整體百分變化（增加用正數，減少用負數）。`,
+    ans: total, dp: 1, ansTxt: `\\(${pcs(total)}\\%\\)`,
+    hint: '不要直接把兩個百分數相加！先求第一次變化後的價格，再以<strong>這個新價格</strong>做第二次變化。',
+    steps: `第一次：\\(${mn(o)} \\times ${rate(a)} = ${mn(f, isInt(f) ? 0 : 2)}\\)<br>第二次：\\(${mn(f, isInt(f) ? 0 : 2)} \\times ${rate(b)} = ${mn(g, isInt(g) ? 0 : 2)}\\)<br>整體百分變化 \\(= \\dfrac{${mn(g, isInt(g) ? 0 : 2)} - ${mn(o)}}{${mn(o)}} \\times 100\\% = ${pcs(total)}\\%\\)`,
+    traps: [{ v: a + b, msg: `你把 ${a}% 和 ${b}% 直接相加了。兩次變化的基準不同，要用乘數相乘：${rate(a)} × ${rate(b)}。` }]
+  };
+}
+
+function genPct4() {
+  if (Math.random() < 0.5) {
+    const d = pick([10, 20, 25, 40, 50, 60]), ans = rnd(d / (100 - d) * 100, 1), left = 100 - d;
+    return {
+      prompt: `某貨品先減價 ${d}%，之後要加價多少百分率，才可以回復原價？（答案準確至 1 位小數）`,
+      ans, dp: 1, ansTxt: `\\(${pcs(ans)}\\%\\)`,
+      hint: `設原價為 100。減價 ${d}% 後是 ${left}。要由 ${left} 加回 100，要加多少 %？（基準是 ${left}）`,
+      steps: `設原價為 \\(100\\)，減價後為 \\(${left}\\)。<br>需加回 \\(${d}\\)，以 \\(${left}\\) 為基準：<br>\\(\\dfrac{${d}}{${left}} \\times 100\\% = ${pcs(ans)}\\%\\)`,
+      traps: [{ v: d, msg: `加價的基準是「減價後的價格」，不是原價，所以不是 ${d}%。` }]
+    };
+  }
+  const u = pick([10, 20, 25, 50, 100, 150]), ans = rnd(u / (100 + u) * 100, 1), hi = 100 + u;
+  return {
+    prompt: `某貨品先加價 ${u}%，之後要減價多少百分率，才可以回復原價？（答案準確至 1 位小數）`,
+    ans, dp: 1, ansTxt: `\\(${pcs(ans)}\\%\\)`,
+    hint: `設原價為 100。加價 ${u}% 後是 ${hi}。要由 ${hi} 減回 100，要減多少 %？（基準是 ${hi}）`,
+    steps: `設原價為 \\(100\\)，加價後為 \\(${hi}\\)。<br>需減去 \\(${u}\\)，以 \\(${hi}\\) 為基準：<br>\\(\\dfrac{${u}}{${hi}} \\times 100\\% = ${pcs(ans)}\\%\\)`,
+    traps: [{ v: u, msg: `減價的基準是「加價後的價格」，不是原價，所以不是 ${u}%。` }]
+  };
+}
+
+
+// ==================== 4.1 買賣：成本、標價、售價、折扣 ====================
+function genPct5(k) {
+  const kind = k || pick(['profit', 'selling', 'cost', 'marked', 'discount', 'markedFromS']);
+  const sf = x => mn(x, isInt(x) ? 0 : 2);
+  if (kind === 'profit') {
+    let m, d, C, t = 0;
+    do { C = pick([200, 400, 500, 800, 1000, 1600]); m = pick([25, 40, 50, 60, 80]); d = pick([10, 20, 25, 30]); t++; } while (Math.abs((1 + m / 100) * (1 - d / 100) - 1) < 0.001 && t < 80);
+    const M = C * (1 + m / 100), S = M * (1 - d / 100), p = rnd((S / C - 1) * 100, 1);
+    return {
+      prompt: `一件貨品的成本為 ${T(C)}。店主把標價定為成本加 ${m}%，其後以 ${d}% 折扣（即減價 ${d}%）出售。求盈利百分率（虧蝕請用負數；答案準確至 1 位小數）。`,
+      ans: p, dp: 1, ansTxt: `\\(${pcs(p)}\\%\\)`,
+      hint: '成本 → 標價（× (1 + 加成%)）→ 售價（× (1 − 折扣%)），最後盈利% = (售價 − 成本) ÷ <strong>成本</strong> × 100%。',
+      steps: `標價 \\(= ${mn(C)} \\times ${rate(m)} = ${sf(M)}\\)<br>售價 \\(= ${sf(M)} \\times ${rate(-d)} = ${sf(S)}\\)<br>盈利百分率 \\(= \\dfrac{${sf(S)} - ${mn(C)}}{${mn(C)}} \\times 100\\% = ${pcs(p)}\\%\\)`,
+      traps: [{ v: rnd((S - C) / S * 100, 1), msg: '盈虧百分率的基準是<strong>成本</strong>，不是售價。' }, { v: rnd(m - d, 1), msg: '加成和折扣的基準不同，不能直接相減，要用乘數相乘。' }]
+    };
+  }
+  if (kind === 'selling') {
+    const M = pick([200, 400, 500, 800, 1200, 2000, 2400]), d = pick([10, 15, 20, 25, 30, 40]), S = M * (1 - d / 100);
+    return {
+      prompt: `某貨品的標價為 ${T(M)}，現以 ${d}% 折扣（即減價 ${d}%）出售。求售價。`,
+      ans: rnd(S, 0), dp: 0, ansTxt: `\\(${D(S, isInt(S) ? 0 : 2)}\\)`,
+      hint: `售價 = 標價 × (1 − 折扣%) = 標價 × ${rate(-d)}。`,
+      steps: `售價 \\(= ${mn(M)} \\times (1 - ${d}\\%) = ${mn(M)} \\times ${rate(-d)} = ${sf(S)}\\)`,
+      traps: [{ v: rnd(M * d / 100, 0), msg: '你算了「折扣金額」。題目問「售價」，要用標價減去折扣金額。' }]
+    };
+  }
+  if (kind === 'cost') {
+    const profit = Math.random() < 0.6; let C, p, S, t = 0;
+    do { C = pick([200, 250, 400, 500, 800, 1000, 1600]); p = pick(profit ? [10, 20, 25, 30, 40, 50] : [10, 20, 25, 40]); S = C * (profit ? 1 + p / 100 : 1 - p / 100); t++; } while (!isInt(S) && t < 80);
+    return {
+      prompt: `某貨品以 ${T(S)} 售出，${profit ? '盈利' : '虧蝕'} ${p}%。求貨品的成本。`,
+      ans: C, dp: 0, ansTxt: `\\(${D(C)}\\)`,
+      hint: `售價 = 成本 × ${rate(profit ? p : -p)}，所以 <strong>成本 = 售價 ÷ ${rate(profit ? p : -p)}</strong>。`,
+      steps: `售價 \\(=\\) 成本 \\(\\times ${rate(profit ? p : -p)}\\)<br>成本 \\(= ${mn(S)} \\div ${rate(profit ? p : -p)} = ${mn(C)}\\)`,
+      traps: [{ v: rnd(S * (profit ? 1 - p / 100 : 1 + p / 100), 0), msg: `${p}% 是成本的 ${p}%，不是售價的 ${p}%。逆向要用「÷」。` }]
+    };
+  }
+  if (kind === 'marked') {
+    let C, p, d, M, t = 0;
+    do { C = pick([200, 400, 500, 800, 1000, 1200, 1600]); p = pick([10, 20, 25, 30, 40, 50]); d = pick([10, 20, 25, 30]); M = C * (1 + p / 100) / (1 - d / 100); t++; } while (!isInt(M) && t < 200);
+    return {
+      prompt: `某貨品的成本為 ${T(C)}。店主打算先定一個標價，再以 ${d}% 折扣出售，仍然希望盈利 ${p}%。求標價。`,
+      ans: rnd(M, 0), dp: 0, ansTxt: `\\(${D(M)}\\)`,
+      hint: `先求目標售價 = 成本 × ${rate(p)}。再由「售價 = 標價 × ${rate(-d)}」逆向求標價（用 ÷）。`,
+      steps: `目標售價 \\(= ${mn(C)} \\times ${rate(p)} = ${sf(C * (1 + p / 100))}\\)<br>設標價為 \\(M\\)：\\(M \\times ${rate(-d)} = ${sf(C * (1 + p / 100))}\\)<br>\\(M = ${sf(C * (1 + p / 100))} \\div ${rate(-d)} = ${mn(M)}\\)`,
+      traps: [{ v: rnd(C * (1 + p / 100) * (1 + d / 100), 0), msg: '要由售價逆向求標價，應該用「÷ (1 − 折扣%)」，不是乘 (1 + 折扣%)。' }]
+    };
+  }
+  if (kind === 'discount') {
+    const M = pick([400, 500, 800, 1000, 1200, 2000]), d = pick([10, 15, 20, 25, 30, 40]), S = M * (1 - d / 100);
+    return {
+      prompt: `某貨品的標價為 ${T(M)}，以 ${T(S, isInt(S) ? 0 : 2)} 售出。求折扣百分率。`,
+      ans: d, dp: 1, ansTxt: `\\(${d}\\%\\)`,
+      hint: '折扣% = (標價 − 售價) ÷ <strong>標價</strong> × 100%。',
+      steps: `減價金額 \\(= ${mn(M)} - ${sf(S)} = ${sf(M - S)}\\)<br>折扣百分率 \\(= \\dfrac{${sf(M - S)}}{${mn(M)}} \\times 100\\% = ${d}\\%\\)`,
+      traps: [{ v: rnd((M - S) / S * 100, 1), msg: '折扣的基準是<strong>標價</strong>，不是售價。' }]
+    };
+  }
+  let M, d, S, t = 0;
+  do { M = pick([200, 400, 500, 800, 1000, 1200, 2000]); d = pick([10, 20, 25, 30, 40]); S = M * (1 - d / 100); t++; } while (!isInt(S) && t < 80);
+  return {
+    prompt: `某貨品以 ${d}% 折扣（即減價 ${d}%）出售，售價為 ${T(S)}。求貨品的標價。`,
+    ans: M, dp: 0, ansTxt: `\\(${D(M)}\\)`,
+    hint: `售價 = 標價 × ${rate(-d)}，所以 <strong>標價 = 售價 ÷ ${rate(-d)}</strong>。`,
+    steps: `標價 \\(= ${mn(S)} \\div ${rate(-d)} = ${mn(M)}\\)`,
+    traps: [{ v: rnd(S * (1 + d / 100), 0), msg: `${d}% 是標價的 ${d}%，不是售價的 ${d}%，逆向要用「÷」。` }]
+  };
+}
+
+// ==================== 4.1 未知數題型：面積／體積的百分變化 ====================
+function genPct6(k) {
+  const kind = k || pick(['rect', 'square', 'circle', 'cube', 'tri', 'cyl', 'rev', 'compare']);
+  const fmtC = x => x > 0 ? `增加 ${x}%` : `減少 ${-x}%`;
+  const UNK = '設原本的長度為未知數，算出新的面積／體積，再與原來比較，未知數會約去。';
+  if (kind === 'rect' || kind === 'tri') {
+    const [a, b] = pick([[10, 10], [20, 10], [20, -10], [10, -10], [50, -20], [25, 20], [-10, -20], [30, -20], [40, 25], [10, -20]]);
+    const tot = rnd(((1 + a / 100) * (1 + b / 100) - 1) * 100, 1), prod = rnd((1 + a / 100) * (1 + b / 100), 4);
+    const tri = kind === 'tri';
+    return {
+      prompt: tri
+        ? `某三角形的底${fmtC(a)}，高${fmtC(b)}。求三角形面積的百分變化（增加用正數，減少用負數；答案準確至 1 位小數）。`
+        : `某長方形的長${fmtC(a)}，闊${fmtC(b)}。求長方形面積的百分變化（增加用正數，減少用負數；答案準確至 1 位小數）。`,
+      ans: tot, dp: 1, ansTxt: `\\(${pcs(tot)}\\%\\)`, hint: UNK,
+      steps: tri
+        ? `設原底為 \\(x\\)、原高為 \\(y\\)，原面積 \\(= \\dfrac{1}{2}xy\\)。<br>新面積 \\(= \\dfrac{1}{2}(${rate(a)}x)(${rate(b)}y) = ${prod} \\times \\dfrac{1}{2}xy\\)<br>百分變化 \\(= (${prod} - 1) \\times 100\\% = ${pcs(tot)}\\%\\)`
+        : `設原長為 \\(x\\)、原闊為 \\(y\\)，原面積 \\(= xy\\)。<br>新面積 \\(= (${rate(a)}x)(${rate(b)}y) = ${prod}xy\\)<br>百分變化 \\(= (${prod} - 1) \\times 100\\% = ${pcs(tot)}\\%\\)`,
+      traps: [{ v: a + b, msg: '面積由兩個長度相乘，要把兩個乘數相乘，不是把百分數相加。' }]
+    };
+  }
+  if (kind === 'square' || kind === 'circle') {
+    const a = pick([10, 20, 25, 30, 50, -10, -20, -30]), k = 1 + a / 100, tot = rnd((k * k - 1) * 100, 1), sq = kind === 'square';
+    return {
+      prompt: sq ? `某正方形的邊長${fmtC(a)}。求正方形面積的百分變化（增加用正數，減少用負數；答案準確至 1 位小數）。`
+        : `某圓形的半徑${fmtC(a)}。求圓面積的百分變化（增加用正數，減少用負數；答案準確至 1 位小數）。`,
+      ans: tot, dp: 1, ansTxt: `\\(${pcs(tot)}\\%\\)`, hint: UNK + ' 長度變 k 倍，面積變 k² 倍。',
+      steps: sq
+        ? `設原邊長為 \\(x\\)，原面積 \\(= x^2\\)。<br>新面積 \\(= (${rate(a)}x)^2 = ${rnd(k * k, 4)}x^2\\)<br>百分變化 \\(= (${rnd(k * k, 4)} - 1) \\times 100\\% = ${pcs(tot)}\\%\\)`
+        : `設原半徑為 \\(r\\)，原面積 \\(= \\pi r^2\\)。<br>新面積 \\(= \\pi(${rate(a)}r)^2 = ${rnd(k * k, 4)}\\pi r^2\\)<br>百分變化 \\(= (${rnd(k * k, 4)} - 1) \\times 100\\% = ${pcs(tot)}\\%\\)`,
+      traps: [{ v: a, msg: `長度${fmtC(a)}，但<strong>面積</strong>是長度的平方，變化不是 ${a}%。` }]
+    };
+  }
+  if (kind === 'cube') {
+    const a = pick([10, 20, 50, -10, -20]), k = 1 + a / 100, tot = rnd((k * k * k - 1) * 100, 1);
+    return {
+      prompt: `某立方體的邊長${fmtC(a)}。求立方體體積的百分變化（增加用正數，減少用負數；答案準確至 1 位小數）。`,
+      ans: tot, dp: 1, ansTxt: `\\(${pcs(tot)}\\%\\)`, hint: UNK + ' 長度變 k 倍，體積變 k³ 倍。',
+      steps: `設原邊長為 \\(x\\)，原體積 \\(= x^3\\)。<br>新體積 \\(= (${rate(a)}x)^3 = ${rnd(k * k * k, 4)}x^3\\)<br>百分變化 \\(= (${rnd(k * k * k, 4)} - 1) \\times 100\\% = ${pcs(tot)}\\%\\)`,
+      traps: [{ v: rnd((k * k - 1) * 100, 1), msg: '體積是長度的<strong>三次方</strong>，不是平方。' }]
+    };
+  }
+  if (kind === 'cyl') {
+    const [a, b] = pick([[10, -20], [20, -30], [10, 10], [20, 25], [-10, 20], [50, -50]]);
+    const f = (1 + a / 100) * (1 + a / 100) * (1 + b / 100), tot = rnd((f - 1) * 100, 1);
+    return {
+      prompt: `某圓柱體的底半徑${fmtC(a)}，高${fmtC(b)}。求圓柱體體積的百分變化（增加用正數，減少用負數；答案準確至 1 位小數）。`,
+      ans: tot, dp: 1, ansTxt: `\\(${pcs(tot)}\\%\\)`, hint: UNK + ' 圓柱體積 V = πr²h，半徑要平方。',
+      steps: `設原半徑為 \\(r\\)、原高為 \\(h\\)，原體積 \\(= \\pi r^2 h\\)。<br>新體積 \\(= \\pi(${rate(a)}r)^2(${rate(b)}h) = ${rate(a)}^2 \\times ${rate(b)} \\times \\pi r^2 h = ${rnd(f, 4)}\\pi r^2 h\\)<br>百分變化 \\(= (${rnd(f, 4)} - 1) \\times 100\\% = ${pcs(tot)}\\%\\)`,
+      traps: [{ v: a + b, msg: '半徑在公式中是平方，要先把乘數平方，再乘高的乘數。' }]
+    };
+  }
+  if (kind === 'rev') {
+    const a = pick([10, 20, 30, 50]), A = rnd(((1 + a / 100) ** 2 - 1) * 100, 1), sq = Math.random() < 0.5;
+    return {
+      prompt: sq ? `某正方形的面積增加了 ${pcs(A)}%。求邊長的百分增加。` : `某圓形的面積增加了 ${pcs(A)}%。求半徑的百分增加。`,
+      ans: a, dp: 1, ansTxt: `\\(${a}\\%\\)`, hint: `設長度變為原來的 k 倍，則面積變為 k² 倍。所以 k² = ${rate(A)}，開平方求 k。`,
+      steps: `設新長度為原來的 \\(k\\) 倍，則面積為原來的 \\(k^2\\) 倍。<br>\\(k^2 = 1 + ${pcs(A)}\\% = ${rate(A)}\\)，\\(k = \\sqrt{${rate(A)}} = ${rate(a)}\\)<br>長度增加 \\(${a}\\%\\)`,
+      traps: [{ v: rnd(A / 2, 1), msg: '不可以把面積變化除以 2。長度變 k 倍，面積是 k² 倍，要用開平方。' }]
+    };
+  }
+  const more = Math.random() < 0.5;
+  if (more) {
+    const p = pick([10, 20, 25, 50, 100]), q = rnd(p / (100 + p) * 100, 1);
+    return {
+      prompt: `甲的數量比乙多 ${p}%。求乙的數量比甲少的百分率（答案準確至 1 位小數）。`,
+      ans: q, dp: 1, ansTxt: `\\(${pcs(q)}\\%\\)`, hint: '設乙為 100（或未知數 x）。先求甲，再以<strong>甲</strong>為基準比較。',
+      steps: `設乙 \\(= x\\)，則甲 \\(= ${rate(p)}x\\)。<br>乙比甲少 \\(= \\dfrac{${rate(p)}x - x}{${rate(p)}x} \\times 100\\% = ${pcs(q)}\\%\\)`,
+      traps: [{ v: p, msg: '「乙比甲少」的基準是甲，不是乙。' }]
+    };
+  }
+  const p = pick([10, 20, 25, 40, 50]), q = rnd(p / (100 - p) * 100, 1);
+  return {
+    prompt: `甲的數量比乙少 ${p}%。求乙的數量比甲多的百分率（答案準確至 1 位小數）。`,
+    ans: q, dp: 1, ansTxt: `\\(${pcs(q)}\\%\\)`, hint: '設乙為 100（或未知數 x）。先求甲，再以<strong>甲</strong>為基準比較。',
+    steps: `設乙 \\(= x\\)，則甲 \\(= ${rate(-p)}x\\)。<br>乙比甲多 \\(= \\dfrac{x - ${rate(-p)}x}{${rate(-p)}x} \\times 100\\% = ${pcs(q)}\\%\\)`,
+    traps: [{ v: p, msg: '「乙比甲多」的基準是甲，不是乙。' }]
+  };
+}
+
+// ==================== 4.2 持續增加／減少 ====================
+const GROW_CTX = [
+  { subj: '某城市現時的人口', unit: '人' }, { subj: '某網站現時每月的瀏覽量', unit: '次' }, { subj: '某培養皿內現時的細菌數目', unit: '個' }
+];
+const DEP_CTX = ['一部汽車', '一部機器', '一部電腦', '一輛貨車'];
+
+function growAnswer(P, r, n, grow) { return P * Math.pow(1 + (grow ? r : -r) / 100, n); }
+
+function genGrow1(nFix) {
+  const c = pick(GROW_CTX), P = pick([8000, 10000, 12000, 20000, 25000, 50000, 80000]), r = pick([2, 4, 5, 8, 10, 20]), n = nFix || pick([2, 3, 4]);
+  const A = growAnswer(P, r, n, true), ans = rnd(A, 0), simple = P * (1 + n * r / 100);
+  return {
+    prompt: `${c.subj}為 ${num(P)} ${c.unit}，並以每年 ${r}% 的比率持續增加。求 ${n} 年後的數量（準確至最接近的整數）。`,
+    ans, dp: 0, ansTxt: `\\(${mn(ans)}\\)`,
+    hint: `持續增加：<strong>A = P × (1 + r%)ⁿ</strong>。這裡 P = ${num(P)}，每年乘以 ${rate(r)}，共乘 ${n} 次。`,
+    steps: `\\(A = P(1 + r\\%)^n = ${mn(P)} \\times (1 + ${r}\\%)^{${n}} = ${mn(P)} \\times ${rate(r)}^{${n}} = ${mn(A, 2)} \\approx ${mn(ans)}\\)`,
+    traps: [{ v: rnd(simple, 0), msg: `你用了 P × (1 + ${n}×${r}%)。持續增加每年都以「上一年的數值」為基準，要用 (1 + r%)<sup>n</sup>！` }]
+  };
+}
+
+function genGrow2(nFix) {
+  const nm = pick(DEP_CTX), P = pick([60000, 120000, 200000, 240000, 300000, 500000]), r = pick([5, 8, 10, 12, 15, 20, 25]), n = nFix || pick([2, 3, 4]);
+  const A = growAnswer(P, r, n, false), ans = rnd(A, 0), simple = P * (1 - n * r / 100);
+  return {
+    prompt: `${nm}現時的價值為 ${T(P)}，每年折舊（價值減少）${r}%。求 ${n} 年後的價值（準確至最接近的元）。`,
+    ans, dp: 0, ansTxt: `\\(${D(ans)}\\)`,
+    hint: `持續減少：<strong>A = P × (1 − r%)ⁿ</strong>。每年乘以 ${rate(-r)}，共乘 ${n} 次。`,
+    steps: `\\(A = P(1 - r\\%)^n = ${mn(P)} \\times (1 - ${r}\\%)^{${n}} = ${mn(P)} \\times ${rate(-r)}^{${n}} = ${mn(A, 2)} \\approx ${mn(ans)}\\)`,
+    traps: [{ v: rnd(simple, 0), msg: `你用了 P × (1 − ${n}×${r}%)。每年的減少額會愈來愈細，要用 (1 − r%)<sup>n</sup>！` }]
+  };
+}
+
+function genGrow3(nFix) {
+  const grow = Math.random() < 0.5; let P, r, n, A, t = 0;
+  do { P = pick([1000, 2000, 2500, 4000, 5000, 8000, 10000, 20000, 40000, 50000]); r = pick(grow ? [10, 20, 25, 50] : [10, 20, 25, 40, 50]); n = nFix || pick([2, 3]); A = growAnswer(P, r, n, grow); t++; } while (!isInt(A) && t < 200);
+  A = rnd(A, 0); const m = rate(grow ? r : -r), naive = rnd(A * Math.pow(1 + (grow ? -r : r) / 100, n), 0);
+  const prompt = grow
+    ? `某網站的會員人數每年增加 ${r}%。${n} 年後會員人數為 ${num(A)} 人。求現時的會員人數。`
+    : `某機器的價值每年減少 ${r}%。${n} 年後價值為 ${T(A)}。求機器現時的價值。`;
+  return {
+    prompt, ans: P, dp: 0, ansTxt: grow ? `\\(${mn(P)}\\)` : `\\(${D(P)}\\)`,
+    hint: `A = P × ${m}<sup>${n}</sup>，所以 <strong>P = A ÷ ${m}<sup>${n}</sup></strong>。`,
+    steps: `\\(A = P \\times ${m}^{${n}}\\)<br>\\(P = ${mn(A)} \\div ${m}^{${n}} = ${mn(P)}\\)`,
+    traps: [{ v: naive, msg: `逆向題要用<strong>除法</strong>（÷ ${m}<sup>${n}</sup>），不是再乘一次相反的比率。` }]
+  };
+}
+
+function genGrow4() {
+  const grow = Math.random() < 0.5; let P, r, A, t = 0;
+  do { P = pick([2000, 4000, 5000, 8000, 10000, 20000, 25000, 40000, 50000]); r = pick(grow ? [10, 20, 25, 30, 50] : [10, 20, 25, 40]); A = growAnswer(P, r, 2, grow); t++; } while (!isInt(A) && t < 200);
+  A = rnd(A, 0); const ratio = rnd(A / P, 4), m = rnd(Math.sqrt(A / P), 4);
+  return {
+    prompt: grow
+      ? `某公司的收入由 ${T(P)} 持續以固定百分率每年增加，2 年後增至 ${T(A)}。求每年的增長率（%）。`
+      : `一部機器的價值由 ${T(P)} 持續以固定百分率每年減少，2 年後降至 ${T(A)}。求每年的折舊率（%）。`,
+    ans: r, dp: 1, ansTxt: `\\(${r}\\%\\)`,
+    hint: `列出 P × (1 ${grow ? '+' : '−'} r%)² = A，兩邊先除以 P，再<strong>開平方</strong>。`,
+    steps: `設每年${grow ? '增長' : '折舊'}率為 \\(r\\%\\)：<br>\\(${mn(P)}(1 ${grow ? '+' : '-'} r\\%)^2 = ${mn(A)}\\)<br>\\((1 ${grow ? '+' : '-'} r\\%)^2 = ${ratio}\\)，\\(1 ${grow ? '+' : '-'} r\\% = ${m}\\)<br>\\(r = ${r}\\)`,
+    traps: [{ v: rnd(Math.abs(A - P) / P * 100 / 2, 1), msg: '不可以把總變化率除以 2。兩年是連乘關係，要開平方。' }]
+  };
+}
+
+function genGrow5() {
+  const grow = Math.random() < 0.6;
+  let P, r, target, n, t = 0;
+  do {
+    P = pick([10000, 20000, 50000, 100000]); r = pick(grow ? [10, 20, 25, 50] : [10, 20, 25]);
+    target = grow ? P * pick([2, 3]) : P / 2; n = 1;
+    while ((grow ? growAnswer(P, r, n, true) < target : growAnswer(P, r, n, false) > target) && n < 40) n++;
+    t++;
+  } while ((n < 3 || n > 12) && t < 100);
+  const rows = []; for (let i = 1; i <= n; i++) rows.push(`第 ${i} 年：\\(${mn(growAnswer(P, r, i, grow), 2)}\\)`);
+  return {
+    prompt: grow
+      ? `某投資的價值由 ${T(P)} 起，每年增加 ${r}%。最少要多少年，價值才會<strong>首次</strong>達到或超過 ${T(target)}？`
+      : `一部機器的價值為 ${T(P)}，每年折舊 ${r}%。最少要多少年，價值才會<strong>首次</strong>低於或等於 ${T(target)}？`,
+    ans: n, dp: 0, ansTxt: `\\(${n}\\) 年`,
+    hint: `用計數機逐年試算：每年按 ${rate(grow ? r : -r)} 連乘，看第幾年才${grow ? '達到' : '低於'}目標。`,
+    steps: `逐年試算（每年 \\(\\times ${rate(grow ? r : -r)}\\)）：<br>${rows.join('<br>')}<br>第 \\(${n}\\) 年才首次${grow ? '達到或超過' : '低於或等於'} \\(${D(target)}\\)。答案：\\(${n}\\) 年。`
+  };
+}
+
+// ==================== 4.3A 單利息 ====================
+function genSimple1() {
+  const P = pick([2000, 4000, 6000, 10000, 20000, 30000, 50000]), r = pick([1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6]), t = pick([2, 3, 4, 5]), I = P * r * t / 100;
+  const ci = rnd(P * Math.pow(1 + r / 100, t) - P, 0), nm = pick(NAMES);
+  return {
+    prompt: `${nm}把 ${T(P)} 存入銀行，年利率為 ${r}%（<strong>單利息</strong>），存期 ${t} 年。求所得的利息。`,
+    ans: rnd(I, 0), dp: 0, ansTxt: `\\(${D(I)}\\)`,
+    hint: '單利息：<strong>I = P × r% × t</strong>。P 是本金，r% 是年利率，t 是年數。',
+    steps: `\\(I = P \\times r\\% \\times t = ${mn(P)} \\times ${r}\\% \\times ${t} = ${mn(I)}\\)`,
+    traps: [{ v: ci, msg: '你用了複利息。這題是<strong>單利息</strong>：每年的利息都一樣，直接 P × r% × t。' }]
+  };
+}
+
+function genSimple2() {
+  const P = pick([12000, 24000, 36000, 48000, 60000, 120000]), r = pick([2, 3, 4, 5, 6]), m = pick([3, 6, 9, 15, 18, 30]);
+  const t = m / 12, I = P * r * t / 100, askA = Math.random() < 0.5, wrongI = P * r * m / 100, nm = pick(NAMES);
+  return {
+    prompt: `${nm}把 ${T(P)} 存入銀行，年利率為 ${r}%（<strong>單利息</strong>），存期 ${m} 個月。求${askA ? '到期時的本利和' : '所得的利息'}。`,
+    ans: rnd(askA ? P + I : I, 0), dp: 0, ansTxt: `\\(${D(askA ? P + I : I)}\\)`,
+    hint: `年利率對應<strong>年數</strong>！先把 ${m} 個月轉成年：t = ${m} ÷ 12 = ${rnd(t, 4)} 年，再用 I = P × r% × t。`,
+    steps: `\\(t = ${m} \\div 12 = ${rnd(t, 4)}\\) 年<br>\\(I = ${mn(P)} \\times ${r}\\% \\times ${rnd(t, 4)} = ${mn(I)}\\)${askA ? `<br>本利和 \\(A = P + I = ${mn(P)} + ${mn(I)} = ${mn(P + I)}\\)` : ''}`,
+    traps: [{ v: rnd(askA ? P + wrongI : wrongI, 0), msg: `你把 ${m} 個月當成 ${m} 年。年利率要配合「年」，月數要先 ÷ 12。` }]
+  };
+}
+
+function genSimple3() {
+  const kind = pick(['r', 't', 'P']), useA = Math.random() < 0.4;
+  const P = pick([10000, 20000, 25000, 40000, 50000, 80000]), r = pick([2, 2.5, 3, 3.5, 4, 4.5, 5, 6]), t = pick([2, 3, 4, 5, 6, 8]), I = P * r * t / 100;
+  const given = useA ? `本利和為 ${T(P + I)}` : `共得利息 ${T(I)}`;
+  if (kind === 'r') return {
+    prompt: `某人把 ${T(P)} 以單利息存入銀行，${t} 年後${given}。求年利率（%）。`,
+    ans: r, dp: 1, ansTxt: `\\(${r}\\%\\)`,
+    hint: `${useA ? '先用 I = A − P 求利息。' : ''}由 I = P × r% × t，得 <strong>r% = I ÷ (P × t)</strong>。`,
+    steps: `${useA ? `\\(I = A - P = ${mn(P + I)} - ${mn(P)} = ${mn(I)}\\)<br>` : ''}\\(${mn(I)} = ${mn(P)} \\times r\\% \\times ${t}\\)<br>\\(r\\% = \\dfrac{${mn(I)}}{${mn(P)} \\times ${t}} = ${r}\\%\\)`
+  };
+  if (kind === 't') return {
+    prompt: `某人把 ${T(P)} 以單利息存入銀行，年利率 ${r}%，到期時${given}。求存期（年）。`,
+    ans: t, dp: 1, ansTxt: `\\(${t}\\) 年`,
+    hint: `${useA ? '先用 I = A − P 求利息。' : ''}由 I = P × r% × t，得 <strong>t = I ÷ (P × r%)</strong>。`,
+    steps: `${useA ? `\\(I = A - P = ${mn(P + I)} - ${mn(P)} = ${mn(I)}\\)<br>` : ''}\\(${mn(I)} = ${mn(P)} \\times ${r}\\% \\times t\\)<br>\\(t = \\dfrac{${mn(I)}}{${mn(P)} \\times ${r}\\%} = ${t}\\)（年）`
+  };
+  return {
+    prompt: `某人把一筆款項以單利息存入銀行，年利率 ${r}%，${t} 年後${given}。求本金。`,
+    ans: P, dp: 0, ansTxt: `\\(${D(P)}\\)`,
+    hint: useA ? '本利和 A = P(1 + r% × t)，所以 <strong>P = A ÷ (1 + r% × t)</strong>。' : '由 I = P × r% × t，得 <strong>P = I ÷ (r% × t)</strong>。',
+    steps: useA
+      ? `\\(A = P(1 + r\\% \\times t)\\)<br>\\(${mn(P + I)} = P(1 + ${r}\\% \\times ${t})\\)<br>\\(P = ${mn(P + I)} \\div ${rnd(1 + r * t / 100, 4)} = ${mn(P)}\\)`
+      : `\\(${mn(I)} = P \\times ${r}\\% \\times ${t}\\)<br>\\(P = \\dfrac{${mn(I)}}{${r}\\% \\times ${t}} = ${mn(P)}\\)`
+  };
+}
+
+function genSimple4() {
+  const P = pick([20000, 30000, 50000, 80000, 100000]);
+  let r1, t1, r2, t2, d, t = 0;
+  do { r1 = pick([2, 3, 4, 5]); t1 = pick([2, 3, 4, 5]); r2 = pick([2.5, 3.5, 4.5, 6]); t2 = pick([1, 2, 3, 4]); d = P * (r1 * t1 - r2 * t2) / 100; t++; } while (Math.abs(d) < 1 && t < 50);
+  const I1 = P * r1 * t1 / 100, I2 = P * r2 * t2 / 100, diff = Math.abs(I1 - I2);
+  return {
+    prompt: `${T(P)} 可選擇以下其中一個單利息存款方案：<br>方案甲：年利率 ${r1}%，存 ${t1} 年。<br>方案乙：年利率 ${r2}%，存 ${t2} 年。<br>求兩個方案所得利息相差多少。`,
+    ans: rnd(diff, 0), dp: 0, ansTxt: `\\(${D(diff)}\\)`,
+    hint: '分別計算兩個方案的利息 I = P × r% × t，再相減（大減小）。',
+    steps: `甲：\\(I = ${mn(P)} \\times ${r1}\\% \\times ${t1} = ${mn(I1)}\\)<br>乙：\\(I = ${mn(P)} \\times ${r2}\\% \\times ${t2} = ${mn(I2)}\\)<br>相差 \\(= ${mn(Math.max(I1, I2))} - ${mn(Math.min(I1, I2))} = ${mn(diff)}\\)`
+  };
+}
+
+// ==================== 4.3B 複利息 ====================
+const compA = (P, r, n, k = 1) => P * Math.pow(1 + r / (100 * k), n * k);
+
+function genComp1(nFix) {
+  const P = pick([10000, 20000, 50000, 80000, 100000]), r = pick([2, 3, 4, 5, 6, 8]), n = nFix || pick([2, 3, 4]);
+  const A = compA(P, r, n), nm = pick(NAMES);
+  return {
+    prompt: `${nm}把 ${T(P)} 存入銀行，年利率 ${r}%，<strong>每年複利一次</strong>。求 ${n} 年後的本利和（準確至最接近的元）。`,
+    ans: rnd(A, 0), dp: 0, ansTxt: `\\(${D(rnd(A, 0))}\\)`,
+    hint: `複利息：<strong>A = P(1 + r%)ⁿ</strong>。每年複利一次，每期利率 = ${r}%，期數 = ${n}。`,
+    steps: `\\(A = P(1 + r\\%)^n = ${mn(P)} \\times (1 + ${r}\\%)^{${n}} = ${mn(P)} \\times ${rate(r)}^{${n}} = ${mn(A, 2)} \\approx ${mn(rnd(A, 0))}\\)`,
+    traps: [{ v: rnd(P * (1 + n * r / 100), 0), msg: `你用了單利息 P(1 + ${n}×${r}%)。複利息每年都以「上一年的本利和」為新本金！` }]
+  };
+}
+
+function genComp2(nFix) {
+  const P = pick([10000, 20000, 50000, 80000, 100000]), r = pick([2, 3, 4, 5, 6, 8]), n = nFix || pick([2, 3, 4]);
+  const A = compA(P, r, n), I = A - P, ans = rnd(I, 0);
+  return {
+    prompt: `${T(P)} 存入銀行，年利率 ${r}%，<strong>每年複利一次</strong>。求 ${n} 年後所得的<strong>複利息</strong>（準確至最接近的元）。`,
+    ans, dp: 0, ansTxt: `\\(${D(ans)}\\)`,
+    hint: '先求本利和 A = P(1 + r%)ⁿ，再用 <strong>複利息 = A − P</strong>。',
+    steps: `\\(A = ${mn(P)} \\times ${rate(r)}^{${n}} = ${mn(A, 2)}\\)<br>複利息 \\(= A - P = ${mn(A, 2)} - ${mn(P)} = ${mn(I, 2)} \\approx ${mn(ans)}\\)`,
+    traps: [
+      { v: rnd(A, 0), msg: '你答了「本利和」。題目問的是「複利息」，要減去本金：I = A − P。' },
+      { v: rnd(P * r * n / 100, 0), msg: '你用了單利息 P × r% × n。複利息要先計本利和再減本金。' }
+    ]
+  };
+}
+
+function genComp3(kFix) {
+  const k = kFix || pick([2, 4, 12]), name = { 2: '每半年', 4: '每季', 12: '每月' }[k];
+  const r = pick(k === 2 ? [4, 6, 8, 10] : (k === 4 ? [4, 8, 12] : [6, 12])), n = k === 12 ? pick([1, 2]) : pick(k === 4 ? [1, 2] : [1, 2, 3]);
+  const P = pick([10000, 20000, 50000, 100000]), pr = r / k, periods = n * k, A = compA(P, r, n, k), askI = Math.random() < 0.5;
+  const ans = rnd(askI ? A - P : A, 0), annual = compA(P, r, n, 1);
+  return {
+    prompt: `${T(P)} 存入銀行，年利率 ${r}%，<strong>${name}複利一次</strong>。求 ${n} 年後的${askI ? '複利息' : '本利和'}（準確至最接近的元）。`,
+    ans, dp: 0, ansTxt: `\\(${D(ans)}\\)`,
+    hint: `${name}複利：每年複利 ${k} 次 → 每期利率 = ${r}% ÷ ${k} = ${rnd(pr, 4)}%；總期數 = ${n} × ${k} = ${periods}。`,
+    steps: `每期利率 \\(= ${r}\\% \\div ${k} = ${rnd(pr, 4)}\\%\\)，期數 \\(= ${n} \\times ${k} = ${periods}\\)<br>\\(A = ${mn(P)} \\times (1 + ${rnd(pr, 4)}\\%)^{${periods}} = ${mn(P)} \\times ${rate(pr)}^{${periods}} = ${mn(A, 2)}\\)${askI ? `<br>複利息 \\(= ${mn(A, 2)} - ${mn(P)} = ${mn(A - P, 2)} \\approx ${mn(ans)}\\)` : `<br>\\(\\approx ${mn(ans)}\\)`}`,
+    traps: [
+      { v: rnd(askI ? annual - P : annual, 0), msg: `你當作每年複利一次。${name}複利要把利率 ÷ ${k}、期數 × ${k}！` },
+      { v: rnd(askI ? P * r * n / 100 : P * (1 + r * n / 100), 0), msg: '你用了單利息的算法。' }
+    ]
+  };
+}
+
+function genComp4() {
+  const P = pick([20000, 50000, 100000]), r = pick([3, 4, 5, 6, 8, 10]), n = pick([2, 3, 4, 5]);
+  const A = compA(P, r, n), Ic = A - P, Is = P * r * n / 100, diff = Ic - Is, ans = rnd(diff, 0);
+  return {
+    prompt: `${T(P)} 存入銀行 ${n} 年，年利率 ${r}%。求以<strong>每年複利</strong>計算所得的利息，比以<strong>單利息</strong>計算所得的利息多多少？（準確至最接近的元）`,
+    ans, dp: 0, ansTxt: `\\(${D(ans)}\\)`,
+    hint: '分別計算：複利息 = P(1 + r%)ⁿ − P；單利息 = P × r% × n。然後相減。',
+    steps: `複利息：\\(${mn(P)} \\times ${rate(r)}^{${n}} - ${mn(P)} = ${mn(Ic, 2)}\\)<br>單利息：\\(${mn(P)} \\times ${r}\\% \\times ${n} = ${mn(Is)}\\)<br>相差 \\(= ${mn(Ic, 2)} - ${mn(Is)} = ${mn(diff, 2)} \\approx ${mn(ans)}\\)`,
+    traps: [{ v: rnd(Ic, 0), msg: '你答了複利息。題目問的是「複利息比單利息多多少」，還要減去單利息。' }]
+  };
+}
+
+function genComp5(kd) {
+  const kind = kd || pick(['P', 'r', 'n']); let P, r, n, A, t = 0;
+  if (kind === 'P') {
+    do { P = pick([10000, 20000, 25000, 40000, 50000, 80000]); r = pick([2, 4, 5, 6, 8, 10]); n = pick([2, 3]); A = compA(P, r, n); t++; } while (!isInt(A) && t < 200);
+    A = rnd(A, 0);
+    return {
+      prompt: `某人把一筆款項存入銀行，年利率 ${r}%，<strong>每年複利一次</strong>。${n} 年後本利和為 ${T(A)}。求本金。`,
+      ans: P, dp: 0, ansTxt: `\\(${D(P)}\\)`,
+      hint: `A = P × ${rate(r)}<sup>${n}</sup>，所以 <strong>P = A ÷ ${rate(r)}<sup>${n}</sup></strong>。`,
+      steps: `\\(${mn(A)} = P \\times ${rate(r)}^{${n}}\\)<br>\\(P = ${mn(A)} \\div ${rate(r)}^{${n}} = ${mn(P)}\\)`,
+      traps: [{ v: rnd(A / (1 + n * r / 100), 0), msg: '你用了單利息的除法。複利息要除以 (1 + r%)<sup>n</sup>。' }]
+    };
+  }
+  if (kind === 'r') {
+    do { P = pick([10000, 20000, 40000, 50000, 100000]); r = pick([5, 10, 20, 25]); A = compA(P, r, 2); t++; } while (!isInt(A) && t < 200);
+    A = rnd(A, 0);
+    return {
+      prompt: `${T(P)} 存入銀行，<strong>每年複利一次</strong>，2 年後本利和為 ${T(A)}。求年利率（%）。`,
+      ans: r, dp: 1, ansTxt: `\\(${r}\\%\\)`,
+      hint: `列式 P × (1 + r%)² = A。兩邊除以 P 後<strong>開平方</strong>，再減 1。`,
+      steps: `\\(${mn(P)}(1 + r\\%)^2 = ${mn(A)}\\)<br>\\((1 + r\\%)^2 = ${rnd(A / P, 4)}\\)，\\(1 + r\\% = ${rate(r)}\\)<br>\\(r = ${r}\\)`
+    };
+  }
+  do { P = pick([10000, 20000, 50000, 100000]); r = pick([10, 20]); n = pick([2, 3, 4]); A = compA(P, r, n); t++; } while (!isInt(A) && t < 200);
+  A = rnd(A, 0);
+  const rows = []; for (let i = 1; i <= n; i++) rows.push(`第 ${i} 年：\\(${mn(compA(P, r, i), 2)}\\)`);
+  return {
+    prompt: `${T(P)} 存入銀行，年利率 ${r}%，<strong>每年複利一次</strong>。存了若干年後，本利和為 ${T(A)}。求存期（年）。`,
+    ans: n, dp: 0, ansTxt: `\\(${n}\\) 年`,
+    hint: `用計數機逐年試算：每年乘以 ${rate(r)}，直至等於 ${T(A)}。`,
+    steps: `逐年試算（每年 \\(\\times ${rate(r)}\\)）：<br>${rows.join('<br>')}<br>第 \\(${n}\\) 年本利和為 \\(${D(A)}\\)。答案：\\(${n}\\) 年。`
+  };
+}
+
+// ==================== 4.4 稅項 ====================
+const BANDS = [[50000, 2], [50000, 6], [50000, 10], [50000, 14], [Infinity, 17]];
+function progTax(nci) {
+  let rem = nci, tot = 0, lo = 0; const lines = [];
+  for (const [w, rt] of BANDS) {
+    if (rem <= 0) break;
+    const part = Math.min(rem, w), tx = part * rt / 100; tot += tx;
+    lines.push(`${w === Infinity ? '餘額' : (lo === 0 ? '首' : '其後')} \\(${D(part)} \\times ${rt}\\% = ${D(tx)}\\)`);
+    rem -= part; lo += w;
+  }
+  return { tot, html: lines.join('<br>') };
+}
+const TAX_TABLE = '<br><span style="font-size:0.9rem;">累進稅率表：首 $50 000 → 2%；其後 $50 000 → 6%；其後 $50 000 → 10%；其後 $50 000 → 14%；餘額 → 17%。</span>';
+
+function genTax1() {
+  const RV = pick([60000, 72000, 84000, 96000, 120000, 150000, 180000, 240000, 300000, 420000, 500000]), kind = pick(['year', 'quarter', 'rv']);
+  const yr = RV * 0.05;
+  if (kind === 'year') return {
+    prompt: `某住宅單位的應課差餉租值為每年 ${T(RV)}，差餉徵收率為 5%。求全年應繳的差餉。`,
+    ans: yr, dp: 0, ansTxt: `\\(${D(yr)}\\)`,
+    hint: '差餉 = 應課差餉租值 × 差餉徵收率。',
+    steps: `差餉 \\(= ${mn(RV)} \\times 5\\% = ${mn(yr)}\\)`
+  };
+  if (kind === 'quarter') return {
+    prompt: `某住宅單位的應課差餉租值為每年 ${T(RV)}，差餉徵收率為 5%，差餉每季繳交一次。求每季應繳的差餉。`,
+    ans: yr / 4, dp: 0, ansTxt: `\\(${D(yr / 4)}\\)`,
+    hint: '先求全年差餉，再 ÷ 4（一年有 4 季）。',
+    steps: `全年差餉 \\(= ${mn(RV)} \\times 5\\% = ${mn(yr)}\\)<br>每季差餉 \\(= ${mn(yr)} \\div 4 = ${mn(yr / 4)}\\)`,
+    traps: [{ v: yr, msg: '題目問「每季」，全年差餉還要 ÷ 4。' }]
+  };
+  return {
+    prompt: `某單位全年應繳差餉 ${T(yr)}，差餉徵收率為 5%。求該單位的應課差餉租值。`,
+    ans: RV, dp: 0, ansTxt: `\\(${D(RV)}\\)`,
+    hint: '差餉 = 租值 × 5%，所以 <strong>租值 = 差餉 ÷ 5%</strong>。',
+    steps: `\\(${mn(yr)} = RV \\times 5\\%\\)<br>\\(RV = ${mn(yr)} \\div 5\\% = ${mn(RV)}\\)`,
+    traps: [{ v: yr * 0.05, msg: '求租值要用除法（÷ 5%），不是再乘 5%。' }]
+  };
+}
+
+function genTax2() {
+  const mrent = pick([12000, 15000, 18000, 20000, 25000, 30000, 36000, 40000]), A = mrent * 12, rates = pick([6000, 7200, 8400, 9600, 12000, 14400]);
+  const ownerPays = Math.random() < 0.7, E = ownerPays ? A - rates : A, net = E * 0.8, tax = net * 0.15;
+  return {
+    prompt: `某業主把物業全年出租，月租 ${T(mrent)}。${ownerPays ? `業主全年繳付差餉 ${T(rates)}。` : '差餉由租客繳付。'}已知可獲扣除 20% 的修葺及支出免稅額，物業稅的標準稅率為 15%。求業主全年應繳的物業稅。`,
+    ans: rnd(tax, 0), dp: 0, ansTxt: `\\(${D(tax)}\\)`,
+    hint: `① 全年租金 = 月租 × 12。${ownerPays ? '② 減去業主繳付的差餉。③' : '②'} 再扣 20%（即乘 80%）得應評稅淨值。最後 × 15%。`,
+    steps: `全年租金 \\(= ${mn(mrent)} \\times 12 = ${mn(A)}\\)<br>${ownerPays ? `減差餉：\\(${mn(A)} - ${mn(rates)} = ${mn(E)}\\)<br>` : ''}應評稅淨值 \\(= ${mn(E)} \\times (1 - 20\\%) = ${mn(net)}\\)<br>物業稅 \\(= ${mn(net)} \\times 15\\% = ${mn(tax)}\\)`,
+    traps: [{ v: rnd(E * 0.15, 0), msg: '你漏了扣除 20% 修葺及支出免稅額（× 80%）。' }, ...(ownerPays ? [{ v: rnd(A * 0.8 * 0.15, 0), msg: '業主繳付的差餉要先從租金中扣除。' }] : [])]
+  };
+}
+
+function genTax3() {
+  const income = pick([240000, 300000, 360000, 420000, 480000, 540000, 600000, 720000, 840000]), mpf = 18000, allow = pick([132000, 264000]);
+  const nci = income - mpf - allow;
+  if (nci <= 0) return genTax3();
+  const pt = progTax(nci);
+  return {
+    prompt: `某人全年總入息為 ${T(income)}，強積金供款扣除額為 ${T(mpf)}，可享免稅額 ${T(allow)}（${allow === 132000 ? '單身人士基本免稅額' : '已婚人士免稅額'}）。按累進稅率計算，求他應繳的薪俸稅。${TAX_TABLE}`,
+    ans: pt.tot, dp: 0, ansTxt: `\\(${D(pt.tot)}\\)`,
+    hint: '先求<strong>應課稅入息實額 = 總入息 − 扣除額 − 免稅額</strong>，再按稅階逐段計算（每一段只計該段的金額）。',
+    steps: `應課稅入息實額 \\(= ${mn(income)} - ${mn(mpf)} - ${mn(allow)} = ${mn(nci)}\\)<br>${pt.html}<br>薪俸稅 \\(= ${mn(pt.tot)}\\)`,
+    traps: [{ v: rnd(nci * 0.17, 0), msg: '累進稅率要「分段」計算，不能把全部入息乘以最高稅率。' }]
+  };
+}
+
+function genTax4() {
+  const income = pick([300000, 400000, 500000, 700000, 900000, 1200000, 1800000, 2500000, 3000000]), mpf = 18000, allow = 132000;
+  const nci = income - mpf - allow, ni = income - mpf, pt = progTax(nci), std = ni * 0.15, ans = Math.min(pt.tot, std);
+  if (Math.abs(pt.tot - std) < 1) return genTax4();
+  return {
+    prompt: `某人全年總入息為 ${T(income)}，強積金供款扣除額為 ${T(mpf)}，基本免稅額為 ${T(allow)}。薪俸稅會按以下兩種方法計算，<strong>取較低者</strong>：<br>① 累進稅率（按應課稅入息實額）；② 標準稅率 15%（按入息淨額 = 總入息 − 扣除額）。求他應繳的薪俸稅。${TAX_TABLE}`,
+    ans, dp: 0, ansTxt: `\\(${D(ans)}\\)`,
+    hint: '兩種方法都要計：累進稅率用「應課稅入息實額」；標準稅率用「入息淨額」× 15%。最後取較<strong>低</strong>的一個。',
+    steps: `<strong>方法①（累進）：</strong>應課稅入息實額 \\(= ${mn(income)} - ${mn(mpf)} - ${mn(allow)} = ${mn(nci)}\\)<br>${pt.html}<br>累進稅款 \\(= ${mn(pt.tot)}\\)<br><strong>方法②（標準）：</strong>入息淨額 \\(= ${mn(income)} - ${mn(mpf)} = ${mn(ni)}\\)，稅款 \\(= ${mn(ni)} \\times 15\\% = ${mn(std)}\\)<br>取較低者：\\(${D(ans)}\\)`,
+    traps: [{ v: rnd(Math.max(pt.tot, std), 0), msg: '要取兩者之中<strong>較低</strong>的稅款。' }]
+  };
+}
+
+
+// ==================== DSE 卷一 長題（多部分，仿歷屆題型）====================
+const dseState = { q: null, correct: 0, total: 0, focus: null, sel: {} };
+let dseT = 0, dseC = 0;
+function dseScoreUpdate() { document.getElementById('dseScore').textContent = `得分：${dseC} / ${dseT}`; }
+const NUMP = (label, text, pts, ans, dp, ansTxt, marks, expl) => ({ kind: 'num', label, text, pts, ans, dp, ansTxt, marks, expl });
+const CHP = (label, text, pts, choices, correct, marks, expl) => ({ kind: 'choice', label, text, pts, choices, correct, marks, expl, ansTxt: choices[correct] });
+
+function dseTradeA() {
+  const v = pick([1, 2, 3]);
+  if (v === 1) {
+    let M, d, S, p, C, t = 0; const profit = Math.random() < 0.65;
+    do { M = pick([255, 300, 360, 400, 450, 500, 600, 640, 800]); d = pick([10, 15, 20, 25, 30, 40]); S = M * (1 - d / 100); p = pick([2, 5, 10, 12, 15, 20, 25, 30]); C = S / (profit ? 1 + p / 100 : 1 - p / 100); t++; } while ((!isInt(S) || !isInt(C)) && t < 600);
+    return {
+      tag: '標價．折扣．盈虧（參考 2014、2015 卷一 Q6 題型）', total: 4,
+      stem: `某貨品的標價為 ${T(M)}。該貨品按標價的 ${d}% 折扣出售。`,
+      parts: [
+        NUMP('(a)', '求貨品的售價。', 2, S, 0, `\\(${D(S)}\\)`, ['1M：售價 = 標價 × (1 − 折扣%)', '1A：售價'], `\\(${mn(M)} \\times ${rate(-d)} = ${mn(S)}\\)`),
+        NUMP('(b)', `出售後，${profit ? '盈利' : '虧蝕'}百分率為 ${p}%。求貨品的成本。`, 2, C, 0, `\\(${D(C)}\\)`, [`1M：成本 × ${rate(profit ? p : -p)} = 售價`, '1A：成本'], `成本 \\(= ${mn(S)} \\div ${rate(profit ? p : -p)} = ${mn(C)}\\)`)
+      ]
+    };
+  }
+  if (v === 2) {
+    let M, d, S, p, C, t = 0;
+    do { M = pick([400, 500, 640, 800, 1000, 1200]); d = pick([15, 20, 25, 35, 40]); S = M * (1 - d / 100); p = pick([10, 15, 20, 25, 30]); C = S / (1 + p / 100); t++; } while ((!isInt(S) || !isInt(C)) && t < 600);
+    return {
+      tag: '售價→標價→成本（參考 2019 卷一 Q5 題型）', total: 4,
+      stem: `某貨品按標價的 ${d}% 折扣出售，售價為 ${T(S)}。`,
+      parts: [
+        NUMP('(a)', '求貨品的標價。', 2, M, 0, `\\(${D(M)}\\)`, [`1M：標價 × ${rate(-d)} = 售價`, '1A：標價'], `標價 \\(= ${mn(S)} \\div ${rate(-d)} = ${mn(M)}\\)`),
+        NUMP('(b)', `出售後，盈利百分率為 ${p}%。求貨品的成本。`, 2, C, 0, `\\(${D(C)}\\)`, [`1M：成本 × ${rate(p)} = 售價`, '1A：成本'], `成本 \\(= ${mn(S)} \\div ${rate(p)} = ${mn(C)}\\)`)
+      ]
+    };
+  }
+  let C, p, S, d, M, t = 0;
+  do { C = pick([400, 450, 500, 600, 800, 900, 1000]); p = pick([10, 12, 20, 25]); S = C * (1 - p / 100); d = pick([20, 25, 28, 30, 40]); M = S / (1 - d / 100); t++; } while ((!isInt(S) || !isInt(M)) && t < 800);
+  return {
+    tag: '成本→售價→標價（參考 2015 卷一 Q6 一類：虧蝕、折扣）', total: 4,
+    stem: `某貨品的成本為 ${T(C)}。該貨品現以虧蝕 ${p}% 出售。`,
+    parts: [
+      NUMP('(a)', '求貨品的售價。', 2, S, 0, `\\(${D(S)}\\)`, [`1M：售價 = 成本 × ${rate(-p)}`, '1A：售價'], `\\(${mn(C)} \\times ${rate(-p)} = ${mn(S)}\\)`),
+      NUMP('(b)', `若該貨品是按標價的 ${d}% 折扣出售（售價如上），求貨品的標價。`, 2, M, 0, `\\(${D(M)}\\)`, [`1M：標價 × ${rate(-d)} = 售價`, '1A：標價'], `標價 \\(= ${mn(S)} \\div ${rate(-d)} = ${mn(M)}\\)`)
+    ]
+  };
+}
+function dseTradeB() {
+  let X, d, p, c, t = 0;
+  do { X = pick([60, 80, 100, 120, 150, 200, 240]); d = pick([10, 20, 25]); p = pick([10, 15, 20, 25, 30, 40]); c = X * (100 - d) / (p + d); t++; } while ((!isInt(c) || c <= 0) && t < 500);
+  const M = c + X;
+  return {
+    tag: '標價比成本高 $X（參考 2021 卷一 Q6 題型）', total: 4,
+    stem: `某貨品的標價比其成本高 ${T(X)}。該貨品按標價的 ${d}% 折扣出售後，盈利百分率為 ${p}%。`,
+    parts: [NUMP('', '求貨品的標價。', 4, M, 0, `\\(${D(M)}\\)`, ['1M：設成本為 c，標價 = c + ' + X, `1M：列出 (c + ${X}) × ${rate(-d)} = c × ${rate(p)}`, '1M：解出 c', '1A：標價'],
+      `設成本為 \\(c\\)：\\((c + ${X}) \\times ${rate(-d)} = c \\times ${rate(p)}\\)，解得 \\(c = ${mn(c)}\\)，標價 \\(= ${mn(c)} + ${X} = ${mn(M)}\\)`)]
+  };
+}
+function dseChain() {
+  let a, b, C, B, A, t = 0;
+  do { a = pick([20, 25, 50]); b = pick([20, 30, 40, 50]); C = pick([400, 500, 600, 800, 1000, 1200]); B = C * (1 - b / 100); A = B * (1 + a / 100); t++; } while ((!isInt(B) || !isInt(A) || Math.abs(A - C) < 1) && t < 200);
+  const hi = A > C, trueK = rnd(Math.abs(A / C - 1) * 100, 1), falseK = Math.abs(b - a) === trueK ? trueK + 5 : Math.abs(b - a), agree = Math.random() < 0.5, k = agree ? trueK : falseK;
+  return {
+    tag: '「比…多／少」鏈式比較（參考 2012 卷一 Q4 類）', total: 4,
+    stem: `甲的每週零用錢比乙的多 ${a}%，而乙的每週零用錢比丙的少 ${b}%。已知甲的每週零用錢為 ${T(A)}。`,
+    parts: [
+      NUMP('(a)', '求乙的每週零用錢。', 2, B, 0, `\\(${D(B)}\\)`, [`1M：乙 × ${rate(a)} = 甲`, '1A：乙的零用錢'], `乙 \\(= ${mn(A)} \\div ${rate(a)} = ${mn(B)}\\)`),
+      CHP('(b)', `丙聲稱：「甲的每週零用錢比我的${hi ? '多' : '少'} ${pcs(k)}%。」你同意嗎？試解釋你的答案。`, 2, ['同意', '不同意'], agree ? 0 : 1, ['1M：先求丙的零用錢（丙 = 乙 ÷ ' + rate(-b) + '）', '1A：比較後得出結論（附理由）'],
+        `丙 \\(= ${mn(B)} \\div ${rate(-b)} = ${mn(C)}\\)。甲比丙${hi ? '多' : '少'} \\(\\dfrac{${mn(Math.abs(A - C))}}{${mn(C)}} \\times 100\\% = ${pcs(trueK)}\\%\\)，所以${agree ? '同意' : `不同意（${pcs(k)}% 不正確）`}。`)
+    ]
+  };
+}
+function dseSuccessive() {
+  let N0, a, b, N2, t = 0;
+  do { N0 = pick([20000, 25000, 30000, 40000, 50000, 80000]); a = pick([10, 20, 25]); b = pick([10, 15, 20]); N2 = N0 * (1 + a / 100) * (1 - b / 100); t++; } while ((!isInt(N2) || Math.abs(N2 - N0) < 1) && t < 200);
+  const tot = rnd((N2 / N0 - 1) * 100, 1), f = rnd((1 + a / 100) * (1 - b / 100), 4);
+  return {
+    tag: '連續百分變化（參考卷一／卷二 常見題型）', total: 4,
+    stem: `某博物館的訪客人數由 2023 年至 2024 年增加了 ${a}%，其後由 2024 年至 2025 年減少了 ${b}%。`,
+    parts: [
+      NUMP('(a)', '求訪客人數由 2023 年至 2025 年的百分變化（增加用正數，減少用負數；準確至 1 位小數）。', 2, tot, 1, `\\(${pcs(tot)}\\%\\)`, [`1M：${rate(a)} × ${rate(-b)}`, '1A：百分變化'], `乘數 \\(= ${rate(a)} \\times ${rate(-b)} = ${f}\\)，百分變化 \\(= (${f} - 1) \\times 100\\% = ${pcs(tot)}\\%\\)`),
+      NUMP('(b)', `若 2025 年的訪客人數為 ${num(N2)}，求 2023 年的訪客人數。`, 2, N0, 0, `\\(${mn(N0)}\\)`, [`1M：2023 年人數 × ${f} = ${mn(N2)}`, '1A：人數'], `\\(${mn(N2)} \\div ${f} = ${mn(N0)}\\)`)
+    ]
+  };
+}
+function dseInterest() {
+  const P = pick([30000, 40000, 50000, 80000]), r = pick([3, 4, 5, 6]), n = pick([2, 3]);
+  const Is = P * r * n / 100, Ic = compA(P, r, n) - P, A2 = compA(P, r, n, 2);
+  return {
+    tag: '單利息、複利息、每半年複利（參考卷二 利息題型改編）', total: 5,
+    stem: `${T(P)} 存入銀行，年利率為 ${r}%，存期 ${n} 年。`,
+    parts: [
+      NUMP('(a)', '若按<strong>單利息</strong>計算，求所得的利息。', 1, Is, 0, `\\(${D(Is)}\\)`, ['1A：利息'], `\\(${mn(P)} \\times ${r}\\% \\times ${n} = ${mn(Is)}\\)`),
+      NUMP('(b)', '若按<strong>每年複利</strong>計算，求所得的利息（準確至最接近的元）。', 2, rnd(Ic, 0), 0, `\\(${D(rnd(Ic, 0))}\\)`, ['1M：P(1 + r%)ⁿ', '1A：利息 = 本利和 − 本金'], `\\(${mn(P)} \\times ${rate(r)}^{${n}} - ${mn(P)} = ${mn(Ic, 2)} \\approx ${mn(rnd(Ic, 0))}\\)`),
+      NUMP('(c)', '若按<strong>每半年複利</strong>計算，求本利和（準確至最接近的元）。', 2, rnd(A2, 0), 0, `\\(${D(rnd(A2, 0))}\\)`, [`1M：每期利率 ${r / 2}%，期數 ${2 * n}`, '1A：本利和'], `\\(${mn(P)} \\times ${rate(r / 2)}^{${2 * n}} = ${mn(A2, 2)} \\approx ${mn(rnd(A2, 0))}\\)`)
+    ]
+  };
+}
+function dseDep() {
+  let r, V, P2, t = 0;
+  do { r = pick([20, 25, 30, 10]); V = pick([128000, 144000, 256000, 192000, 100000, 160000, 108000, 270000, 324000]); P2 = V / Math.pow(1 - r / 100, 2); t++; } while (!isInt(P2) && t < 200);
+  P2 = rnd(P2, 0);
+  const f3 = Math.pow(1 - r / 100, 3), less = f3 < 0.5, V3 = V * f3;
+  return {
+    tag: '折舊與「你同意嗎？」判斷題（歷屆常見的 claim 題型）', total: 5,
+    stem: `某汽車的價值每年下降 ${r}%。該汽車現時的價值為 ${T(V)}。`,
+    parts: [
+      NUMP('(a)', '求該汽車 2 年前的價值。', 2, P2, 0, `\\(${D(P2)}\\)`, [`1M：2 年前價值 × ${rate(-r)}² = ${mn(V)}`, '1A：價值'], `\\(${mn(V)} \\div ${rate(-r)}^{2} = ${mn(P2)}\\)`),
+      CHP('(b)', `車主聲稱：「3 年後，汽車的價值將少於現值的一半。」你同意嗎？試解釋你的答案。`, 3, ['同意', '不同意'], less ? 0 : 1, [`1M：3 年後價值 = ${mn(V)} × ${rate(-r)}³`, '1M：與現值的一半比較', '1A：結論'],
+        `3 年後價值 \\(= ${mn(V)} \\times ${rate(-r)}^3 = ${mn(V3, 2)}\\)，現值的一半 \\(= ${mn(V / 2)}\\)。${V3 < V / 2 ? '前者較小' : '前者較大'}，所以${less ? '同意' : '不同意'}。`)
+    ]
+  };
+}
+function dseTwoTrans() {
+  const p = pick([20, 25]), S = pick([1200, 2400, 3000, 6000]), C1 = S / (1 + p / 100), C2 = S / (1 - p / 100), net = 2 * S - C1 - C2;
+  return {
+    tag: '兩次買賣的總盈虧（參考歷屆 盈虧題型）', total: 5,
+    stem: `阿傑以 ${T(S)} 售出一件貨品，盈利 ${p}%。之後他再以 ${T(S)} 售出另一件貨品，虧蝕 ${p}%。`,
+    parts: [
+      NUMP('(a)', '求他在第一次交易中所得的盈利。', 2, S - C1, 0, `\\(${D(S - C1)}\\)`, [`1M：成本 = ${mn(S)} ÷ ${rate(p)}`, '1A：盈利'], `成本 \\(= ${mn(S)} \\div ${rate(p)} = ${mn(C1)}\\)，盈利 \\(= ${mn(S)} - ${mn(C1)} = ${mn(S - C1)}\\)`),
+      NUMP('(b)', '求兩次交易後的總盈虧（盈利用正數，虧蝕用負數）。', 3, net, 0, `\\(${net < 0 ? '-' : ''}${D(Math.abs(net))}\\)`, [`1M：第二件成本 = ${mn(S)} ÷ ${rate(-p)}`, '1M：分別計算盈利及虧蝕', '1A：總盈虧'],
+        `第二件成本 \\(= ${mn(S)} \\div ${rate(-p)} = ${mn(C2)}\\)，虧蝕 \\(= ${mn(C2 - S)}\\)。總盈虧 \\(= ${mn(S - C1)} - ${mn(C2 - S)} = ${mn(net)}\\)（${net < 0 ? '虧蝕' : '盈利'}）。`)
+    ]
+  };
+}
+function dseTax() {
+  const n1 = pick([130000, 160000, 190000, 230000, 270000]), n2 = pick([110000, 140000, 180000, 220000]);
+  const p1 = progTax(n1), p2 = progTax(n2);
+  return {
+    tag: '薪俸稅累進計算（正反兩向）', total: 5,
+    stem: `薪俸稅按應課稅入息實額計算，稅率如下：首 $50 000 為 2%；其後 $50 000 為 6%；其後 $50 000 為 10%；其後 $50 000 為 14%；餘額為 17%。`,
+    parts: [
+      NUMP('(a)', `陳小姐的應課稅入息實額為 ${T(n1)}。求她須繳的薪俸稅。`, 2, p1.tot, 0, `\\(${D(p1.tot)}\\)`, ['1M：分段計算（每段只計該段金額）', '1A：稅款'], p1.html),
+      NUMP('(b)', `李先生須繳的薪俸稅為 ${T(p2.tot)}。求他的應課稅入息實額。`, 3, n2, 0, `\\(${D(n2)}\\)`, ['1M：找出稅款落在哪個稅階', '1M：餘下稅款 ÷ 該稅率', '1A：應課稅入息實額'],
+        (() => { const r = nciFromTax(p2.tot); return `稅款落在第 ${r.k + 1} 個稅階（\\(${r.rt[r.k]}\\%\\)）。\\(${mn(50000 * r.k)} + (${mn(p2.tot)} - ${mn(r.cum[r.k])}) \\div ${r.rt[r.k]}\\% = ${mn(n2)}\\)`; })())
+    ]
+  };
+}
+function dseArea() {
+  const a = pick([10, 20, 30]), a2 = pick([10, 20, 30, 50]), A1 = rnd(((1 + a / 100) ** 2 - 1) * 100, 1), B = rnd(((1 + a2 / 100) ** 2 - 1) * 100, 1);
+  return {
+    tag: '未知數：長度與面積的百分變化（參考歷屆題型）', total: 4,
+    stem: `某圓形的半徑增加 ${a}%。`,
+    parts: [
+      NUMP('(a)', '求圓面積的百分增加（準確至 1 位小數）。', 2, A1, 1, `\\(${pcs(A1)}\\%\\)`, ['1M：設原半徑為 r，新面積 = π(' + rate(a) + 'r)²', '1A：百分增加'], `\\(\\pi(${rate(a)}r)^2 = ${rnd((1 + a / 100) ** 2, 4)}\\pi r^2\\)，增加 \\(${pcs(A1)}\\%\\)`),
+      NUMP('(b)', `若另一個圓形的面積增加了 ${pcs(B)}%，求它的半徑的百分增加。`, 2, a2, 1, `\\(${a2}\\%\\)`, ['1M：設半徑變為 k 倍，k² = ' + rate(B), '1A：百分增加'], `\\(k^2 = ${rate(B)}\\)，\\(k = ${rate(a2)}\\)，半徑增加 \\(${a2}\\%\\)`)
+    ]
+  };
+}
+const DSE_P1 = [dseTradeA, dseTradeA, dseTradeA, dseTradeB, dseTradeB, dseChain, dseSuccessive, dseInterest, dseDep, dseTwoTrans, dseTax, dseArea];
+
+function dseP1Next() {
+  const q = pick(DSE_P1)(); dseState.q = q; dseState.sel = {}; dseState.focus = null;
+  const host = document.getElementById('eng-dse1');
+  const firstNum = q.parts.findIndex(p => p.kind === 'num');
+  if (firstNum >= 0) dseState.focus = 'dseIn' + firstNum;
+  host.innerHTML = `
+    <div class="q-box">
+      <span class="badge badge-dse">卷一 ‧ ${q.total} 分</span> <span style="font-size:0.85rem;color:var(--muted);">${q.tag}</span>
+      <div style="margin-top:10px; font-weight:600; line-height:1.9;">${q.stem}</div>
+    </div>
+    ${q.parts.map((p, i) => `
+      <div class="dse-part">
+        <div style="font-weight:600;">${p.label ? `<strong>${p.label}</strong> ` : ''}${p.text} <span style="color:var(--muted);font-weight:500;">[${p.pts} 分]</span></div>
+        ${p.kind === 'num'
+      ? `<input type="text" inputmode="decimal" autocapitalize="off" autocorrect="off" spellcheck="false" id="dseIn${i}" class="math-input" placeholder="輸入數字答案" autocomplete="off" onfocus="dseState.focus='dseIn${i}'" />`
+      : `<div class="btn-row">${p.choices.map((c, j) => `<button type="button" class="level-btn dse-choice" id="dseCh${i}_${j}" onclick="dseChoose(${i}, ${j})">${c}</button>`).join('')}</div>`}
+      </div>`).join('')}
+    ${q.parts.some(p => p.kind === 'num') ? '<div class="keypad" id="dseKeypad"></div>' : ''}
+    <div class="btn-row">
+      <button class="btn-primary" onclick="dseP1Check()">✅ 提交並查看評分標準</button>
+      <button class="btn-secondary" onclick="dseP1Next()">🎲 下一題 DSE 卷一</button>
+    </div>
+    <div class="feedback" id="dseP1Feedback"></div>`;
+  buildDseKeypad();
+  renderAllMath(host);
+}
+function buildDseKeypad() {
+  const wrap = document.getElementById('dseKeypad'); if (!wrap) return;
+  const keys = ['1','2','3','4','5','6','7','8','9','0','.','-'].map(l => ({ label: l, cls: ['.','-'].includes(l) ? 'key-sign' : '' })).concat([{ label: '⌫', cls: 'key-del', action: 'del' }, { label: '清除', cls: 'key-del', action: 'clear' }]);
+  wrap.innerHTML = '';
+  keys.forEach(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'key-btn ' + k.cls; b.textContent = k.label;
+    b.addEventListener('pointerdown', e => e.preventDefault());
+    b.onclick = () => {
+      const inp = document.getElementById(dseState.focus); if (!inp) return;
+      inp.focus({ preventScroll: true });
+      if (k.action === 'clear') { inp.value = ''; return; }
+      if (k.action === 'del') { inp.value = inp.value.slice(0, -1); return; }
+      const s = inp.selectionStart ?? inp.value.length, e2 = inp.selectionEnd ?? inp.value.length;
+      inp.value = inp.value.slice(0, s) + k.label + inp.value.slice(e2); inp.setSelectionRange(s + 1, s + 1);
+    };
+    wrap.appendChild(b);
+  });
+}
+function dseChoose(i, j) {
+  dseState.sel[i] = j;
+  dseState.q.parts[i].choices.forEach((_, jj) => document.getElementById(`dseCh${i}_${jj}`).classList.toggle('active', jj === j));
+}
+function dseP1Check() {
+  const q = dseState.q, fb = document.getElementById('dseP1Feedback');
+  const res = [];
+  for (let i = 0; i < q.parts.length; i++) {
+    const p = q.parts[i];
+    if (p.kind === 'num') {
+      const u = parseNum(document.getElementById('dseIn' + i).value);
+      if (Number.isNaN(u)) { fb.className = 'feedback show err'; fb.innerHTML = '請先填寫所有答案！'; return; }
+      res.push(Math.abs(u - p.ans) <= 0.5 * Math.pow(10, -(p.dp || 0)) + 1e-9);
+    } else {
+      if (dseState.sel[i] === undefined) { fb.className = 'feedback show err'; fb.innerHTML = '請先選擇「同意」或「不同意」！'; return; }
+      res.push(dseState.sel[i] === p.correct);
+    }
+  }
+  const ok = res.every(Boolean), first = !triedQ.has(q); triedQ.add(q);
+  const earned = q.parts.reduce((s, p, i) => s + (res[i] ? p.pts : 0), 0);
+  const body = q.parts.map((p, i) => `
+    <div class="marks-box" style="margin-top:10px;">
+      <strong>${p.label || '答案'} ${res[i] ? '✅' : '❌'}</strong>　正確答案：${p.ansTxt}<br>
+      <strong>評分標準：</strong>${p.marks.join('　｜　')}<br>
+      <strong>題解：</strong>${p.expl}
+    </div>`).join('');
+  fb.className = 'feedback show ' + (ok ? 'ok' : 'err');
+  fb.innerHTML = `<strong>${ok ? '✅ 全部答對！' : '❌ 有部分答案不正確。'}</strong>${first ? '' : '（第一次答錯，不計分）'}　預計得分：<strong>${earned} / ${q.total}</strong>${body}`;
+  renderAllMath(fb);
+  if (first) {
+    dseT++; if (ok) dseC++; dseScoreUpdate();
+    if (window.SetEXP) SetEXP.record({ type: 'Ch.4|dse-p1', token: q, ok, chapter: 'Ch.4', level: 'dse', label: 'DSE 卷一' });
+  }
+}
+
+// ==================== DSE 卷二 MC ====================
+const LB = ['A', 'B', 'C', 'D'];
+function mcBuild(q, tag, correct, wrongs, exp) {
+  const uniq = [correct]; wrongs.forEach(w => { if (!uniq.includes(w)) uniq.push(w); });
+  const opts = shuffle(uniq.slice(0, 4).map((t, i) => ({ t, ok: i === 0 })));
+  return { q, tag, opts: opts.map(o => o.t), ans: opts.findIndex(o => o.ok), exp };
+}
+const MD = x => `\\(${D(x)}\\)`;
+function mc1() {
+  const P = pick([20000, 50000, 80000]), r = pick([4, 6, 8]), n = pick([2, 3]);
+  const c = `\\(${mn(P)}\\left(1+\\dfrac{${r}\\%}{2}\\right)^{${2 * n}}\\)`;
+  return mcBuild(`${T(P)} 存入銀行，年利率 ${r}%，<strong>每半年複利一次</strong>。${n} 年後的本利和是：`, '複利息算式', c, [
+    `\\(${mn(P)}\\left(1+${r}\\%\\right)^{${2 * n}}\\)`, `\\(${mn(P)}\\left(1+\\dfrac{${r}\\%}{2}\\right)^{${n}}\\)`, `\\(${mn(P)}\\left(1+${r}\\% \\times ${n}\\right)\\)`
+  ], `每半年複利：每期利率 \\(= ${r}\\% \\div 2\\)，期數 \\(= ${n} \\times 2 = ${2 * n}\\)。`);
+}
+function mc2() {
+  const P = pick([20000, 50000, 100000]), r = pick([4, 5, 6, 8]), n = pick([2, 3]);
+  const A = compA(P, r, n), Ic = A - P, Is = P * r * n / 100, diff = rnd(Ic - Is, 0);
+  return mcBuild(`${T(P)} 存入銀行 ${n} 年，年利率 ${r}%。以每年複利計算的利息，比以單利息計算的利息多多少？（準確至最接近的元）`, '複利 vs 單利', MD(diff), [MD(rnd(Ic, 0)), MD(rnd(Is, 0)), MD(rnd(A, 0))],
+    `複利息 \\(= ${mn(Ic, 2)}\\)，單利息 \\(= ${mn(Is)}\\)，相差 \\(\\approx ${mn(diff)}\\)。`);
+}
+function mc3() {
+  const up = Math.random() < 0.5; let o, p, n, t = 0;
+  do { o = pick([200, 250, 400, 500, 800, 1000, 1500]); p = pick([10, 20, 25, 40]); n = o * (up ? 100 + p : 100 - p) / 100; t++; } while (!isInt(n) && t < 80);
+  const m = rate(up ? p : -p);
+  return mcBuild(`某貨品${up ? '加價' : '減價'} ${p}% 後的售價為 ${T(n)}。貨品的原價是：`, '逆向百分變化', MD(o), [MD(rnd(n * (up ? 1 - p / 100 : 1 + p / 100), 0)), MD(rnd(n * (up ? 1 + p / 100 : 1 - p / 100), 0)), MD(rnd(n + (up ? -p : p), 0))],
+    `原價 \\(= ${mn(n)} \\div ${m} = ${mn(o)}\\)。`);
+}
+function mc4() {
+  const combos = [[20, -20], [10, 10], [50, -20], [20, 10], [-10, -10], [30, -10], [40, -25], [10, -10]];
+  const [a, b] = pick(combos), total = rnd(((1 + a / 100) * (1 + b / 100) - 1) * 100, 1);
+  const fmt = x => `\\(${pcs(x)}\\%\\)`;
+  return mcBuild(`某貨品價格先${a > 0 ? '增加' : '減少'} ${Math.abs(a)}%，再${b > 0 ? '增加' : '減少'} ${Math.abs(b)}%。價格的整體百分變化是（正數代表增加，負數代表減少）：`, '連續百分變化', fmt(total),
+    [fmt(a + b), fmt(rnd(a * b / 100, 1)), fmt(-total), fmt(total + 2), fmt(total - 3), fmt(rnd(total * 2, 1))], `乘數 \\(${rate(a)} \\times ${rate(b)} = ${rnd((1 + a / 100) * (1 + b / 100), 4)}\\)，即整體變化 \\(${pcs(total)}\\%\\)。`);
+}
+function mc5() {
+  const P = pick([60000, 120000, 240000, 300000]), r = pick([10, 20, 25]), n = pick([2, 3]), A = growAnswer(P, r, n, false);
+  return mcBuild(`某機器現值 ${T(P)}，每年折舊 ${r}%。${n} 年後的價值是：（準確至最接近的元）`, '折舊', MD(rnd(A, 0)), [MD(rnd(P * (1 - n * r / 100), 0)), MD(rnd(growAnswer(P, r, n, true), 0)), MD(rnd(growAnswer(P, r, n - 1, false), 0))],
+    `\\(${mn(P)} \\times ${rate(-r)}^{${n}} = ${mn(A, 2)} \\approx ${mn(rnd(A, 0))}\\)。`);
+}
+function mc6() {
+  const income = pick([300000, 420000, 540000, 600000]), mpf = 18000, allow = 132000, nci = income - mpf - allow, pt = progTax(nci);
+  return mcBuild(`某人全年總入息 ${T(income)}，扣除額 ${T(mpf)}，免稅額 ${T(allow)}。按累進稅率（首 $50 000 為 2%，其後每 $50 000 分別為 6%、10%、14%，餘額 17%）計算，他應繳的薪俸稅是：`, '薪俸稅', MD(pt.tot),
+    [MD(rnd(nci * 0.17, 0)), MD(rnd((income - mpf) * 0.15, 0)), MD(rnd(pt.tot + 5000, 0))], `應課稅入息實額 \\(= ${mn(nci)}\\)，分段計算得稅款 \\(${D(pt.tot)}\\)。`);
+}
+function mc7() {
+  let C, m, d, t = 0;
+  do { C = pick([200, 400, 500, 800, 1000]); m = pick([25, 40, 50, 60]); d = pick([10, 20, 25, 30]); t++; } while (Math.abs((1 + m / 100) * (1 - d / 100) - 1) < 0.001 && t < 80);
+  const M = C * (1 + m / 100), S = M * (1 - d / 100), p = rnd((S / C - 1) * 100, 1), f = x => `\\(${pcs(x)}\\%\\)`;
+  return mcBuild(`某貨品成本 ${T(C)}，標價比成本高 ${m}%，之後以 ${d}% 折扣出售。盈利（正數）或虧蝕（負數）百分率是：（準確至 1 位小數）`, '成本、標價、折扣', f(p),
+    [f(m - d), f(rnd((S - C) / S * 100, 1)), f(-p), f(p + 5), f(p - 5)], `標價 \\(= ${mn(M, isInt(M) ? 0 : 2)}\\)，售價 \\(= ${mn(S, isInt(S) ? 0 : 2)}\\)，盈虧 \\(= \\dfrac{${mn(S, isInt(S) ? 0 : 2)} - ${mn(C)}}{${mn(C)}} \\times 100\\% = ${pcs(p)}\\%\\)。`);
+}
+function mc8() {
+  const [a, b] = pick([[10, 10], [20, 10], [20, -10], [50, -20], [40, 25], [-10, -20]]);
+  const tot = rnd(((1 + a / 100) * (1 + b / 100) - 1) * 100, 1), f = x => `\\(${pcs(x)}\\%\\)`;
+  const w = x => x > 0 ? `增加 ${x}%` : `減少 ${-x}%`;
+  return mcBuild(`某長方形的長${w(a)}，闊${w(b)}。長方形面積的百分變化是：（正數代表增加，負數代表減少）`, '未知數：面積變化', f(tot),
+    [f(a + b), f(rnd(a * b / 100, 1)), f(rnd((a + b) / 2, 1)), f(-tot)], `設原長 \\(x\\)、原闊 \\(y\\)，新面積 \\(= ${rate(a)}x \\times ${rate(b)}y = ${rnd((1 + a / 100) * (1 + b / 100), 4)}xy\\)，變化 \\(${pcs(tot)}\\%\\)。`);
+}
+function mc9() {
+  const a = pick([10, 20, 30, 50]), tot = rnd(((1 + a / 100) ** 2 - 1) * 100, 1), f = x => `\\(${pcs(x)}\\%\\)`;
+  return mcBuild(`某圓形的半徑增加 ${a}%。圓面積的百分增加是：（準確至 1 位小數）`, '未知數：圓面積', f(tot),
+    [f(a), f(2 * a), f(rnd(((1 + a / 100) ** 3 - 1) * 100, 1))], `設原半徑 \\(r\\)，新面積 \\(= \\pi(${rate(a)}r)^2 = ${rnd((1 + a / 100) ** 2, 4)}\\pi r^2\\)，增加 \\(${pcs(tot)}\\%\\)。`);
+}
+function mc10() {
+  const p = pick([20, 25, 50, 100]), q = rnd(p / (100 + p) * 100, 1), f = x => `\\(${pcs(x)}\\%\\)`;
+  return mcBuild(`甲的數量比乙多 ${p}%。乙的數量比甲少多少？（準確至 1 位小數）`, '比較百分率', f(q), [f(p), f(rnd(100 - p, 1)), f(rnd(p / 2, 1)), f(p + 5), f(rnd(p * 2, 1))],
+    `設乙為 \\(x\\)，甲為 \\(${rate(p)}x\\)。乙比甲少 \\(\\dfrac{${rate(p)}x - x}{${rate(p)}x} \\times 100\\% = ${pcs(q)}\\%\\)。`);
+}
+function mc11() {
+  let C, p, d, M, t = 0;
+  do { C = pick([400, 500, 800, 1000, 1200]); p = pick([20, 25, 40, 50]); d = pick([10, 20, 25]); M = C * (1 + p / 100) / (1 - d / 100); t++; } while (!isInt(M) && t < 200);
+  return mcBuild(`某貨品成本 ${T(C)}。店主想以 ${d}% 折扣出售仍盈利 ${p}%，標價應定為：`, '標價', MD(M),
+    [MD(rnd(C * (1 + p / 100) * (1 + d / 100), 0)), MD(rnd(C * (1 + p / 100), 0)), MD(rnd(C * (1 + p / 100 + d / 100), 0))],
+    `目標售價 \\(= ${mn(C * (1 + p / 100))}\\)，標價 \\(= ${mn(C * (1 + p / 100))} \\div ${rate(-d)} = ${mn(M)}\\)。`);
+}
+function mc12() {
+  const p = pick([20, 25, 30]), S = pick([1200, 2400, 3000, 6000, 7800]);
+  const C1 = S / (1 + p / 100), C2 = S / (1 - p / 100), net = rnd(2 * S - C1 - C2, 0);
+  const fmt = x => x < 0 ? `虧蝕 \\(${D(-x)}\\)` : (x > 0 ? `盈利 \\(${D(x)}\\)` : '不賺不蝕');
+  return mcBuild(`某人以每部 ${T(S)} 的價錢售出兩部相同的機器，其中一部盈利 ${p}%，另一部虧蝕 ${p}%。兩次交易後，他：`, '兩次買賣', fmt(net),
+    [fmt(-net), '不賺不蝕', fmt(rnd(S * p / 100, 0)), fmt(-rnd(S * p / 100, 0))], `盈利一件成本 \\(${mn(C1, 2)}\\)，虧蝕一件成本 \\(${mn(C2, 2)}\\)，總盈虧 \\(= ${mn(2 * S, 0)} - ${mn(C1 + C2, 2)} = ${mn(2 * S - C1 - C2, 2)}\\)。`);
+}
+function mc13() {
+  let a, b, ratio; do { a = pick([20, 25, 50]); b = pick([20, 30, 40, 50]); ratio = (1 + a / 100) * (1 - b / 100); } while (Math.abs(ratio - 1) < 0.001);
+  const tot = rnd((ratio - 1) * 100, 1), f = x => `\\(${pcs(x)}\\%\\)`;
+  return mcBuild(`甲的數量比乙多 ${a}%，乙的數量比丙少 ${b}%。甲的數量比丙的數量多多少百分率？（負數表示甲比丙少；準確至 1 位小數）`, '鏈式比較', f(tot), [f(a - b), f(-tot), f(rnd(a * b / 100, 1)), f(tot + 5)],
+    `設丙 \\(= x\\)，乙 \\(= ${rate(-b)}x\\)，甲 \\(= ${rate(a)} \\times ${rate(-b)}x = ${rnd(ratio, 4)}x\\)，甲比丙 \\(${pcs(tot)}\\%\\)。`);
+}
+function mc14() {
+  const [n1, n2] = pick([[12, 20], [10, 15], [8, 10], [6, 9], [20, 25]]), q = rnd((n2 - n1) / n1 * 100, 1), f = x => `\\(${pcs(x)}\\%\\)`;
+  return mcBuild(`某店舖售出 ${n1} 個蛋所得的錢，等於 ${n2} 個蛋的成本。店舖的盈利百分率是：（準確至 1 位小數）`, '盈利百分率', f(q), [f(rnd((n2 - n1) / n2 * 100, 1)), f(rnd(n1 / n2 * 100, 1)), f(rnd(n2 / n1 * 100, 1))],
+    `設每個蛋成本 \\(1\\)，售 ${n1} 個得 \\(${n2}\\)，成本 \\(${n1}\\)。盈利 \\(= \\dfrac{${n2} - ${n1}}{${n1}} \\times 100\\% = ${pcs(q)}\\%\\)。`);
+}
+function mc15() {
+  const [a, b] = pick([[20, -10], [10, -20], [20, 25], [10, 10], [-10, 20]]), f = (1 + a / 100) ** 2 * (1 + b / 100), tot = rnd((f - 1) * 100, 1), g = x => `\\(${pcs(x)}\\%\\)`;
+  const w = x => x > 0 ? `增加 ${x}%` : `減少 ${-x}%`;
+  return mcBuild(`某直立圓柱的底半徑${w(a)}，高${w(b)}。圓柱體積的百分變化是：（正數表示增加，負數表示減少；準確至 1 位小數）`, '圓柱體積', g(tot), [g(a + b), g(rnd((1 + a / 100) * (1 + b / 100) * 100 - 100, 1)), g(rnd(a * 2 + b, 1)), g(-tot)],
+    `體積 \\(V = \\pi r^2 h\\)。新體積 \\(= \\pi(${rate(a)}r)^2(${rate(b)}h) = ${rnd(f, 4)}\\pi r^2 h\\)，變化 \\(${pcs(tot)}\\%\\)。`);
+}
+const MC_LIST = [mc1, mc2, mc3, mc4, mc5, mc6, mc7, mc8, mc9, mc10, mc11, mc12, mc13, mc14, mc15];
+let curDseP2 = null, dseP2Answered = false;
+function nextDseP2() {
+  curDseP2 = pick(MC_LIST)(); dseP2Answered = false;
+  document.getElementById('dseP2Tag').textContent = 'DSE 風格 MC ‧ ' + curDseP2.tag;
+  const qEl = document.getElementById('dseP2Math'); qEl.innerHTML = curDseP2.q;
+  document.getElementById('dseP2Feedback').className = 'feedback';
+  const wrap = document.getElementById('dseP2Options'); wrap.innerHTML = '';
+  curDseP2.opts.forEach((opt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn'; b.innerHTML = `<strong>${LB[idx]}.</strong> ${opt}`;
+    b.onclick = () => {
+      if (dseP2Answered) return;
+      dseP2Answered = true; dseT++;
+      const ok = idx === curDseP2.ans, fb = document.getElementById('dseP2Feedback');
+      if (ok) { dseC++; b.classList.add('correct'); fb.className = 'feedback show ok'; fb.innerHTML = `<strong>✅ 答對了！</strong><br>${curDseP2.exp}`; }
+      else { b.classList.add('wrong'); wrap.children[curDseP2.ans].classList.add('correct'); fb.className = 'feedback show err'; fb.innerHTML = `<strong>❌ 答錯了。</strong> 正確答案為 <strong>${LB[curDseP2.ans]}</strong>。<br>${curDseP2.exp}`; }
+      renderAllMath(fb); renderAllMath(wrap); dseScoreUpdate();
+      if (window.SetEXP) SetEXP.record({ type: 'Ch.4|dse-p2', token: {}, ok, chapter: 'Ch.4', level: 'dse', label: 'DSE 風格 MC' });
+    };
+    wrap.appendChild(b);
+  });
+  renderAllMath(document.getElementById('dseP2Area'));
+}
+function setDseMode(mode, btn) {
+  btn.parentElement.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('dseP1Area').style.display = mode === 'p1' ? 'block' : 'none';
+  document.getElementById('dseP2Area').style.display = mode === 'p2' ? 'block' : 'none';
+}
+
+// ==================== 單利 vs 複利 互動比較 ====================
+function updateCompare() {
+  const P = +document.getElementById('cmpP').value, r = +document.getElementById('cmpR').value, n = +document.getElementById('cmpN').value;
+  document.getElementById('cmpRv').textContent = r; document.getElementById('cmpNv').textContent = n;
+  const S = y => P * (1 + r / 100 * y), C = y => P * Math.pow(1 + r / 100, y);
+  document.getElementById('cmpSummary').innerHTML = `📌 ${n} 年後：單利息本利和 <strong>${T(S(n), 2)}</strong>；複利息本利和 <strong>${T(C(n), 2)}</strong>；複利息比單利息多 <strong>${T(C(n) - S(n), 2)}</strong>。`;
+  const years = []; const step = n <= 12 ? 1 : Math.ceil(n / 10);
+  for (let y = step; y <= n; y += step) years.push(y);
+  if (years[years.length - 1] !== n) years.push(n);
+  document.getElementById('cmpTable').innerHTML = '<tr><th>年數</th><th>單利息本利和</th><th>複利息本利和</th><th>差額</th></tr>' +
+    years.map(y => `<tr><td>${y}</td><td>${T(S(y), 2)}</td><td>${T(C(y), 2)}</td><td>${T(C(y) - S(y), 2)}</td></tr>`).join('');
+  const cv = document.getElementById('cmpCanvas'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height, L = 70, Rm = 16, Tm = 20, Bm = 38;
+  ctx.clearRect(0, 0, W, H);
+  const maxV = Math.max(C(n), S(n)) * 1.05, minV = P;
+  const X = y => L + (W - L - Rm) * y / n, Y = v => Tm + (H - Tm - Bm) * (1 - (v - minV) / (maxV - minV));
+  ctx.strokeStyle = '#e2e8f0'; ctx.fillStyle = '#64748b'; ctx.font = '12px sans-serif'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const v = minV + (maxV - minV) * i / 4, y = Y(v);
+    ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - Rm, y); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText('$' + Math.round(v).toLocaleString('en-US'), L - 6, y + 4);
+  }
+  ctx.textAlign = 'center';
+  for (let y = 0; y <= n; y += Math.max(1, Math.ceil(n / 10))) ctx.fillText(y + '年', X(y), H - 16);
+  const line = (fn, color) => { ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath(); for (let y = 0; y <= n; y += n / 120) { const px = X(y), py = Y(fn(y)); if (y === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); } ctx.lineTo(X(n), Y(fn(n))); ctx.stroke(); };
+  line(S, '#3b82f6'); line(C, '#f97316');
+  ctx.textAlign = 'left'; ctx.fillStyle = '#3b82f6'; ctx.fillText('● 單利息', L + 8, Tm + 12); ctx.fillStyle = '#f97316'; ctx.fillText('● 複利息', L + 80, Tm + 12);
+}
+
+
+// ==================== 新增：進階題型（Level 4）====================
+function genPctChain() {
+  let a, b, ratio, t = 0;
+  do { a = pick([10, 20, 25, 50]); b = pick([20, 30, 40, 50]); ratio = (1 + a / 100) * (1 - b / 100); t++; } while (Math.abs(ratio - 1) < 0.001 && t < 50);
+  const tot = rnd((ratio - 1) * 100, 1);
+  return {
+    prompt: `甲的數量比乙多 ${a}%，而乙的數量比丙少 ${b}%。求甲的數量比丙的數量多多少百分率（若甲比丙少，答案用負數；準確至 1 位小數）。`,
+    ans: tot, dp: 1, ansTxt: `\\(${pcs(tot)}\\%\\)`,
+    hint: '每個「比…多／少」的基準是<strong>「比」字後面的那個人</strong>。設丙為 x，先求乙，再求甲。',
+    steps: `設丙 \\(= x\\)。乙比丙少 \\(${b}\\%\\)，乙 \\(= ${rate(-b)}x\\)。<br>甲比乙多 \\(${a}\\%\\)，甲 \\(= ${rate(a)} \\times ${rate(-b)}x = ${rnd(ratio, 4)}x\\)。<br>甲比丙${tot >= 0 ? '多' : '少'} \\(= (${rnd(ratio, 4)} - 1) \\times 100\\% = ${pcs(tot)}\\%\\)`,
+    traps: [{ v: a - b, msg: '兩個百分數的基準不同（乙、丙），不能直接相減，要用乘數相乘。' }]
+  };
+}
+function genPctTwoTrans() {
+  const p = pick([20, 25]), S = pick([1200, 2400, 3000, 6000]), C1 = S / (1 + p / 100), C2 = S / (1 - p / 100), net = 2 * S - C1 - C2;
+  return {
+    prompt: `某人以每件 ${T(S)} 的價錢售出兩件貨品，其中一件盈利 ${p}%，另一件虧蝕 ${p}%。求兩次交易後的總盈虧（盈利用正數，虧蝕用負數）。`,
+    ans: rnd(net, 0), dp: 0, ansTxt: `\\(${net < 0 ? '-' : ''}${D(Math.abs(net))}\\)`,
+    hint: '盈虧百分率的基準是各自的<strong>成本</strong>。先分別求出兩件貨品的成本。',
+    steps: `盈利的一件：成本 \\(= ${mn(S)} \\div ${rate(p)} = ${mn(C1)}\\)，盈利 \\(= ${mn(S - C1)}\\)<br>虧蝕的一件：成本 \\(= ${mn(S)} \\div ${rate(-p)} = ${mn(C2)}\\)，虧蝕 \\(= ${mn(C2 - S)}\\)<br>總盈虧 \\(= ${mn(S - C1)} - ${mn(C2 - S)} = ${mn(net)}\\)（${net < 0 ? '虧蝕' : '盈利'}）`,
+    traps: [{ v: 0, msg: '兩件貨品的成本不同，盈利 25% 和虧蝕 25% 的金額並不相同，不會抵銷。' }]
+  };
+}
+function genPctEq() {
+  let X, d, p, c, t = 0;
+  do { X = pick([60, 80, 100, 120, 150, 200, 240]); d = pick([10, 20, 25]); p = pick([10, 15, 20, 25, 30, 40]); c = X * (100 - d) / (p + d); t++; } while ((!isInt(c) || c <= 0) && t < 500);
+  const M = c + X;
+  return {
+    prompt: `某貨品的標價比成本高 ${T(X)}。貨品以 ${d}% 折扣（即減價 ${d}%）出售後，盈利百分率為 ${p}%。求貨品的標價。`,
+    ans: M, dp: 0, ansTxt: `\\(${D(M)}\\)`,
+    hint: '設成本為 c。售價有兩種寫法：(c + X) × (1 − 折扣%)，以及 c × (1 + 盈利%)。把兩個式子<strong>相等</strong>，解 c。',
+    steps: `設成本為 \\(c\\)，則標價 \\(= c + ${X}\\)。<br>售價 \\(= (c + ${X}) \\times ${rate(-d)} = c \\times ${rate(p)}\\)<br>\\(${rate(-d)}c + ${rnd(X * (1 - d / 100), 2)} = ${rate(p)}c\\)，\\(c = ${mn(c)}\\)<br>標價 \\(= ${mn(c)} + ${X} = ${mn(M)}\\)`,
+    traps: [{ v: c, msg: '你求出了「成本」。題目問的是「標價」，還要加上 ' + T(X) + '。' }]
+  };
+}
+function genPctRevSucc() {
+  let O, a, b, N, t = 0;
+  do { O = pick([1000, 2000, 2500, 4000, 5000, 8000, 10000]); a = pick([10, 20, 25, 50]); b = pick([10, 20, 25]); N = O * (1 + a / 100) * (1 - b / 100); t++; } while (!isInt(N) && t < 100);
+  const f = rnd((1 + a / 100) * (1 - b / 100), 4);
+  return {
+    prompt: `某數先增加 ${a}%，再減少 ${b}%，結果得 ${num(N)}。求原來的數。`,
+    ans: O, dp: 0, ansTxt: `\\(${mn(O)}\\)`,
+    hint: `先求整體乘數 ${rate(a)} × ${rate(-b)}，再用「新值 ÷ 乘數」。`,
+    steps: `整體乘數 \\(= ${rate(a)} \\times ${rate(-b)} = ${f}\\)<br>原數 \\(= ${mn(N)} \\div ${f} = ${mn(O)}\\)`,
+    traps: [{ v: rnd(N / (1 + (a - b) / 100), 0), msg: '兩次變化不能先把百分數相減，要用乘數相乘。' }]
+  };
+}
+function genGrowMix() {
+  const P = pick([50000, 100000, 200000]), a = pick([10, 20]), b = pick([10, 20]), c = pick([5, 10]);
+  const A = P * (1 + a / 100) * (1 - b / 100) * (1 + c / 100);
+  return {
+    prompt: `某公司的年度利潤為 ${T(P)}。其後第一年增加 ${a}%，第二年減少 ${b}%，第三年再增加 ${c}%（每年均以上一年為基準）。求第三年後的利潤（準確至最接近的元）。`,
+    ans: rnd(A, 0), dp: 0, ansTxt: `\\(${D(rnd(A, 0))}\\)`,
+    hint: `每一年乘一個乘數：${rate(a)}、${rate(-b)}、${rate(c)}。`,
+    steps: `\\(${mn(P)} \\times ${rate(a)} \\times ${rate(-b)} \\times ${rate(c)} = ${mn(A, 2)} \\approx ${mn(rnd(A, 0))}\\)`,
+    traps: [{ v: rnd(P * (1 + (a - b + c) / 100), 0), msg: '每年的基準不同，不能把增減百分數直接加減，要連乘。' }]
+  };
+}
+function genSimple5() {
+  const P = pick([20000, 40000, 50000, 100000]), r1 = pick([2, 3, 4, 5]), t1 = pick([1, 2]), r2 = pick([3, 4, 5, 6]), m = pick([6, 9, 12]);
+  const A1 = P * (1 + r1 * t1 / 100), I2 = A1 * r2 * (m / 12) / 100, total = A1 + I2, askI = Math.random() < 0.5;
+  return {
+    prompt: `${T(P)} 先以單利息存入銀行，年利率 ${r1}%，存 ${t1} 年。到期後把<strong>全部本利和</strong>立即以單利息再存入另一戶口，年利率 ${r2}%，存 ${m} 個月。求最後${askI ? '第二個戶口所得的利息' : '的本利和'}（準確至最接近的元）。`,
+    ans: rnd(askI ? I2 : total, 0), dp: 0, ansTxt: `\\(${D(askI ? I2 : total)}\\)`,
+    hint: '分兩段計算。第一段的本利和，是第二段的新本金。第二段的月數要 ÷ 12。',
+    steps: `第一段：\\(A_1 = ${mn(P)}(1 + ${r1}\\% \\times ${t1}) = ${mn(A1)}\\)<br>第二段：\\(t = ${m} \\div 12 = ${rnd(m / 12, 4)}\\)，\\(I_2 = ${mn(A1)} \\times ${r2}\\% \\times ${rnd(m / 12, 4)} = ${mn(I2, 2)}\\)${askI ? '' : `<br>最後本利和 \\(= ${mn(A1)} + ${mn(I2, 2)} = ${mn(total, 2)}\\)`}`,
+    traps: [{ v: rnd(askI ? P * r2 * (m / 12) / 100 : P + P * r2 * (m / 12) / 100, 0), msg: '第二段的本金應是第一段的「本利和」，不是原本的本金。' }]
+  };
+}
+function genComp6() {
+  const P = pick([50000, 100000, 200000]), r = pick([4, 6, 8, 10]), n = pick([2, 3]);
+  const A1 = compA(P, r, n, 1), A2 = compA(P, r, n, 2), diff = rnd(A2 - A1, 0);
+  return {
+    prompt: `${T(P)} 存入銀行 ${n} 年，年利率 ${r}%。若利息<strong>每半年複利一次</strong>，所得本利和比<strong>每年複利一次</strong>多多少？（準確至最接近的元）`,
+    ans: diff, dp: 0, ansTxt: `\\(${D(diff)}\\)`,
+    hint: '分別計算兩種方式的本利和：每年複利 P(1 + r%)ⁿ；每半年複利 P(1 + r%/2)^(2n)，再相減。',
+    steps: `每年複利：\\(A_1 = ${mn(P)} \\times ${rate(r)}^{${n}} = ${mn(A1, 2)}\\)<br>每半年複利：\\(A_2 = ${mn(P)} \\times ${rate(r / 2)}^{${2 * n}} = ${mn(A2, 2)}\\)<br>相差 \\(= ${mn(A2, 2)} - ${mn(A1, 2)} = ${mn(A2 - A1, 2)} \\approx ${mn(diff)}\\)`,
+    traps: [{ v: rnd(A2 - P, 0), msg: '你答了每半年複利的「複利息」。題目問的是兩種方式的差額。' }]
+  };
+}
+function genComp7() {
+  const P = pick([20000, 50000, 100000]), r1 = pick([2, 3, 4]), n1 = pick([2, 3]), r2 = pick([5, 6, 8]), n2 = pick([2, 3]);
+  const A1 = compA(P, r1, n1), A = A1 * Math.pow(1 + r2 / 100, n2);
+  return {
+    prompt: `${T(P)} 存入銀行。首 ${n1} 年的年利率為 ${r1}%，之後 ${n2} 年的年利率改為 ${r2}%，利息均<strong>每年複利一次</strong>。求 ${n1 + n2} 年後的本利和（準確至最接近的元）。`,
+    ans: rnd(A, 0), dp: 0, ansTxt: `\\(${D(rnd(A, 0))}\\)`,
+    hint: '分兩段：第一段的本利和，成為第二段的本金。',
+    steps: `第一段：\\(${mn(P)} \\times ${rate(r1)}^{${n1}} = ${mn(A1, 2)}\\)<br>第二段：\\(${mn(A1, 2)} \\times ${rate(r2)}^{${n2}} = ${mn(A, 2)} \\approx ${mn(rnd(A, 0))}\\)`,
+    traps: [{ v: rnd(P * Math.pow(1 + (r1 + r2) / 100, n1 + n2), 0), msg: '兩段利率不同，不能合併成一個利率，要分開兩段計算。' }]
+  };
+}
+function nciFromTax(tax) {
+  const cum = [0, 1000, 4000, 9000, 16000], rt = [2, 6, 10, 14, 17];
+  let k = 0; while (k < 4 && tax >= cum[k + 1]) k++;
+  return { k, nci: 50000 * k + (tax - cum[k]) / (rt[k] / 100), cum, rt };
+}
+function genTax5(high) {
+  let nci; do { nci = high ? pick([260000, 300000, 340000, 400000, 500000]) : pick([110000, 130000, 160000, 180000, 210000, 240000]); } while (false);
+  const pt = progTax(nci), r = nciFromTax(pt.tot);
+  return {
+    prompt: `某人須繳的薪俸稅為 ${T(pt.tot)}（按累進稅率計算）。求他的應課稅入息實額。${TAX_TABLE}`,
+    ans: nci, dp: 0, ansTxt: `\\(${D(nci)}\\)`,
+    hint: '先算出每個稅階「滿額」時的累計稅款（1 000、4 000、9 000、16 000），看他的稅款落在哪一個稅階，再用餘下的稅款 ÷ 該稅率。',
+    steps: `累計稅款：首 \\(50\\,000\\) 為 \\(1\\,000\\)；\\(100\\,000\\) 為 \\(4\\,000\\)；\\(150\\,000\\) 為 \\(9\\,000\\)；\\(200\\,000\\) 為 \\(16\\,000\\)。<br>稅款 \\(${mn(pt.tot)}\\) 落在第 ${r.k + 1} 個稅階（稅率 \\(${r.rt[r.k]}\\%\\)）。<br>前面稅階已涵蓋入息 \\(${mn(50000 * r.k)}\\)，稅款 \\(${mn(r.cum[r.k])}\\)。<br>餘下稅款 \\(${mn(pt.tot)} - ${mn(r.cum[r.k])} = ${mn(pt.tot - r.cum[r.k])}\\)，對應入息 \\(${mn(pt.tot - r.cum[r.k])} \\div ${r.rt[r.k]}\\% = ${mn((pt.tot - r.cum[r.k]) / (r.rt[r.k] / 100))}\\)<br>應課稅入息實額 \\(= ${mn(50000 * r.k)} + ${mn((pt.tot - r.cum[r.k]) / (r.rt[r.k] / 100))} = ${mn(nci)}\\)`,
+    traps: [{ v: rnd(pt.tot / 0.17, 0), msg: '不同稅階的稅率不同，不能全部用同一個稅率反推。' }]
+  };
+}
+
+// ==================== 初始化 ====================
+const pk = arr => () => pick(arr)();
+window.addEventListener('DOMContentLoaded', () => {
+  createEngine('pct', {
+    title: '🔄 4.1 續百分變化練習（動態出題）', label: '4.1 百分變化',
+    tip: '📌 重點：百分變化的基準永遠是<strong>原值</strong>；逆向題要用<strong>除</strong>；連續變化要用<strong>乘</strong>（不能直接加）。買賣題：折扣 20% ＝ 減價 20%；盈虧百分率以<strong>成本</strong>為基準。題目已按<strong>難度</strong>混合各種題型。',
+    levels: [
+      { id: 1, name: 'Level 1：基礎', desc: '一步計算：百分變化、新值、售價、折扣率。' },
+      { id: 2, name: 'Level 2：進階', desc: '逆向或比較：求原值、成本、標價、「多／少」比較、單一長度變化的面積。' },
+      { id: 3, name: 'Level 3：綜合', desc: '多步：連續變化、成本→標價→售價、兩個長度同時變化的面積／體積。' },
+      { id: 4, name: 'Level 4：挑戰（DSE 程度）', desc: '還原問題、鏈式比較、兩次買賣、方程式、圓柱體積、面積逆向求長度。' }
+    ],
+    gen: {
+      1: pk([() => genPct1('change'), () => genPct1('new'), () => genPct5('selling'), () => genPct5('discount')]),
+      2: pk([genPct2, () => genPct5('cost'), () => genPct5('markedFromS'), () => genPct6('compare'), () => genPct6('square'), () => genPct6('circle')]),
+      3: pk([genPct3, () => genPct5('profit'), () => genPct5('marked'), () => genPct6('rect'), () => genPct6('tri'), () => genPct6('cube')]),
+      4: pk([genPct4, () => genPct6('cyl'), () => genPct6('rev'), genPctChain, genPctTwoTrans, genPctEq, genPctRevSucc])
+    }
+  });
+  createEngine('grow', {
+    title: '📈 4.2 持續增加／減少練習', label: '4.2 增長折舊',
+    tip: '📌 重點：每年都以<strong>上一年的數值</strong>為基準，用 \\(P(1 \\pm r\\%)^n\\)；不是 \\(P(1 \\pm nr\\%)\\)。題目已按<strong>難度</strong>混合增長與折舊。',
+    levels: [
+      { id: 1, name: 'Level 1：基礎', desc: '2 年的持續增加或持續減少。' },
+      { id: 2, name: 'Level 2：進階', desc: '3–4 年的增長／折舊，或已知 2 年後的數值求原值。' },
+      { id: 3, name: 'Level 3：綜合', desc: '已知 3 年後的數值求原值，或求每年的變化率（開方）。' },
+      { id: 4, name: 'Level 4：挑戰（DSE 程度）', desc: '求年期（試算），或每年增減幅度不同的連續變化。' }
+    ],
+    gen: {
+      1: pk([() => genGrow1(2), () => genGrow2(2)]),
+      2: pk([() => genGrow1(3), () => genGrow2(3), () => genGrow1(4), () => genGrow2(4), () => genGrow3(2)]),
+      3: pk([() => genGrow3(3), genGrow4]),
+      4: pk([genGrow5, genGrowMix])
+    }
+  });
+  createEngine('simple', {
+    title: '💵 4.3A 單利息練習', label: '4.3A 單利息',
+    tip: '📌 單利息：<strong>I = P × r% × t</strong>。t 必須是「<strong>年數</strong>」——月數要先 ÷ 12！利息每年都一樣。',
+    levels: [
+      { id: 1, name: 'Level 1：基礎', desc: '存期為整數年，求利息。' },
+      { id: 2, name: 'Level 2：進階', desc: '存期以月計，要先換算成年；求利息或本利和。' },
+      { id: 3, name: 'Level 3：綜合', desc: '逆向：已知利息或本利和，求年利率、年期或本金。' },
+      { id: 4, name: 'Level 4：挑戰（DSE 程度）', desc: '比較兩個方案，或把第一段的本利和再存入第二個戶口。' }
+    ],
+    gen: { 1: genSimple1, 2: genSimple2, 3: genSimple3, 4: pk([genSimple4, genSimple5]) }
+  });
+  createEngine('comp', {
+    title: '🏦 4.3B 複利息練習', label: '4.3B 複利息',
+    tip: '📌 複利息：<strong>A = P(1 + 每期利率)<sup>總期數</sup></strong>。每半年／季／月複利：每期利率 = 年利率 ÷ 次數，總期數 = 年數 × 次數。複利息 = A − P。',
+    levels: [
+      { id: 1, name: 'Level 1：基礎', desc: '每年複利，2–3 年，求本利和或複利息。' },
+      { id: 2, name: 'Level 2：進階', desc: '每年複利 4 年，或每半年複利。' },
+      { id: 3, name: 'Level 3：綜合', desc: '每季／每月複利、複利息與單利息比較、已知本利和求本金。' },
+      { id: 4, name: 'Level 4：挑戰（DSE 程度）', desc: '求年利率或年期、每半年與每年複利比較、兩段不同利率。' }
+    ],
+    gen: {
+      1: pk([() => genComp1(2), () => genComp1(3), () => genComp2(2), () => genComp2(3)]),
+      2: pk([() => genComp1(4), () => genComp2(4), () => genComp3(2), () => genComp3(2)]),
+      3: pk([() => genComp3(4), () => genComp3(12), genComp4, () => genComp5('P')]),
+      4: pk([() => genComp5('r'), () => genComp5('n'), genComp6, genComp7])
+    }
+  });
+  createEngine('tax', {
+    title: '🧾 4.4 稅項練習', label: '4.4 稅項',
+    tip: '📌 本練習的稅率及免稅額為課堂假設數字，題目會註明，一律以題目所給為準。',
+    levels: [
+      { id: 1, name: 'Level 1：基礎', desc: '差餉：求全年／每季差餉，或由差餉反求租值。' },
+      { id: 2, name: 'Level 2：進階', desc: '物業稅：租金、差餉扣除、20% 修葺免稅額。' },
+      { id: 3, name: 'Level 3：綜合', desc: '薪俸稅：先求應課稅入息實額，再按累進稅率分段計算；或由稅款反求入息。' },
+      { id: 4, name: 'Level 4：挑戰（DSE 程度）', desc: '累進稅率與標準稅率取較低者；較高入息的反求。' }
+    ],
+    gen: { 1: genTax1, 2: genTax2, 3: pk([genTax3, () => genTax5(false)]), 4: pk([genTax4, genTax4, () => genTax5(true)]) }
+  });
+  dseP1Next();
+  nextDseP2();
+  updateCompare();
+  renderAllMath();
+});
+</script>
+
+<script data-goatcounter="https://gigiyung0119.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+
+<a href="index.html" style="position:fixed;top:14px;left:14px;z-index:9999;background:#4f46e5;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,0.2);">🏠 返回目錄</a>
+<script src="exp_tracker.js"></script>
+</body>
+</html>

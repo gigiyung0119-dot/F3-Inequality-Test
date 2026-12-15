@@ -263,7 +263,7 @@
     <button class="tab-btn active" onclick="switchTab('formulas', this)">📐 Formula Vault</button>
     <button class="tab-btn" onclick="switchTab('vocab', this)">📖 Vocab Cards</button>
     <button class="tab-btn" onclick="switchTab('examples', this)">📚 Worked Examples</button>
-    <button class="tab-btn" onclick="switchTab('vocab-quiz', this)">🎮 Vocab Test &amp; Game</button>
+    <button class="tab-btn" onclick="switchTab('vocab-quiz', this)">🎮 Vocab Game</button>
     <button class="tab-btn" onclick="switchTab('formula-quiz', this)">🧠 Formula Quiz</button>
     <button class="tab-btn" onclick="switchTab('calc-quiz', this)">🔢 Calculation Quiz</button>
     <button class="tab-btn" onclick="switchTab('dse-corner', this)">🏆 DSE 實戰專區</button>
@@ -323,17 +323,6 @@
       </div>
     </div>
 
-    <div class="score-bar">
-      <div>
-        <strong>English Concept Vocabulary Quiz</strong>
-        <div class="zh-text">英文概念詞彙測驗（錯超過一次會自動顯示圖解提示！）</div>
-      </div>
-      <div class="score-right">
-        <div class="score-pill" id="vocabScore">Score: 0 / 7</div>
-        <button class="btn-regen" onclick="resetVocabQuiz()">🔄 Retry Quiz</button>
-      </div>
-    </div>
-    <div id="vocabQuizList"></div>
   </section>
 
   <!-- TAB 5: FORMULA QUIZ -->
@@ -701,13 +690,70 @@
     { q: "The 4 triangular side faces of a square pyramid are called:", zh: "正方形底角錐體的四個三角形側面稱為什麼？", options: ["Base faces", "Lateral faces", "Curved faces", "Parallel faces"], answer: 1, explain: "Correct! Lateral faces.", hintSvg: SVG.pyramidSA, hint: "Orange triangular face.", hintZh: "橙色三角形側面。" }
   ];
 
-  const formulaQuizData = [
-    { q: "Write the formula for the <strong>volume of a right circular cone</strong> ($r, h$).", zh: "寫出「直立圓錐體體積」公式。", placeholder: "Use r, h, π...", accepted: ["1/3πr^2h", "(1/3)πr^2h", "πr^2h/3", "1/3*πr^2h", "1/3*π*r^2*h"], displayAns: "$V = \\frac{1}{3}\\pi r^2 h$", hintSvg: SVG.coneVol, hint: "$\\frac{1}{3}$ of a cylinder.", hintZh: "圓柱體積的 $\\frac{1}{3}$。" },
-    { q: "Write the formula for the <strong>curved surface area</strong> of a cone ($r, l$).", zh: "寫出「直立圓錐體曲面面積」公式。", placeholder: "Use r, l, π...", accepted: ["πrl", "π*r*l", "πlr"], displayAns: "$\\pi r l$", hintSvg: SVG.coneSA, hint: "Multiply $\\pi, r, l$.", hintZh: "$\\pi, r, l$ 相乘。" },
-    { q: "Write the formula for the <strong>volume of a sphere</strong> ($r$).", zh: "寫出「球體體積」公式。", placeholder: "Use r, π...", accepted: ["4/3πr^3", "(4/3)πr^3", "4πr^3/3", "4/3*πr^3"], displayAns: "$V = \\frac{4}{3}\\pi r^3$", hintSvg: SVG.sphereOnly, hint: "$\\frac{4}{3}\\pi r^3$.", hintZh: "係數 $\\frac{4}{3}\\pi$ 配 $r^3$。" },
-    { q: "Write the formula for the <strong>surface area of a sphere</strong> ($r$).", zh: "寫出「球體表面面積」公式。", placeholder: "Use r, π...", accepted: ["4πr^2", "4*π*r^2", "4*πr^2"], displayAns: "$4\\pi r^2$", hintSvg: SVG.sphereOnly, hint: "4 circles.", hintZh: "4 個圓形面積。" },
-    { q: "Write the formula for the <strong>total surface area of a solid hemisphere</strong> ($r$).", zh: "寫出「實心半球體總表面面積」公式。", placeholder: "Use r, π...", accepted: ["3πr^2", "3*π*r^2", "2πr^2+πr^2"], displayAns: "$3\\pi r^2$", hintSvg: SVG.hemisphereOnly, hint: "$2\\pi r^2 + \\pi r^2$.", hintZh: "曲面加底面。" }
+  const formulaQuizBank = [
+    { tag: "7.1 Pyramid", q: "Which is the correct formula for the <strong>volume of a pyramid</strong>?", zh: "下列哪個是「角錐體體積」公式？", mc: ["$V = \\frac{1}{3} \\times \\text{Base area} \\times h$", "$V = \\text{Base area} \\times h$", "$V = \\frac{1}{2} \\times \\text{Base area} \\times h$", "$V = \\frac{1}{3} \\times \\text{Base perimeter} \\times h$"], accepted: [], displayAns: "$V = \\frac{1}{3} \\times \\text{Base area} \\times h$", hintSvg: SVG.pyramidVol, hint: "$\\frac{1}{3}$ of base area × height.", hintZh: "底面積 × 高的 $\\frac{1}{3}$。" },
+    { tag: "7.1 Pyramid", q: "Which is the correct formula for the <strong>total surface area of a right pyramid</strong>?", zh: "下列哪個是「直立角錐體總表面面積」公式？", mc: ["Total area of all lateral faces $+$ Base area", "Total area of all lateral faces only", "Total area of all lateral faces $+ \\, 2 \\times$ Base area", "$\\frac{1}{3} \\times$ Base area $\\times h$"], accepted: [], displayAns: "Total area of all lateral faces $+$ Base area", hintSvg: SVG.pyramidSA, hint: "Base + all lateral faces.", hintZh: "底面加所有側面。" },
+    { tag: "7.2 Cone", q: "Write the formula for the <strong>volume of a right circular cone</strong> ($r, h$).", zh: "寫出「直立圓錐體體積」公式。", placeholder: "Use r, h, π...", eq: "1/3πr^2h", accepted: ["1/3πr^2h"], displayAns: "$V = \\frac{1}{3}\\pi r^2 h$", hintSvg: SVG.coneVol, hint: "$\\frac{1}{3}$ of a cylinder.", hintZh: "圓柱體積的 $\\frac{1}{3}$。" },
+    { tag: "7.2 Cone", q: "Write the formula for the <strong>curved surface area</strong> of a right circular cone ($r, l$).", zh: "寫出「直立圓錐體曲面面積」公式。", placeholder: "Use r, l, π...", eq: "πrl", accepted: ["πrl"], displayAns: "$\\pi r l$", hintSvg: SVG.coneSA, hint: "Multiply $\\pi, r, l$.", hintZh: "$\\pi, r, l$ 相乘。" },
+    { tag: "7.2 Cone", q: "Write the formula for the <strong>total surface area</strong> of a right circular cone ($r, l$).", zh: "寫出「直立圓錐體總表面面積」公式。", placeholder: "Use r, l, π...", eq: "πrl+πr^2", accepted: ["πrl+πr^2"], displayAns: "$\\pi r l + \\pi r^2$", hintSvg: SVG.coneSA, hint: "Curved surface + base circle.", hintZh: "曲面加底面圓。" },
+    { tag: "7.2 Cone", q: "Write the formula for the <strong>slant height</strong> $l$ of a right circular cone ($r, h$).", zh: "寫出「直立圓錐體斜高 $l$」公式。", placeholder: "Use √( ), r, h...", eq: "sqrt(r^2+h^2)", accepted: ["sqrt(r^2+h^2)"], displayAns: "$l = \\sqrt{r^2 + h^2}$", hintSvg: SVG.coneSA, hint: "Pythagoras' theorem.", hintZh: "畢氏定理。" },
+    { tag: "7.3 Frustum", q: "A frustum is made by cutting a small cone off the top of a large cone. Which gives the <strong>volume of the frustum</strong>?", zh: "大圓錐切去頂部小圓錐，哪一個是「平截頭體體積」？", mc: ["$V_{\\text{larger}} - V_{\\text{smaller}}$", "$V_{\\text{larger}} + V_{\\text{smaller}}$", "$V_{\\text{larger}} \\div V_{\\text{smaller}}$", "$\\frac{1}{2}(V_{\\text{larger}} + V_{\\text{smaller}})$"], accepted: [], displayAns: "$V_{\\text{larger}} - V_{\\text{smaller}}$", hintSvg: SVG.frustum, hint: "Large − small.", hintZh: "大減小。" },
+    { tag: "7.4 Sphere", q: "Write the formula for the <strong>volume of a sphere</strong> ($r$).", zh: "寫出「球體體積」公式。", placeholder: "Use r, π...", eq: "4/3πr^3", accepted: ["4/3πr^3"], displayAns: "$V = \\frac{4}{3}\\pi r^3$", hintSvg: SVG.sphereOnly, hint: "$\\frac{4}{3}\\pi r^3$.", hintZh: "係數 $\\frac{4}{3}\\pi$ 配 $r^3$。" },
+    { tag: "7.4 Sphere", q: "Write the formula for the <strong>surface area of a sphere</strong> ($r$).", zh: "寫出「球體表面面積」公式。", placeholder: "Use r, π...", eq: "4πr^2", accepted: ["4πr^2"], displayAns: "$4\\pi r^2$", hintSvg: SVG.sphereOnly, hint: "4 circles.", hintZh: "4 個圓形面積。" },
+    { tag: "7.4 Hemisphere", q: "Write the formula for the <strong>volume of a solid hemisphere</strong> ($r$).", zh: "寫出「實心半球體體積」公式。", placeholder: "Use r, π...", eq: "2/3πr^3", accepted: ["2/3πr^3"], displayAns: "$V = \\frac{2}{3}\\pi r^3$", hintSvg: SVG.hemisphereOnly, hint: "Half of a sphere.", hintZh: "球體積的一半。" },
+    { tag: "7.4 Hemisphere", q: "Two similar solids have lengths in the ratio $2 : 3$. What is the <strong>ratio of their surface areas</strong>?", zh: "兩個相似立體的長度比為 $2 : 3$，「表面面積比」是多少？", mc: ["$4 : 9$", "$2 : 3$", "$8 : 27$", "$4 : 6$"], accepted: [], displayAns: "$4 : 9$", hintSvg: SVG.hemisphereOnly, hint: "$2\\pi r^2 + \\pi r^2$.", hintZh: "曲面加底面。" },
+    { tag: "7.5 Similar Solids", q: "Two similar solids have lengths in the ratio $2 : 3$. What is the <strong>ratio of their volumes</strong>?", zh: "兩個相似立體的長度比為 $2 : 3$，「體積比」是多少？", mc: ["$8 : 27$", "$2 : 3$", "$4 : 9$", "$6 : 9$"], accepted: [], displayAns: "$8 : 27$", hintSvg: SVG.similarSolids, hint: "Area ratio = (length ratio)².", hintZh: "面積比 = 長度比的平方。" },
+    { tag: "7.5 Similar Solids", q: "Two similar solids have linear scale factor $k$. Write the <strong>ratio of their volumes</strong>.", zh: "兩個相似立體的長度比為 $k$，寫出「體積比」。", placeholder: "Use k...", eq: "k^3", accepted: ["k^3"], displayAns: "$k^3$", hintSvg: SVG.similarSolids, hint: "Volume ratio = (length ratio)³.", hintZh: "體積比 = 長度比的立方。" },
+    { tag: "S1–S2 Review", q: "Write the formula for the <strong>circumference of a circle</strong> ($r$).", zh: "寫出「圓周」公式。", placeholder: "Use r, π...", eq: "2πr", accepted: ["2πr"], displayAns: "$2\\pi r$", hintSvg: SVG.circleBasic, hint: "$\\pi \\times$ diameter.", hintZh: "$\\pi \\times$ 直徑。" },
+    { tag: "S1–S2 Review", q: "Write the formula for the <strong>area of a circle</strong> ($r$).", zh: "寫出「圓面積」公式。", placeholder: "Use r, π...", eq: "πr^2", accepted: ["πr^2"], displayAns: "$\\pi r^2$", hintSvg: SVG.circleBasic, hint: "Radius squared times $\\pi$.", hintZh: "半徑平方乘 $\\pi$。" },
+    { tag: "S1–S2 Review", q: "Write the formula for the <strong>arc length of a sector</strong> (radius $r$, angle $\\theta$ in degrees).", zh: "寫出「扇形弧長」公式（半徑 $r$、角 $\\theta$ 以度計）。", placeholder: "Use θ, r, π...", eq: "θ/360*2πr", accepted: ["θ/360*2πr"], displayAns: "$\\frac{\\theta}{360^\\circ} \\times 2\\pi r$", hintSvg: SVG.sectorBasic, hint: "Fraction of the circumference.", hintZh: "圓周的一部分。" },
+    { tag: "S1–S2 Review", q: "Which is the correct formula for the <strong>volume of a prism</strong>?", zh: "下列哪個是「角柱體體積」公式？", mc: ["$V = \\text{Base area} \\times h$", "$V = \\frac{1}{2} \\times \\text{Base area} \\times h$", "$V = \\text{Base perimeter} \\times h$", "$V = \\text{Base area} + h$"], accepted: [], displayAns: "$V = \\text{Base area} \\times h$", hintSvg: SVG.sectorBasic, hint: "Fraction of the circle area.", hintZh: "圓面積的一部分。" },
+    { tag: "S1–S2 Review", q: "Which is the correct formula for the <strong>total surface area of a prism</strong>?", zh: "下列哪個是「角柱體總表面面積」公式？", mc: ["$2 \\times \\text{Base area} + \\text{Lateral faces}$", "$\\text{Base area} + \\text{Lateral faces}$", "$2 \\times (\\text{Base area} + \\text{Lateral faces})$", "$\\text{Base area} \\times h$"], accepted: [], displayAns: "$2 \\times \\text{Base area} + \\text{Lateral faces}$", hintSvg: SVG.prismBasic, hint: "Base area × height.", hintZh: "底面積 × 高。" },
+    { tag: "S1–S2 Review", q: "Write the formula for the <strong>total surface area of a prism</strong> (base area $A$, total area of lateral faces $L$).", zh: "寫出「角柱體總表面面積」公式（底面積 $A$、側面總面積 $L$）。", placeholder: "Use A, L...", eq: "2a+l", accepted: ["2a+l"], displayAns: "$2A + L$", hintSvg: SVG.prismBasic, hint: "Two bases + lateral faces.", hintZh: "兩個底面加側面。" },
+    { tag: "S1–S2 Review", q: "Write the formula for the <strong>volume of a cylinder</strong> ($r, h$).", zh: "寫出「圓柱體體積」公式。", placeholder: "Use r, h, π...", eq: "πr^2h", accepted: ["πr^2h"], displayAns: "$V = \\pi r^2 h$", hintSvg: SVG.cylinderBasic, hint: "Base area × height.", hintZh: "底面積 × 高。" },
+    { tag: "S1–S2 Review", q: "Write the formula for the <strong>curved surface area of a cylinder</strong> ($r, h$).", zh: "寫出「圓柱體曲面面積」公式。", placeholder: "Use r, h, π...", eq: "2πrh", accepted: ["2πrh"], displayAns: "$2\\pi r h$", hintSvg: SVG.cylinderBasic, hint: "Unroll: circumference × height.", hintZh: "展開成長方形：圓周 × 高。" },
+    { tag: "S1–S2 Review", q: "Write the formula for the <strong>total surface area of a cylinder</strong> ($r, h$).", zh: "寫出「圓柱體總表面面積」公式。", placeholder: "Use r, h, π...", eq: "2πrh+2πr^2", accepted: ["2πrh+2πr^2"], displayAns: "$2\\pi r h + 2\\pi r^2$", hintSvg: SVG.cylinderBasic, hint: "Curved surface + 2 circles.", hintZh: "曲面加兩個圓。" }
   ];
+
+  // ----- Formula Quiz：等價式檢查（隨機代入數值比較）-----
+  const FQ_LET = "abcdefghijklmnoqrstuvwxyz".split("");
+  function fqPrep(str) {
+    let s = String(str).replace(/²/g, "^2").replace(/³/g, "^3").normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+    if (s.includes("=")) s = s.split("=").pop();
+    s = s.replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/[−–—]/g, "-").replace(/pi/g, "π").replace(/sqrt|√/g, "§").replace(/π/g, "p").replace(/θ/g, "t");
+    if (!s || !/^[0-9a-z.+\-*\/^()§]*$/.test(s)) return null;
+    s = s.replace(/(\d|[a-z]|\))(?=[a-z§(])/g, "$1*").replace(/\)(?=\d)/g, ")*").replace(/\^/g, "**").replace(/§/g, "S");
+    return s;
+  }
+  function fqEval(s, vals) {
+    const f = new Function(...FQ_LET, "p", "S", "return (" + s + ");");
+    return f(...FQ_LET.map(c => vals[c]), Math.PI, Math.sqrt);
+  }
+  function formulaEq(userRaw, refRaw) {
+    const u = fqPrep(userRaw), r = fqPrep(refRaw);
+    if (u === null || r === null) return false;
+    try {
+      for (let k = 0; k < 5; k++) {
+        const vals = {}; FQ_LET.forEach(c => vals[c] = 1.5 + Math.random() * 4);
+        const a = fqEval(u, vals), b = fqEval(r, vals);
+        if (!isFinite(a) || !isFinite(b) || Math.abs(a - b) > 1e-9 * Math.max(1, Math.abs(b))) return false;
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  let _lastFq = [];
+  function pickFormulaSet() {
+    let pool = formulaQuizBank.filter(x => !_lastFq.includes(x));
+    if (pool.length < 5) pool = formulaQuizBank.slice();
+    const picked = shuffle(pool).slice(0, 5);
+    _lastFq = picked;
+    return picked.map(it => {
+      if (!it.mc) return it;
+      const opts = shuffle(it.mc.map((t, i) => ({ t, ok: i === 0 })));
+      return Object.assign({}, it, { options: opts.map(x => x.t), accepted: [String(opts.findIndex(x => x.ok))], placeholder: "" });
+    });
+  }
+  let formulaQuizData = [];
 
   // ===== MATCH GAME =====
   let gameDeck = [], gameIdx = 0, gameScore = 0;
@@ -729,7 +775,7 @@
     if (chosen === q.zh) { btn.classList.add("correct"); gameScore++; document.getElementById("gameScore").textContent = `Score: ${gameScore}`; fb.className = "feedback correct"; fb.innerHTML = `✅ Correct! <strong>${q.en}</strong> = ${q.zh}`; }
     else { btn.classList.add("wrong"); btns.forEach(b => { if (b.textContent === q.zh) b.classList.add("correct"); }); fb.className = "feedback wrong"; fb.innerHTML = `❌ Incorrect! <strong>${q.en}</strong> = ${q.zh}`; }
     if (gameIdx < gameDeck.length - 1) document.getElementById("gameNextBtn").style.display = "inline-block";
-    else document.getElementById("gameRestartBtn").style.display = "inline-block";
+    else { document.getElementById("gameRestartBtn").style.display = "inline-block"; const _g = gameScore, _n = gameDeck.length; setTimeout(() => { window.SetEXP && SetEXP.settle({type:'Ch.7|match', chapter:'Ch.7', level:1, base:5, label:'Vocab Match Game', fixed:false, correct:_g, total:_n}); }, 900); }
   }
   function nextGameQ() { gameIdx++; showGameQ(); }
 
@@ -800,7 +846,7 @@
   function checkDseMc(idx, oIdx, btn) {
     document.getElementById(`dse-q-${idx}`).querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected")); btn.classList.add("selected");
     const fb = document.getElementById(`dse-fb-${idx}`), hintBox = document.getElementById(`dse-hint-${idx}`), item = dseTestData[idx];
-    if (oIdx === item.answer) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>答對了！</strong> ${item.explain}`; if (!dseAnswered[idx]) { dseAnswered[idx] = true; dseScore++; window.awardOnce && awardOnce('dse-'+idx, 'Ch.7', 15, 'DSE Q'+(idx+1)); document.getElementById("dseScore").textContent = `得分：${dseScore} / ${dseTestData.length}`; } }
+    if (oIdx === item.answer) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>答對了！</strong> ${item.explain}`; if (!dseAnswered[idx]) { dseAnswered[idx] = true; if (dseWrong[idx] === 0) dseScore++; if (dseWrong[idx] > 0) fb.innerHTML += '<br><em>（第一次答錯，不計分）</em>'; if (dseAnswered.every(Boolean)) window.SetEXP && SetEXP.settle({type:'Ch.7|dse', chapter:'Ch.7', level:'dse', label:'DSE Test', fixed:true, correct:dseWrong.filter(w => w === 0).length, total:dseTestData.length}); document.getElementById("dseScore").textContent = `得分：${dseScore} / ${dseTestData.length}`; } }
     else { dseWrong[idx]++; fb.className = "feedback wrong"; if (dseWrong[idx] >= 2) { fb.innerHTML = `❌ <strong>答錯超過一次！</strong>請參考下方圖解提示再試。`; hintBox.classList.add("show"); } else fb.innerHTML = `❌ <strong>答錯了！</strong>請再試一次。`; }
     renderAllMath();
   }
@@ -808,7 +854,7 @@
     const raw = document.getElementById(`dse-in-${idx}`).value.trim(), fb = document.getElementById(`dse-fb-${idx}`), hintBox = document.getElementById(`dse-hint-${idx}`), item = dseTestData[idx];
     if (!raw) { fb.className = "feedback wrong"; fb.innerHTML = "⚠️ 請先輸入答案！"; return; }
     const norm = normalizeExpr(raw);
-    if (item.accepted.some(a => normalizeExpr(a) === norm)) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>答對了！</strong>題解：${item.displayAns}`; if (!dseAnswered[idx]) { dseAnswered[idx] = true; dseScore++; window.awardOnce && awardOnce('dse-'+idx, 'Ch.7', 15, 'DSE Q'+(idx+1)); document.getElementById("dseScore").textContent = `得分：${dseScore} / ${dseTestData.length}`; } }
+    if (item.accepted.some(a => normalizeExpr(a) === norm)) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>答對了！</strong>題解：${item.displayAns}`; if (!dseAnswered[idx]) { dseAnswered[idx] = true; if (dseWrong[idx] === 0) dseScore++; if (dseWrong[idx] > 0) fb.innerHTML += '<br><em>（第一次答錯，不計分）</em>'; if (dseAnswered.every(Boolean)) window.SetEXP && SetEXP.settle({type:'Ch.7|dse', chapter:'Ch.7', level:'dse', label:'DSE Test', fixed:true, correct:dseWrong.filter(w => w === 0).length, total:dseTestData.length}); document.getElementById("dseScore").textContent = `得分：${dseScore} / ${dseTestData.length}`; } }
     else { dseWrong[idx]++; fb.className = "feedback wrong"; if (dseWrong[idx] >= 2) { fb.innerHTML = `❌ <strong>答錯超過一次！</strong>請參考下方圖解提示再試。`; hintBox.classList.add("show"); } else fb.innerHTML = `❌ <strong>答錯了！</strong>請再試一次。`; }
     renderAllMath();
   }
@@ -831,13 +877,13 @@
   function checkVocab(qIdx, oIdx, btn) {
     document.getElementById(`vq-${qIdx}`).querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected")); btn.classList.add("selected");
     const fb = document.getElementById(`vq-fb-${qIdx}`), hintBox = document.getElementById(`vq-hint-${qIdx}`), item = vocabQuizData[qIdx];
-    if (oIdx === item.answer) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>Correct!</strong> ${item.explain}`; if (!vocabAnswered[qIdx]) { vocabAnswered[qIdx] = true; vocabCorrectCount++; window.awardOnce && awardOnce('vq-'+qIdx, 'Ch.7', 5, 'Vocab Quiz Q'+(qIdx+1)); document.getElementById("vocabScore").textContent = `Score: ${vocabCorrectCount} / ${vocabQuizData.length}`; } }
+    if (oIdx === item.answer) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>Correct!</strong> ${item.explain}`; if (!vocabAnswered[qIdx]) { vocabAnswered[qIdx] = true; if (vocabWrongCounts[qIdx] === 0) vocabCorrectCount++; if (vocabWrongCounts[qIdx] > 0) fb.innerHTML += '<br><em>（第一次答錯，不計分）</em>'; if (vocabAnswered.every(Boolean)) window.SetEXP && SetEXP.settle({type:'Ch.7|vq', chapter:'Ch.7', level:1, label:'Vocab Quiz', fixed:true, correct:vocabWrongCounts.filter(w => w === 0).length, total:vocabQuizData.length}); document.getElementById("vocabScore").textContent = `Score: ${vocabCorrectCount} / ${vocabQuizData.length}`; } }
     else { vocabWrongCounts[qIdx]++; fb.className = "feedback wrong"; if (vocabWrongCounts[qIdx] >= 2) { fb.innerHTML = `❌ <strong>Incorrect again!</strong> Check the visual hint below!`; hintBox.classList.add("show"); } else fb.innerHTML = `❌ <strong>Incorrect!</strong> Try again!`; }
     renderAllMath();
   }
 
   const inputQuizState = {
-    fq: { data: formulaQuizData, answered: [], wrongCounts: [], score: 0, scoreEl: "formulaScore", keys: ["π", "²", "³", "/", "(", ")", "r", "h", "l"], containerId: "formulaQuizList" },
+    fq: { data: formulaQuizData, answered: [], wrongCounts: [], score: 0, scoreEl: "formulaScore", keys: ["π", "²", "³", "/", "(", ")", "r", "h", "l", "A", "L", "S", "k", "θ", "√"], containerId: "formulaQuizList" },
     cq: { data: [], answered: [], wrongCounts: [], score: 0, scoreEl: "calcScore", keys: ["π", "/", ":", "."], containerId: "calcQuizList" }
   };
   function renderInputQuiz(prefix) {
@@ -851,11 +897,11 @@
           ${item.qSvg ? `<div class="diagram-box" style="margin:0;">${item.qSvg}</div>` : ""}
           <div>
             <div class="q-prompt">${item.q}</div><div class="zh-text ${allZhShown ? 'show' : ''}">${item.zh}</div>
-            <div class="input-row">
+            ${item.options ? `<input type="hidden" id="${prefix}-in-${qIdx}" /><div class="options">${item.options.map((opt, oIdx) => `<button type="button" class="opt-btn" onclick="selectFqOpt('${prefix}', ${qIdx}, ${oIdx}, this)">${opt}</button>`).join("")}</div>` : `<div class="input-row">
               <input type="text" class="math-input" id="${prefix}-in-${qIdx}" placeholder="${item.placeholder}" onkeydown="if(event.key==='Enter') checkInputQuiz('${prefix}', ${qIdx})" />
               <button class="btn-check" onclick="checkInputQuiz('${prefix}', ${qIdx})">Check Answer</button>
             </div>
-            <div class="keypad"><span class="keypad-label">Quick Insert:</span>${state.keys.map(k => `<button type="button" class="key-btn" onclick="insertSymbol('${prefix}-in-${qIdx}', '${k}')">${k}</button>`).join("")}</div>
+            <div class="keypad"><span class="keypad-label">Quick Insert:</span>${state.keys.map(k => `<button type="button" class="key-btn" onclick="insertSymbol('${prefix}-in-${qIdx}', '${k}')">${k}</button>`).join("")}</div>`}
             <div class="feedback" id="${prefix}-fb-${qIdx}"></div>
             <div class="hint-box" id="${prefix}-hint-${qIdx}"><strong>💡 Visual Hint:</strong> ${item.hint}<div class="zh-text ${allZhShown ? 'show' : ''}">${item.hintZh}</div><div class="diagram-box">${item.hintSvg}</div></div>
           </div>
@@ -863,7 +909,7 @@
       </div>`).join("");
     renderAllMath();
   }
-  function resetFormulaQuiz() { renderInputQuiz("fq"); }
+  function resetFormulaQuiz() { inputQuizState.fq.data = pickFormulaSet(); renderInputQuiz("fq"); }
   function updateLevelBadge() {
     const lvl = topicLevels[currentCalcTopic], badge = document.getElementById("calcLevelBadge");
     if (lvl === 1) { badge.textContent = "Level 1: Foundation"; badge.className = "level-badge"; }
@@ -896,13 +942,19 @@
     input.value = input.value.slice(0, s) + sym + input.value.slice(e); input.focus(); input.setSelectionRange(s + sym.length, s + sym.length);
   }
   function normalizeExpr(str) { return str.toLowerCase().replace(/\s+/g, "").replace(/pi/g, "π").replace(/²/g, "^2").replace(/³/g, "^3").replace(/×/g, "*"); }
+  function selectFqOpt(prefix, qIdx, oIdx, btn) {
+    document.getElementById(`${prefix}-${qIdx}`).querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    document.getElementById(`${prefix}-in-${qIdx}`).value = String(oIdx);
+    checkInputQuiz(prefix, qIdx);
+  }
   function checkInputQuiz(prefix, qIdx) {
     const state = inputQuizState[prefix], raw = document.getElementById(`${prefix}-in-${qIdx}`).value.trim(), fb = document.getElementById(`${prefix}-fb-${qIdx}`), hintBox = document.getElementById(`${prefix}-hint-${qIdx}`);
     if (!raw) { fb.className = "feedback wrong"; fb.innerHTML = "⚠️ Please enter an answer first!"; return; }
     const norm = normalizeExpr(raw), item = state.data[qIdx];
-    if (item.accepted.some(ans => normalizeExpr(ans) === norm)) {
+    if (item.eq ? formulaEq(raw, item.eq) : item.accepted.some(ans => normalizeExpr(ans) === norm)) {
       fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>Correct!</strong> Solution: ${item.displayAns}`;
-      if (!state.answered[qIdx]) { state.answered[qIdx] = true; state.score++; if (window.awardExp) { if (prefix === 'cq') { const lv = topicLevels[currentCalcTopic]; awardExp('Ch.7', 5*lv, 'Calc Quiz '+currentCalcTopic+' L'+lv); } else { window.awardOnce && awardOnce('fq-'+qIdx, 'Ch.7', 5, 'Formula Quiz Q'+(qIdx+1)); } } document.getElementById(state.scoreEl).textContent = `Score: ${state.score} / ${state.data.length}`; }
+      if (!state.answered[qIdx]) { state.answered[qIdx] = true; if (state.wrongCounts[qIdx] === 0) state.score++; if (state.wrongCounts[qIdx] > 0) fb.innerHTML += '<br><em>（第一次答錯，不計分）</em>'; if (state.answered.every(Boolean) && window.SetEXP) { const _ok = state.wrongCounts.filter(w => w === 0).length; if (prefix === 'cq') { const _lv = topicLevels[currentCalcTopic]; SetEXP.settle({type:'Ch.7|cq|L'+_lv, chapter:'Ch.7', level:_lv, label:'Calc Quiz '+currentCalcTopic+' L'+_lv, fixed:false, correct:_ok, total:state.data.length}); } else { SetEXP.settle({type:'Ch.7|fq|L1', chapter:'Ch.7', level:1, label:'Formula Quiz', fixed:false, correct:_ok, total:state.data.length}); } } document.getElementById(state.scoreEl).textContent = `Score: ${state.score} / ${state.data.length}`; }
     } else {
       state.wrongCounts[qIdx]++; fb.className = "feedback wrong";
       if (state.wrongCounts[qIdx] >= 2) { fb.innerHTML = `❌ <strong>Not quite!</strong> Check the visual hint below!`; hintBox.classList.add("show"); }
@@ -944,7 +996,7 @@
   renderExamplesGroup(examplesData, "examplesList", "ex", false);
   renderExamplesGroup(dseExamplesData, "dseExamplesList", "dse-ex", true);
   startMatchGame();
-  resetVocabQuiz();
+  
   resetFormulaQuiz();
   generateNewCalcSet(true);
   resetDseTest();

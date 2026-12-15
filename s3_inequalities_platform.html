@@ -86,6 +86,7 @@
     .zh-text.show { display: block; }
 
     .btn-zh {
+      min-height: 36px;
       display: inline-flex; align-items: center; gap: 5px; background: var(--primary-light);
       color: var(--primary); border: 1px solid #c7d2fe; padding: 4px 11px; border-radius: 999px;
       font-size: 0.8rem; font-weight: 600; cursor: pointer; margin-top: 8px; transition: all 0.15s;
@@ -195,7 +196,7 @@
 
     .keypad { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
     .key-btn {
-      min-width: 44px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 9px;
+      min-width: 44px; min-height: 44px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 9px;
       background: #f8fafc; font-size: 1rem; font-weight: 700; color: var(--text); cursor: pointer;
       transition: all 0.12s;
     }
@@ -258,6 +259,8 @@
     .back-to-top.visible { display: flex; align-items: center; justify-content: center; }
 
     @media (max-width: 600px) {
+      .keypad { gap: 6px; }
+      .key-btn { flex: 1 0 17%; }
       .card { padding: 16px; }
       .tab-btn { min-width: 108px; font-size: 0.8rem; padding: 9px 9px; }
     }
@@ -689,7 +692,7 @@
       <label for="transInput" style="font-weight:600; font-size:0.92rem; display:block; margin-bottom:6px;">
         Type your inequality (or tap the keypad below):
       </label>
-      <input type="text" id="transInput" class="math-input" placeholder="e.g. x >= 10 or 2x + 5 < 18" autocomplete="off" />
+      <input type="text" autocapitalize="off" autocorrect="off" spellcheck="false" id="transInput" class="math-input" placeholder="e.g. x >= 10 or 2x + 5 < 18" autocomplete="off" />
       <div class="keypad" id="transKeypad"></div>
 
       <div class="btn-row">
@@ -774,7 +777,7 @@
           <svg id="readSvg" width="540" height="125" viewBox="0 0 540 125" style="max-width:100%; height:auto;"></svg>
         </div>
 
-        <input type="text" id="graphReadInput" class="math-input" placeholder="e.g. x > -4 or x <= 3" autocomplete="off" />
+        <input type="text" autocapitalize="off" autocorrect="off" spellcheck="false" id="graphReadInput" class="math-input" placeholder="e.g. x > -4 or x <= 3" autocomplete="off" />
         <div class="keypad" id="graphReadKeypad"></div>
 
         <div class="btn-row">
@@ -811,7 +814,7 @@
       <label for="solveInput" style="font-weight:600; font-size:0.92rem; display:block; margin-bottom:6px;">
         Enter your final answer (e.g., <code>x >= -3</code> or <code>x < 5/2</code>):
       </label>
-      <input type="text" id="solveInput" class="math-input" placeholder="e.g. x <= 4" autocomplete="off" />
+      <input type="text" autocapitalize="off" autocorrect="off" spellcheck="false" id="solveInput" class="math-input" placeholder="e.g. x <= 4" autocomplete="off" />
       <div class="keypad" id="solveKeypad"></div>
 
       <div class="btn-row">
@@ -847,14 +850,14 @@
           <label for="wpIneqInput" style="font-weight:600; font-size:0.9rem; display:block; margin-bottom:6px;">
             Part (a): Set up the inequality in \(x\):
           </label>
-          <input type="text" id="wpIneqInput" class="math-input" placeholder="e.g. 5x + 36 >= 150" autocomplete="off" />
+          <input type="text" autocapitalize="off" autocorrect="off" spellcheck="false" id="wpIneqInput" class="math-input" placeholder="e.g. 5x + 36 >= 150" autocomplete="off" />
           <div class="keypad" id="wpKeypad"></div>
         </div>
         <div>
           <label for="wpFinalInput" style="font-weight:600; font-size:0.9rem; display:block; margin-bottom:6px;">
             Part (b): Final numerical answer (integer):
           </label>
-          <input type="text" id="wpFinalInput" class="math-input" placeholder="e.g. 23" autocomplete="off" />
+          <input type="text" autocapitalize="off" autocorrect="off" spellcheck="false" id="wpFinalInput" class="math-input" placeholder="e.g. 23" autocomplete="off" />
           <p id="wpUnitHint" style="font-size:0.84rem; color:var(--muted); margin-top:6px;"></p>
         </div>
       </div>
@@ -871,6 +874,7 @@
 <button class="back-to-top" id="backToTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 
 <script>
+const __tried = new WeakSet();
 function renderAllMath(root = document.body) {
   if (typeof renderMathInElement === 'function') {
     renderMathInElement(root, {
@@ -921,6 +925,8 @@ function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 function buildKeypad(containerId, inputId) {
   const keys = [
+    { label: '1' }, { label: '2' }, { label: '3' }, { label: '4' }, { label: '5' },
+    { label: '6' }, { label: '7' }, { label: '8' }, { label: '9' }, { label: '0' },
     { label: '<', cls: 'key-sign' },
     { label: '>', cls: 'key-sign' },
     { label: '≤', cls: 'key-sign' },
@@ -942,9 +948,10 @@ function buildKeypad(containerId, inputId) {
     b.type = 'button';
     b.className = 'key-btn ' + k.cls;
     b.textContent = k.label;
+    b.addEventListener('pointerdown', e => e.preventDefault());
     b.onclick = () => {
       const inp = document.getElementById(inputId);
-      inp.focus();
+      inp.focus({ preventScroll: true });
       if (k.action === 'clear') { inp.value = ''; return; }
       if (k.action === 'del') { inp.value = inp.value.slice(0, -1); return; }
       const start = inp.selectionStart ?? inp.value.length;
@@ -1057,9 +1064,10 @@ function nextVocabQuestion() {
     b.onclick = () => {
       if (vocabAnswered) return;
       vocabAnswered = true; vocabTotal++;
+      window.SetEXP && SetEXP.record({type:'Ch.3|vocab', token:{}, ok: idx === curVocabQ.ans, chapter:'Ch.3', level:1, base:5, label:'Vocab'});
       const fb = document.getElementById('vocabFeedback');
       if (idx === curVocabQ.ans) {
-        vocabCorrect++; b.classList.add('correct'); window.awardExp && awardExp('Ch.3', 5, 'Vocab');
+        vocabCorrect++; b.classList.add('correct');
         fb.className = 'feedback show ok';
         fb.innerHTML = `<strong>✅ Correct! 答對了！</strong> ${curVocabQ.exp}`;
       } else {
@@ -1121,9 +1129,9 @@ function checkTransAnswer() {
   const val = document.getElementById('transInput').value.trim();
   const fb = document.getElementById('transFeedback'); fb.style = '';
   if (!val) { fb.className = 'feedback show err'; fb.innerHTML = 'Please enter an inequality first! 請先輸入不等式。'; return; }
-  if (!transScored) transTotal++;
+  const _first = !__tried.has(curTransQ); __tried.add(curTransQ); if (_first) transTotal++;
   if (areInequalitiesEquivalent(val, curTransQ.ans)) {
-    if (!transScored) { transCorrect++; window.awardExp && awardExp('Ch.3', 5*transLevel, 'Words to Inequality L'+transLevel); }
+    if (_first) transCorrect++;
     transScored = true; fb.className = 'feedback show ok';
     fb.innerHTML = `<strong>✅ Correct! 答對了！</strong> Model answer: <code>${curTransQ.ans.replace('>=','≥').replace('<=','≤')}</code>`;
   } else {
@@ -1212,14 +1220,14 @@ function checkGraphDraw() {
   const expectedPos = curGraphTarget.val < 0 ? 'left' : (curGraphTarget.val > 0 ? 'right' : 'zero');
   const expectedCircle = (curGraphTarget.op === '>=' || curGraphTarget.op === '<=') ? 'solid' : 'hollow';
   const expectedDir = (curGraphTarget.op === '>' || curGraphTarget.op === '>=') ? 'right' : 'left';
-  if (!graphDrawScored) graphTotal++;
+  const _first = !__tried.has(curGraphTarget); __tried.add(curGraphTarget); if (_first) graphTotal++;
   const fb = document.getElementById('graphDrawFeedback');
   const errors = [];
   if (nlState.pos !== expectedPos) errors.push(`Boundary ${curGraphTarget.val} should be ${expectedPos === 'left' ? 'on the LEFT of 0' : expectedPos === 'right' ? 'on the RIGHT of 0' : 'AT 0'}.`);
   if (nlState.circle !== expectedCircle) errors.push(`Use a ${expectedCircle.toUpperCase()} circle (${expectedCircle === 'solid' ? '● included' : '○ excluded'}).`);
   if (nlState.dir !== expectedDir) errors.push(`Arrow should point ${expectedDir.toUpperCase()} (${expectedDir === 'right' ? '→ greater than' : '← less than'}).`);
   if (errors.length === 0) {
-    if (!graphDrawScored) { graphCorrect++; window.awardExp && awardExp('Ch.3', 5, 'Number Line Draw'); }
+    if (_first) graphCorrect++;
     graphDrawScored = true; fb.className = 'feedback show ok';
     fb.innerHTML = `<strong>✅ Perfect Graph! 完全正確！</strong>`;
   } else {
@@ -1244,9 +1252,9 @@ function checkGraphRead() {
   const targetStr = `x ${curReadTarget.op} ${curReadTarget.val}`;
   const fb = document.getElementById('graphReadFeedback');
   if (!userAns) { fb.className = 'feedback show err'; fb.innerHTML = 'Please enter an inequality first! 請先輸入不等式。'; return; }
-  if (!graphReadScored) graphTotal++;
+  const _first = !__tried.has(curReadTarget); __tried.add(curReadTarget); if (_first) graphTotal++;
   if (areInequalitiesEquivalent(userAns, targetStr)) {
-    if (!graphReadScored) { graphCorrect++; window.awardExp && awardExp('Ch.3', 5, 'Number Line Read'); }
+    if (_first) graphCorrect++;
     graphReadScored = true; fb.className = 'feedback show ok';
     fb.innerHTML = `<strong>✅ Correct! 答對了！</strong> The inequality is <code>${targetStr.replace('>=','≥').replace('<=','≤')}</code>.`;
   } else {
@@ -1363,9 +1371,9 @@ function checkSolveAnswer() {
   const val = document.getElementById('solveInput').value.trim();
   const fb = document.getElementById('solveFeedback');
   if (!val) { fb.className = 'feedback show err'; fb.innerHTML = 'Please enter your solution first! 請先輸入答案。'; return; }
-  if (!solveScored) solveTotal++;
+  const _first = !__tried.has(curSolveQ); __tried.add(curSolveQ); if (_first) solveTotal++;
   if (areInequalitiesEquivalent(val, curSolveQ.ans)) {
-    if (!solveScored) { solveCorrect++; window.awardExp && awardExp('Ch.3', 5*solveLevel, 'Solving L'+solveLevel); }
+    if (_first) solveCorrect++;
     solveScored = true; fb.className = 'feedback show ok';
     fb.innerHTML = `<strong>✅ Correct! 答對了！</strong><br>Steps: ${curSolveQ.steps}`;
   } else {
@@ -1466,9 +1474,9 @@ function checkWpAnswer() {
   const fb = document.getElementById('wpFeedback');
   if (!uIneq || !uFinal) { fb.className = 'feedback show err'; fb.innerHTML = 'Please complete both Part (a) and Part (b)! 請同時填寫 (a) 及 (b) 部分。'; return; }
   const okA = areInequalitiesEquivalent(uIneq, curWpQ.ineq), okB = Number(uFinal) === curWpQ.ans;
-  if (!wpScored) wpTotal++;
+  const _first = !__tried.has(curWpQ); __tried.add(curWpQ); if (_first) wpTotal++;
   if (okA && okB) {
-    if (!wpScored) { wpCorrect++; window.awardExp && awardExp('Ch.3', 5*wpLevel, 'Word Problem L'+wpLevel); }
+    if (_first) wpCorrect++;
     wpScored = true; fb.className = 'feedback show ok';
     fb.innerHTML = `<strong>✅ Both parts correct! 全部答對！</strong><br>${curWpQ.sol}`;
   } else {
@@ -1505,11 +1513,30 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
+<script>
+(function() {
+  function wrapCheck(name, cfgFn) {
+    const orig = window[name];
+    window[name] = function() {
+      const c = cfgFn(); const t0 = c.total(), k0 = c.correct();
+      orig.apply(this, arguments);
+      if (c.total() > t0 && window.SetEXP) {
+        SetEXP.record({ type: c.type(), token: c.token(), ok: c.correct() > k0, chapter: 'Ch.3', level: c.level(), label: c.label() });
+      }
+    };
+  }
+  wrapCheck('checkTransAnswer', () => ({ total: () => transTotal, correct: () => transCorrect, token: () => curTransQ, type: () => 'Ch.3|trans|L' + transLevel, level: () => transLevel, label: () => 'Words→Inequality L' + transLevel }));
+  wrapCheck('checkGraphDraw', () => ({ total: () => graphTotal, correct: () => graphCorrect, token: () => curGraphTarget, type: () => 'Ch.3|graph-draw', level: () => 1, label: () => 'Number Line (Draw)' }));
+  wrapCheck('checkGraphRead', () => ({ total: () => graphTotal, correct: () => graphCorrect, token: () => curReadTarget, type: () => 'Ch.3|graph-read', level: () => 1, label: () => 'Number Line (Read)' }));
+  wrapCheck('checkSolveAnswer', () => ({ total: () => solveTotal, correct: () => solveCorrect, token: () => curSolveQ, type: () => 'Ch.3|solve|L' + solveLevel, level: () => solveLevel, label: () => 'Solving L' + solveLevel }));
+  wrapCheck('checkWpAnswer', () => ({ total: () => wpTotal, correct: () => wpCorrect, token: () => curWpQ, type: () => 'Ch.3|wp|L' + wpLevel, level: () => wpLevel, label: () => 'Word Problem L' + wpLevel }));
+})();
+</script>
+
 <script data-goatcounter="https://gigiyung0119.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 
 <a href="index.html" style="position:fixed;top:14px;left:14px;z-index:9999;background:#4f46e5;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,0.2);">🏠 返回目錄</a>
-              
 <script src="exp_tracker.js"></script>
 </body>
 </html>
