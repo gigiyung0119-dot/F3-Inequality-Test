@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中三數學 Ch2：整數指數律 — 互動式學習及 DSE 實戰平台</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderAllMath()"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #eef2ff;
+      --primary-dark: #3730a3;
+      --accent: #0d9488;
+      --accent-light: #f0fdfa;
+      --dse-bg: #fce7f3;
+      --dse-text: #9d174d;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    button { touch-action: manipulation; font-family: inherit; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.65; padding-bottom: 70px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+      color: white; padding: 26px 20px 22px; text-align: center;
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.2);
+    }
+    header h1 { font-size: clamp(1.35rem, 3.5vw, 1.95rem); font-weight: 700; }
+    header p { margin-top: 6px; font-size: 0.95rem; opacity: 0.92; }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 20px 16px; }
+
+    .tabs {
+      display: flex; gap: 6px; background: var(--card); padding: 6px; border-radius: var(--radius);
+      box-shadow: var(--shadow); margin-bottom: 24px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      flex: 1 0 auto; min-width: 128px; padding: 10px 12px; border: none; background: transparent;
+      color: var(--muted); font-weight: 600; font-size: 0.88rem; border-radius: 10px; cursor: pointer; white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3); }
+    .tab-btn:hover:not(.active) { background: var(--primary-light); color: var(--primary); }
+    .tab-btn.dse-tab.active { background: #be185d; box-shadow: 0 2px 8px rgba(190, 24, 93, 0.3); }
+
+    .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 22px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.22rem; color: var(--primary-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card h3 { font-size: 1.04rem; color: var(--text); margin: 10px 0 6px; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .badge-l1 { background: #dcfce7; color: #166534; }
+    .badge-l2 { background: #fef3c7; color: #92400e; }
+    .badge-l3 { background: #fce7f3; color: #9d174d; }
+    .badge-l4 { background: #ede9fe; color: #5b21b6; }
+    .badge-dse { background: var(--dse-bg); color: var(--dse-text); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+
+    .formula-box {
+      border: 1px solid var(--border); border-radius: 12px; padding: 15px; background: #fcfdff;
+    }
+    .formula-math {
+      font-size: 1.15rem; color: var(--primary-dark); margin: 8px 0;
+      padding: 8px 10px; background: var(--primary-light); border-radius: 8px; text-align: center;
+    }
+    .formula-ex { font-size: 0.9rem; color: var(--muted); margin-top: 6px; }
+
+    .alert-warn {
+      background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text);
+      padding: 13px 16px; border-radius: 10px; font-size: 0.92rem; margin: 12px 0;
+    }
+
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .level-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .level-btn {
+      padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
+      font-size: 0.86rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.15s;
+    }
+    .level-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .score-pill {
+      background: var(--primary-light); color: var(--primary-dark); padding: 6px 14px;
+      border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+    }
+
+    .q-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin-bottom: 14px; font-size: 1.05rem;
+    }
+
+    .math-input {
+      width: 100%; padding: 13px 16px; font-size: 1.12rem; font-family: "Consolas", "Courier New", monospace;
+      border: 2px solid var(--border); border-radius: 12px; outline: none; transition: border-color 0.2s;
+      background: #fff;
+    }
+    .math-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+
+    .sci-input-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 18px 0 16px;
+    }
+    .sci-input-row #sciA { width: 135px; text-align: center; }
+    .sci-ten-wrap {
+      display: inline-flex; align-items: flex-start; gap: 4px;
+    }
+    .sci-ten-base { font-size: 1.55rem; font-weight: 700; line-height: 1.2; padding-top: 8px; }
+    .sci-input-row #sciN {
+      width: 78px; padding: 6px 8px; font-size: 1rem; text-align: center;
+      margin-top: -12px; border-radius: 9px;
+    }
+    .short-div {
+      display: inline-block; background: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 16px; margin-top: 8px; font-family: "Consolas", "Noto Sans TC", monospace;
+      font-size: 0.92rem;
+    }
+    .sd-table { border-collapse: collapse; }
+    .sd-table td { padding: 2px 8px; vertical-align: middle; white-space: nowrap; }
+    .sd-div { text-align: right; font-weight: 700; color: var(--primary); }
+    .sd-num {
+      text-align: right; min-width: 38px; border-left: 2px solid #334155;
+      border-bottom: 2px solid #334155; font-weight: 700;
+    }
+    .sd-last { text-align: right; min-width: 38px; font-weight: 700; color: #dc2626; }
+    .sd-rem { color: #dc2626; font-weight: 700; padding-left: 12px !important; }
+    .sd-note { margin-top: 8px; font-size: 0.88rem; font-weight: 700; color: var(--accent); }
+
+    .keypad { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
+    .key-btn {
+      min-width: 44px; min-height: 44px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 9px;
+      background: #f8fafc; font-size: 1rem; font-weight: 700; color: var(--text); cursor: pointer;
+      transition: all 0.12s;
+    }
+    .key-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .key-btn.key-sign { background: #eef2ff; border-color: #a5b4fc; color: var(--primary-dark); }
+    .key-btn.key-del { background: #fef2f2; border-color: #fecaca; color: var(--error); }
+
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 14px 0; }
+    .opt-btn {
+      padding: 14px 16px; border: 2px solid var(--border); border-radius: 12px; background: #fff;
+      text-align: left; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .opt-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+    .opt-btn.correct { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+    .opt-btn.wrong { border-color: var(--error); background: var(--error-bg); color: var(--error); }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none; padding: 11px 22px;
+      border-radius: 10px; font-weight: 600; font-size: 0.94rem; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: var(--accent); color: #fff; border: none; padding: 11px 22px;
+      border-radius: 10px; font-weight: 600; font-size: 0.94rem; cursor: pointer;
+    }
+    .btn-secondary:hover { opacity: 0.9; }
+
+    .feedback {
+      margin-top: 14px; padding: 14px 16px; border-radius: 12px; display: none; font-size: 0.95rem;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); border: 1px solid #86efac; color: #166534; }
+    .feedback.err { background: var(--error-bg); border: 1px solid #fca5a5; color: #991b1b; }
+
+    .ms-box {
+      background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 10px; padding: 12px 14px;
+      margin-top: 10px; color: #831843; font-size: 0.92rem;
+    }
+
+    .back-to-top {
+      position: fixed; bottom: 22px; right: 22px; width: 44px; height: 44px; border-radius: 50%;
+      background: var(--primary); color: #fff; border: none; font-size: 1.2rem; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35); display: none; z-index: 99;
+    }
+    .back-to-top.visible { display: flex; align-items: center; justify-content: center; }
+
+    @media (max-width: 600px) {
+      .keypad { gap: 6px; }
+      .key-btn { flex: 1 0 17%; }
+      .card { padding: 16px; }
+      .tab-btn { min-width: 112px; font-size: 0.82rem; padding: 9px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ 中三數學 Ch2：整數指數律</h1>
+  <p>互動式概念溫習、動態練習及 DSE 卷一／卷二實戰平台</p>
+</header>
+
+<div class="container">
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" onclick="switchTab('vault', this)">📐 指數定律寶庫</button>
+    <button class="tab-btn" onclick="switchTab('laws', this)">🧮 指數化簡練習</button>
+    <button class="tab-btn" onclick="switchTab('sci', this)">🔬 科學記數法</button>
+    <button class="tab-btn" onclick="switchTab('binary', this)">💻 二進制轉換</button>
+    <button class="tab-btn dse-tab" onclick="switchTab('dse', this)">🏆 DSE 實戰專區</button>
+  </div>
+
+  <!-- ==================== TAB 1: 指數定律寶庫 ==================== -->
+  <section id="tab-vault" class="tab-panel active">
+    <div class="card">
+      <h2>1. 整數指數定律（若 \(a, b \ne 0\)，\(m, n\) 為整數）</h2>
+      <div class="grid-3">
+        <div class="formula-box">
+          <h3>① 同底數相乘</h3>
+          <div class="formula-math">\(a^m \times a^n = a^{m+n}\)</div>
+          <div class="formula-ex">例：\(x^5 \times x^3 = x^{5+3} = x^8\)</div>
+        </div>
+        <div class="formula-box">
+          <h3>② 同底數相除</h3>
+          <div class="formula-math">\(\dfrac{a^m}{a^n} = a^{m-n}\)</div>
+          <div class="formula-ex">例：\(\dfrac{y^7}{y^4} = y^{7-4} = y^3\)</div>
+        </div>
+        <div class="formula-box">
+          <h3>③ 冪的乘方</h3>
+          <div class="formula-math">\((a^m)^n = a^{mn}\)</div>
+          <div class="formula-ex">例：\((m^4)^3 = m^{12}\)</div>
+        </div>
+        <div class="formula-box">
+          <h3>④ 積的乘方</h3>
+          <div class="formula-math">\((ab)^n = a^n b^n\)</div>
+          <div class="formula-ex">例：\((3x^2)^2 = 3^2 x^4 = 9x^4\)</div>
+        </div>
+        <div class="formula-box">
+          <h3>⑤ 商的乘方</h3>
+          <div class="formula-math">\(\left(\dfrac{a}{b}\right)^n = \dfrac{a^n}{b^n}\)</div>
+          <div class="formula-ex">例：\(\left(\dfrac{2x}{y^3}\right)^2 = \dfrac{4x^2}{y^6}\)</div>
+        </div>
+        <div class="formula-box" style="border-color:#a5b4fc; background:#eef2ff;">
+          <h3>⑥ 零指數與負整數指數</h3>
+          <div class="formula-math" style="background:#fff;">\(a^0 = 1 \quad , \quad a^{-n} = \dfrac{1}{a^n}\)</div>
+          <div class="formula-ex">例：\(5^0 = 1\)；\(4^{-2} = \dfrac{1}{4^2} = \dfrac{1}{16}\)；\(\dfrac{1}{x^{-3}} = x^3\)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. 科學記數法與二進制重點</h2>
+      <div class="grid-2">
+        <div class="formula-box">
+          <h3>🔬 科學記數法</h3>
+          <p>正數 \(x\) 的科學記數法形式為 \(a \times 10^n\)，其中 \(1 \le a < 10\)，\(n\) 為整數。</p>
+          <p style="margin-top:8px;">• 大數（\(x \ge 10\)）：\(n\) 為正數。例：\(4\,800\,000 = 4.8 \times 10^6\)</p>
+          <p>• 小數（\(0 < x < 1\)）：\(n\) 為負數。例：\(0.000\,091 = 9.1 \times 10^{-5}\)</p>
+        </div>
+        <div class="formula-box">
+          <h3>💻 二進制記數法（非基礎）</h3>
+          <p>只使用數碼 <strong>0</strong> 和 <strong>1</strong>，位值由右至左為 \(2^0, 2^1, 2^2, 2^3, \dots\)。</p>
+          <p style="margin-top:8px;">• 二進 \(\rightarrow\) 十進：寫成展開式求和。<br>例：\(1011_2 = 1\times 2^3 + 0\times 2^2 + 1\times 2^1 + 1\times 2^0 = 11_{10}\)</p>
+          <p>• 十進 \(\rightarrow\) 二進：連除 2 取餘數，由下至上排列（短除法例子：把 \(11_{10}\) 轉為二進數）：</p>
+          <div class="short-div">
+            <table class="sd-table">
+              <tr><td class="sd-div">2</td><td class="sd-num">11</td><td class="sd-rem" style="color:var(--muted);font-weight:500;">餘數</td></tr>
+              <tr><td class="sd-div">2</td><td class="sd-num">5</td><td class="sd-rem">…… 1</td></tr>
+              <tr><td class="sd-div">2</td><td class="sd-num">2</td><td class="sd-rem">…… 1</td></tr>
+              <tr><td class="sd-div"></td><td class="sd-last">1</td><td class="sd-rem">…… 0</td></tr>
+            </table>
+            <div class="sd-note">↑ 由下至上讀出：\(11_{10} = 1011_2\)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 指數化簡練習 ==================== -->
+  <section id="tab-laws" class="tab-panel">
+    <div class="card">
+      <h2>🧮 指數定律化簡練習（動態出題）</h2>
+      <div class="toolbar">
+        <div class="level-group">
+          <button class="level-btn active" onclick="setLawLevel(1, this)">Level 1：正整數指數</button>
+          <button class="level-btn" onclick="setLawLevel(2, this)">Level 2：零與負指數</button>
+          <button class="level-btn" onclick="setLawLevel(3, this)">Level 3：綜合正指數化簡</button>
+          <button class="level-btn" onclick="setLawLevel(4, this)">Level 4：同底數冪</button>
+        </div>
+        <div class="score-pill" id="lawScore">得分：0 / 0</div>
+      </div>
+
+      <div class="q-box">
+        <span class="badge badge-l1" id="lawBadge">Level 1</span>
+        <div id="lawPrompt" style="margin-top:8px; font-weight:600;">化簡下列數式，並以正指數表示答案：</div>
+        <div id="lawQMath" style="font-size:1.45rem; margin:12px 0;"></div>
+      </div>
+
+      <label for="lawInput" style="font-weight:600; font-size:0.92rem; display:block; margin-bottom:6px;">
+        輸入答案（用 <code>^</code> 表示次方，用 <code>/</code> 表示分數；<strong>分母有多於一項時請加括號</strong>，例如 <code>1/(x^7y^4)</code>）：
+      </label>
+      <input type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" id="lawInput" class="math-input" placeholder="例如：x^5 或 y^2/x^3" autocomplete="off" />
+      <div class="keypad" id="lawKeypad"></div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="checkLawAnswer()">✅ 檢查答案</button>
+        <button class="btn-secondary" onclick="nextLawQuestion()">🎲 下一題</button>
+      </div>
+      <div class="feedback" id="lawFeedback"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 科學記數法 ==================== -->
+  <section id="tab-sci" class="tab-panel">
+    <div class="card">
+      <h2>🔬 科學記數法互動練習</h2>
+      <div class="toolbar">
+        <div class="level-group">
+          <button class="level-btn active" onclick="setSciMode('conv', this)">模式 A：轉換為科學記數法</button>
+          <button class="level-btn" onclick="setSciMode('calc', this)">模式 B：科學記數法運算</button>
+        </div>
+        <div class="score-pill" id="sciScore">得分：0 / 0</div>
+      </div>
+
+      <div class="q-box">
+        <div id="sciPrompt" style="font-weight:600;">以科學記數法 \(a \times 10^n\) 表示下列各數（注意 \(1 \le a < 10\)）：</div>
+        <div id="sciQMath" style="font-size:1.4rem; margin:12px 0;"></div>
+      </div>
+
+      <div class="sci-input-row">
+        <input type="text" inputmode="decimal" autocapitalize="off" autocorrect="off" spellcheck="false" id="sciA" class="math-input" placeholder="a (如 4.8)" autocomplete="off" />
+        <span style="font-size:1.55rem; font-weight:700;">×</span>
+        <div class="sci-ten-wrap">
+          <span class="sci-ten-base">10</span>
+          <input type="text" inputmode="decimal" autocapitalize="off" autocorrect="off" spellcheck="false" id="sciN" class="math-input" placeholder="n" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="checkSciAnswer()">✅ 檢查答案</button>
+        <button class="btn-secondary" onclick="nextSciQuestion()">🎲 下一題</button>
+      </div>
+      <div class="feedback" id="sciFeedback"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 二進制轉換 ==================== -->
+  <section id="tab-binary" class="tab-panel">
+    <div class="card">
+      <h2>💻 二進制與十進制轉換（非基礎）</h2>
+      <div class="toolbar">
+        <div class="level-group">
+          <button class="level-btn active" onclick="setBinMode('b2d', this)">二進 → 十進</button>
+          <button class="level-btn" onclick="setBinMode('d2b', this)">十進 → 二進</button>
+          <button class="level-btn" onclick="setBinMode('exp', this)">展開式 → 二進</button>
+        </div>
+        <div class="score-pill" id="binScore">得分：0 / 0</div>
+      </div>
+
+      <div class="q-box">
+        <div id="binPrompt" style="font-weight:600;">把下列二進數轉換成十進數：</div>
+        <div id="binQMath" style="font-size:1.4rem; margin:12px 0;"></div>
+      </div>
+
+      <input type="text" inputmode="decimal" autocapitalize="off" autocorrect="off" spellcheck="false" id="binInput" class="math-input" placeholder="請輸入數字（不用填寫下標 2 或 10）" autocomplete="off" />
+      <div class="btn-row">
+        <button class="btn-primary" onclick="checkBinAnswer()">✅ 檢查答案</button>
+        <button class="btn-secondary" onclick="nextBinQuestion()">🎲 下一題</button>
+      </div>
+      <div class="feedback" id="binFeedback"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: DSE 實戰專區 ==================== -->
+  <section id="tab-dse" class="tab-panel">
+    <div class="card">
+      <h2>🏆 DSE 實戰專區（卷一甲(1) &amp; 卷二 MC）</h2>
+      <div class="toolbar">
+        <div class="level-group">
+          <button class="level-btn active" onclick="setDseMode('p1', this)">📝 卷一甲(1) 必考第 1 題（3 分）</button>
+          <button class="level-btn" onclick="setDseMode('p2', this)">🎯 卷二 MC 精選題</button>
+        </div>
+        <div class="score-pill" id="dseScore">得分：0 / 0</div>
+      </div>
+
+      <!-- PAPER 1 A1 -->
+      <div id="dseP1Area">
+        <div class="alert-warn">
+          <strong>📌 DSE 卷一甲(1) 評分貼士：</strong> 幾乎每年第 1 題必考「化簡並以正指數表示答案」（3 分：1M 用指數律拆括號 + 1M 處理同底乘除 + 1A 正指數最終答案）。切記答案<strong>絕不可留有負指數</strong>！
+        </div>
+        <div class="q-box">
+          <span class="badge badge-dse">DSE Paper 1 Section A(1) ‧ 3 分</span>
+          <div style="margin-top:8px; font-weight:600;">化簡下列數式，並以正指數表示答案。</div>
+          <div id="dseP1Math" style="font-size:1.5rem; margin:14px 0;"></div>
+        </div>
+
+        <input type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" id="dseP1Input" class="math-input" placeholder="例如：x^14/y^13 或 1/(x^7y^4)（分母多項須加括號）" autocomplete="off" />
+        <div class="keypad" id="dseP1Keypad"></div>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="checkDseP1()">✅ 提交並查看評分標準</button>
+          <button class="btn-secondary" onclick="nextDseP1()">🎲 下一題 DSE 卷一</button>
+        </div>
+        <div class="feedback" id="dseP1Feedback"></div>
+      </div>
+
+      <!-- PAPER 2 MC -->
+      <div id="dseP2Area" style="display:none;">
+        <div class="q-box">
+          <span class="badge badge-dse" id="dseP2Tag">DSE Paper 2 MC</span>
+          <div id="dseP2Math" style="font-size:1.18rem; margin-top:10px; font-weight:600;"></div>
+        </div>
+        <div class="options-grid" id="dseP2Options"></div>
+        <div class="feedback" id="dseP2Feedback"></div>
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="nextDseP2()">🎲 下一題 DSE 卷二 MC</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<button class="back-to-top" id="backToTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+const __tried = new WeakSet();
+function renderAllMath(root = document.body) {
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(root, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '\\[', right: '\\]', display: true },
+        { left: '\\(', right: '\\)', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+}
+
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('backToTopBtn');
+  if (btn) btn.classList.toggle('visible', window.scrollY > 280);
+}, { passive: true });
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  renderAllMath(document.getElementById('tab-' + id));
+}
+
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function buildIndexKeypad(containerId, inputId) {
+  const keys = [
+    { label: '1' }, { label: '2' }, { label: '3' }, { label: '4' }, { label: '5' },
+    { label: '6' }, { label: '7' }, { label: '8' }, { label: '9' }, { label: '0' },
+    { label: 'x', cls: 'key-sign' },
+    { label: 'y', cls: 'key-sign' },
+    { label: 'n', cls: 'key-sign' },
+    { label: '^', cls: 'key-sign' },
+    { label: '/', cls: 'key-sign' },
+    { label: '(', cls: '' },
+    { label: ')', cls: '' },
+    { label: '-', cls: '' },
+    { label: '⌫', cls: 'key-del', action: 'del' },
+    { label: '清除', cls: 'key-del', action: 'clear' }
+  ];
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  keys.forEach(k => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'key-btn ' + k.cls; b.textContent = k.label;
+    b.addEventListener('pointerdown', e => e.preventDefault());
+    b.onclick = () => {
+      const inp = document.getElementById(inputId);
+      inp.focus({ preventScroll: true });
+      if (k.action === 'clear') { inp.value = ''; return; }
+      if (k.action === 'del') { inp.value = inp.value.slice(0, -1); return; }
+      const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
+      inp.value = inp.value.slice(0, s) + k.label + inp.value.slice(e);
+      inp.setSelectionRange(s + k.label.length, s + k.label.length);
+    };
+    wrap.appendChild(b);
+  });
+}
+
+// ==================== MONOMIAL / INDEX EQUIVALENCE CHECKER ====================
+function evalMonomial(raw, xVal, yVal, nVal = 2) {
+  // Pure CSP-safe math parser (no eval / no new Function)
+  let s = raw.replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/[×·]/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/−/g, '-');
+  s = s.replace(/(\d)([xyn(])/g, '$1*$2').replace(/([xyn)])([xyn(\d])/g, '$1*$2');
+  if (!/^[0-9xyn+\-*/^().]+$/.test(s)) return NaN;
+
+  let pos = 0;
+  function peek() { return s[pos]; }
+  function parseExpr() {
+    let val = parseTerm();
+    while (peek() === '+' || peek() === '-') {
+      const op = s[pos++];
+      const rhs = parseTerm();
+      val = op === '+' ? val + rhs : val - rhs;
+    }
+    return val;
+  }
+  function parseTerm() {
+    let val = parsePower();
+    while (peek() === '*' || peek() === '/') {
+      const op = s[pos++];
+      const rhs = parsePower();
+      val = op === '*' ? val * rhs : val / rhs;
+    }
+    return val;
+  }
+  function parsePower() {
+    let base = parseUnary();
+    if (peek() === '^') {
+      pos++;
+      const exp = parsePower();
+      return Math.pow(base, exp);
+    }
+    return base;
+  }
+  function parseUnary() {
+    if (peek() === '-') { pos++; return -parseUnary(); }
+    if (peek() === '+') { pos++; return parseUnary(); }
+    return parsePrimary();
+  }
+  function parsePrimary() {
+    if (peek() === '(') {
+      pos++;
+      const v = parseExpr();
+      if (peek() !== ')') return NaN;
+      pos++;
+      return v;
+    }
+    if (peek() === 'x') { pos++; return xVal; }
+    if (peek() === 'y') { pos++; return yVal; }
+    if (peek() === 'n') { pos++; return nVal; }
+    const start = pos;
+    while (pos < s.length && /[0-9.]/.test(s[pos])) pos++;
+    if (pos === start) return NaN;
+    return parseFloat(s.slice(start, pos));
+  }
+
+  const res = parseExpr();
+  return pos === s.length ? res : NaN;
+}
+
+function checkPositiveIndexEquiv(userRaw, targetRaw) {
+  if (/\^\s*-/.test(userRaw)) return { ok: false, reason: '答案不可留有負指數，請以正指數表示！' };
+  const pts = [[2, 3, 2], [3, 5, 3], [5, 2, 1]];
+  for (const [xv, yv, nv] of pts) {
+    const u = evalMonomial(userRaw, xv, yv, nv);
+    const t = evalMonomial(targetRaw, xv, yv, nv);
+    if (!Number.isFinite(u) || !Number.isFinite(t)) return { ok: false, reason: '格式錯誤，請檢查輸入（例如 x^5/y^3）。' };
+    if (Math.abs(u - t) / Math.max(1, Math.abs(t)) > 1e-6) {
+      // Check if missing brackets around denominator was the only issue
+      const parts = userRaw.replace(/\s+/g, '').split('/');
+      if (parts.length === 2 && !userRaw.includes('(') && !userRaw.includes(')')) {
+        const uBr = evalMonomial(`(${parts[0]})/(${parts[1]})`, xv, yv, nv);
+        if (Number.isFinite(uBr) && Math.abs(uBr - t) / Math.max(1, Math.abs(t)) <= 1e-6) {
+          return { ok: false, reason: '分母有多於一項時必須加上括號！例如寫成 1/(x^7y^4)，否則按運算次序會變成 (1/x^7)·y^4。' };
+        }
+      }
+      // Check if missing brackets around exponent like 3^2n instead of 3^(2n)
+      if (/\^\d+n/i.test(userRaw)) {
+        const fixedExp = userRaw.replace(/\^(\d+n)/gi, '^($1)');
+        const uExp = evalMonomial(fixedExp, xv, yv, nv);
+        if (Number.isFinite(uExp) && Math.abs(uExp - t) / Math.max(1, Math.abs(t)) <= 1e-6) {
+          return { ok: false, reason: '指數有多於一項時必須加上括號！例如寫成 3^(2n)，否則按運算次序會變成 (3^2)·n。' };
+        }
+      }
+      return { ok: false, reason: '答錯了，請再檢查指數運算步驟。' };
+    }
+  }
+  return { ok: true };
+}
+
+function fmtPosIndexTex(px, py) {
+  const num = [], den = [];
+  if (px > 0) num.push(px === 1 ? 'x' : `x^{${px}}`);
+  else if (px < 0) den.push(px === -1 ? 'x' : `x^{${-px}}`);
+  if (py > 0) num.push(py === 1 ? 'y' : `y^{${py}}`);
+  else if (py < 0) den.push(py === -1 ? 'y' : `y^{${-py}}`);
+  const nStr = num.length ? num.join('') : '1';
+  if (!den.length) return nStr;
+  return `\\dfrac{${nStr}}{${den.join('')}}`;
+}
+
+function fmtPosIndexPlain(px, py) {
+  const num = [], den = [];
+  if (px > 0) num.push(px === 1 ? 'x' : `x^${px}`);
+  else if (px < 0) den.push(px === -1 ? 'x' : `x^${-px}`);
+  if (py > 0) num.push(py === 1 ? 'y' : `y^${py}`);
+  else if (py < 0) den.push(py === -1 ? 'y' : `y^${-py}`);
+  const nStr = num.length ? num.join('') : '1';
+  if (!den.length) return nStr;
+  return `${nStr}/(${den.join('')})`.replace(/\(([^)]+)\)/, (m, g) => (px < 0 && py < 0) ? `(${g})` : g);
+}
+
+// ==================== TAB 2: 指數化簡練習 ====================
+let lawLevel = 1, lawCorrect = 0, lawTotal = 0, curLawQ = null, lawScored = false;
+
+function setLawLevel(lvl, btn) {
+  lawLevel = lvl;
+  btn.parentElement.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  nextLawQuestion();
+}
+
+function generateLawQuestion(lvl) {
+  if (lvl === 1) {
+    const t = pick(['mul', 'div', 'pow']);
+    if (t === 'mul') {
+      const m = randInt(2, 8), n = randInt(2, 7);
+      return { math: `\\( x^{${m}} \\times x^{${n}} \\)`, ans: `x^${m+n}`, texAns: `x^{${m+n}}`, steps: `\\(x^{${m}+${n}} = x^{${m+n}}\\)` };
+    }
+    if (t === 'div') {
+      const m = randInt(6, 12), n = randInt(2, 5);
+      return { math: `\\( \\dfrac{x^{${m}}}{x^{${n}}} \\)`, ans: `x^${m-n}`, texAns: `x^{${m-n}}`, steps: `\\(x^{${m}-${n}} = x^{${m-n}}\\)` };
+    }
+    const m = randInt(2, 5), n = randInt(2, 4);
+    return { math: `\\( (x^{${m}})^{${n}} \\)`, ans: `x^${m*n}`, texAns: `x^{${m*n}}`, steps: `\\(x^{${m}\\times ${n}} = x^{${m*n}}\\)` };
+  }
+  if (lvl === 2) {
+    const t = pick(['negdiv', 'zero', 'negpow']);
+    if (t === 'negdiv') {
+      const m = -randInt(2, 6), n = randInt(2, 5);
+      const px = m - n;
+      return { math: `\\( \\dfrac{x^{${m}}}{x^{${n}}} \\)`, ans: fmtPosIndexPlain(px, 0), texAns: fmtPosIndexTex(px, 0), steps: `\\(x^{${m}-${n}} = x^{${px}} = ${fmtPosIndexTex(px, 0)}\\)` };
+    }
+    if (t === 'zero') {
+      const n = randInt(2, 5);
+      return { math: `\\( x^0 \\times x^{-${n}} \\)`, ans: `1/x^${n}`, texAns: `\\dfrac{1}{x^{${n}}}`, steps: `\\(1 \\times \\dfrac{1}{x^{${n}}} = \\dfrac{1}{x^{${n}}}\\)` };
+    }
+    const a = randInt(2, 4), b = -randInt(2, 5);
+    return { math: `\\( x^{${a}} \\times x^{${b}} \\)`, ans: fmtPosIndexPlain(a+b, 0), texAns: fmtPosIndexTex(a+b, 0), steps: `\\(x^{${a}+(${b})} = x^{${a+b}} = ${fmtPosIndexTex(a+b, 0)}\\)` };
+  }
+  // Level 3: (x^a y^b)^k / (x^c y^d)
+  const a = pick([-3, -2, 2, 3]), b = pick([-3, -2, 2, 3]), k = pick([2, 3]);
+  const c = pick([-4, -2, 1, 3]), d = pick([-4, -2, 1, 3]);
+  const px = a * k - c, py = b * k - d;
+  if (lvl === 3 && px === 0 && py === 0) return generateLawQuestion(3);
+  if (lvl === 3) {
+    return {
+      math: `\\( \\dfrac{(x^{${a}} y^{${b}})^{${k}}}{x^{${c}} y^{${d}}} \\)`,
+      ans: fmtPosIndexPlain(px, py),
+      texAns: fmtPosIndexTex(px, py),
+      steps: `\\(\\dfrac{x^{${a*k}} y^{${b*k}}}{x^{${c}} y^{${d}}} = x^{${a*k}-(${c})} y^{${b*k}-(${d})} = x^{${px}} y^{${py}} = ${fmtPosIndexTex(px, py)}\\)`
+    };
+  }
+  // Level 4: Same-base power simplification (e.g. 9^(2n) / 27^n)
+  const sets = [
+    { base: 2, p1: 2, b1: 4, p2: 3, b2: 8 },
+    { base: 2, p1: 4, b1: 16, p2: 3, b2: 8 },
+    { base: 3, p1: 2, b1: 9, p2: 3, b2: 27 },
+    { base: 5, p1: 2, b1: 25, p2: 3, b2: 125 }
+  ];
+  const s = pick(sets);
+  const k1 = pick([1, 2, 3]), k2 = pick([1, 2]);
+  const e1 = s.p1 * k1, e2 = s.p2 * k2, diff = e1 - e2;
+  if (diff === 0) return generateLawQuestion(4);
+  const k1Str = k1 === 1 ? 'n' : `${k1}n`;
+  const k2Str = k2 === 1 ? 'n' : `${k2}n`;
+  const absDiff = Math.abs(diff);
+  const expTex = absDiff === 1 ? 'n' : `${absDiff}n`;
+  const expPlain = absDiff === 1 ? 'n' : `(${absDiff}n)`;
+  const texAns = diff > 0 ? `${s.base}^{${expTex}}` : `\\dfrac{1}{${s.base}^{${expTex}}}`;
+  const ans = diff > 0 ? `${s.base}^${expPlain}` : `1/${s.base}^${expPlain}`;
+  return {
+    math: `\\( \\dfrac{${s.b1}^{${k1Str}}}{${s.b2}^{${k2Str}}} \\)（其中 \\(n\\) 為正整數）`,
+    ans,
+    texAns,
+    steps: `化為同底數 \\(${s.base}\\)：\\(\\dfrac{(${s.base}^{${s.p1}})^{${k1Str}}}{(${s.base}^{${s.p2}})^{${k2Str}}} = \\dfrac{${s.base}^{${e1}n}}{${s.base}^{${e2}n}} = ${s.base}^{${diff}n} = ${texAns}\\)`
+  };
+}
+
+function nextLawQuestion() {
+  curLawQ = generateLawQuestion(lawLevel); lawScored = false;
+  const badge = document.getElementById('lawBadge');
+  badge.className = `badge badge-l${lawLevel}`; badge.textContent = `Level ${lawLevel}`;
+  const mEl = document.getElementById('lawQMath'); mEl.innerHTML = curLawQ.math; renderAllMath(mEl);
+  document.getElementById('lawInput').value = '';
+  document.getElementById('lawFeedback').className = 'feedback';
+}
+
+function checkLawAnswer() {
+  const val = document.getElementById('lawInput').value.trim();
+  const fb = document.getElementById('lawFeedback');
+  if (!val) { fb.className = 'feedback show err'; fb.innerHTML = '請先輸入答案！'; return; }
+  const res = checkPositiveIndexEquiv(val, curLawQ.ans);
+  const _first = !__tried.has(curLawQ); __tried.add(curLawQ); if (_first) lawTotal++;
+  if (res.ok) {
+    if (_first) lawCorrect++;
+    lawScored = true;
+    fb.className = 'feedback show ok';
+    fb.innerHTML = `<strong>✅ 答對了！</strong><br>步驟：${curLawQ.steps}`;
+  } else {
+    fb.className = 'feedback show err';
+    fb.innerHTML = `<strong>❌ ${res.reason}</strong><br>正確答案：\\(${curLawQ.texAns}\\)<br>步驟：${curLawQ.steps}`;
+  }
+  renderAllMath(fb);
+  document.getElementById('lawScore').textContent = `得分：${lawCorrect} / ${lawTotal}`;
+}
+
+// ==================== TAB 3: 科學記數法 ====================
+let sciMode = 'conv', sciCorrect = 0, sciTotal = 0, curSciQ = null, sciScored = false;
+
+function setSciMode(mode, btn) {
+  sciMode = mode;
+  btn.parentElement.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  nextSciQuestion();
+}
+
+function generateSciQuestion(mode) {
+  if (mode === 'conv') {
+    if (Math.random() < 0.5) {
+      const a = Number((randInt(11, 98) / 10).toFixed(1));
+      const n = randInt(4, 7);
+      const val = Math.round(a * Math.pow(10, n)).toLocaleString('en-US').replace(/,/g, ' ');
+      return { math: `\\(${val}\\)`, a, n, steps: `把小數點向左移 ${n} 個位：\\(${a} \\times 10^{${n}}\\)` };
+    } else {
+      const a = Number((randInt(11, 98) / 10).toFixed(1));
+      const n = -randInt(3, 6);
+      const zeros = '0'.repeat(-n - 1);
+      const digits = String(a).replace('.', '');
+      return { math: `\\(0.${zeros}${digits}\\)`, a, n, steps: `把小數點向右移 ${-n} 個位：\\(${a} \\times 10^{${n}}\\)` };
+    }
+  }
+  // Mode B: Multiplication / Addition
+  if (Math.random() < 0.5) {
+    const a1 = pick([2, 3, 4, 5]), a2 = pick([2, 3, 4]);
+    const n1 = randInt(3, 6), n2 = randInt(2, 5);
+    let prod = a1 * a2, n = n1 + n2;
+    if (prod >= 10) { prod = prod / 10; n += 1; }
+    return {
+      math: `\\((${a1} \\times 10^{${n1}}) \\times (${a2} \\times 10^{${n2}})\\)`,
+      a: prod, n,
+      steps: `\\((${a1}\\times ${a2}) \\times 10^{${n1}+${n2}} = ${a1*a2} \\times 10^{${n1+n2}} = ${prod} \\times 10^{${n}}\\)`
+    };
+  } else {
+    const a1 = randInt(2, 7), a2 = randInt(1, 9), n = randInt(5, 8);
+    const sum = Number((a1 + a2 / 10).toFixed(1));
+    return {
+      math: `\\(${a1} \\times 10^{${n}} + ${a2} \\times 10^{${n-1}}\\)`,
+      a: sum, n,
+      steps: `化為相同冪：\\(${a1} \\times 10^{${n}} + 0.${a2} \\times 10^{${n}} = ${sum} \\times 10^{${n}}\\)`
+    };
+  }
+}
+
+function nextSciQuestion() {
+  curSciQ = generateSciQuestion(sciMode); sciScored = false;
+  const mEl = document.getElementById('sciQMath'); mEl.innerHTML = curSciQ.math; renderAllMath(mEl);
+  document.getElementById('sciA').value = '';
+  document.getElementById('sciN').value = '';
+  document.getElementById('sciFeedback').className = 'feedback';
+}
+
+function checkSciAnswer() {
+  const uA = parseFloat(document.getElementById('sciA').value.trim());
+  const uN = parseInt(document.getElementById('sciN').value.trim(), 10);
+  const fb = document.getElementById('sciFeedback');
+  if (Number.isNaN(uA) || Number.isNaN(uN)) { fb.className = 'feedback show err'; fb.innerHTML = '請同時填寫係數 a 及指數 n！'; return; }
+  const _first = !__tried.has(curSciQ); __tried.add(curSciQ); if (_first) sciTotal++;
+  if (Math.abs(uA - curSciQ.a) < 1e-6 && uN === curSciQ.n) {
+    if (_first) sciCorrect++;
+    sciScored = true;
+    fb.className = 'feedback show ok';
+    fb.innerHTML = `<strong>✅ 答對了！</strong><br>${curSciQ.steps}`;
+  } else {
+    let tip = (uA < 1 || uA >= 10) ? '（提醒：科學記數法要求 \\(1 \\le a < 10\\)！）' : '';
+    fb.className = 'feedback show err';
+    fb.innerHTML = `<strong>❌ 答錯了。</strong> ${tip}<br>正確答案：\\(${curSciQ.a} \\times 10^{${curSciQ.n}}\\)<br>${curSciQ.steps}`;
+  }
+  renderAllMath(fb);
+  document.getElementById('sciScore').textContent = `得分：${sciCorrect} / ${sciTotal}`;
+}
+
+// ==================== TAB 4: 二進制轉換 ====================
+let binMode = 'b2d', binCorrect = 0, binTotal = 0, curBinQ = null, binScored = false;
+
+function setBinMode(mode, btn) {
+  binMode = mode;
+  btn.parentElement.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  nextBinQuestion();
+}
+
+function generateBinQuestion(mode) {
+  if (mode === 'b2d') {
+    const dec = randInt(10, 55);
+    const bin = dec.toString(2);
+    const terms = bin.split('').map((d, i) => `${d} \\times 2^{${bin.length - 1 - i}}`).join(' + ');
+    return { prompt: '把下列二進數轉換成十進數：', math: `\\(${bin}_2\\)`, ans: String(dec), steps: `\\(${bin}_2 = ${terms} = ${dec}_{10}\\)` };
+  }
+  if (mode === 'd2b') {
+    const dec = randInt(12, 50);
+    const bin = dec.toString(2);
+    let tmp = dec, rows = [];
+    while (tmp > 0) { rows.push(`${tmp} ÷ 2 = ${Math.floor(tmp/2)} …… 餘 ${tmp%2}`); tmp = Math.floor(tmp/2); }
+    return { prompt: '把下列十進數轉換成二進數：', math: `\\(${dec}_{10}\\)`, ans: bin, steps: `連除 2 取餘數（由下至上）：<br>${rows.join('<br>')}<br>∴ \\(${dec}_{10} = ${bin}_2\\)` };
+  }
+  // Mode exp: expanded form -> binary
+  const dec = randInt(18, 63);
+  const bin = dec.toString(2);
+  const terms = [];
+  bin.split('').forEach((d, i) => {
+    if (d === '1') {
+      const p = bin.length - 1 - i;
+      terms.push(p === 0 ? '1' : (p === 1 ? '2' : `2^{${p}}`));
+    }
+  });
+  return { prompt: '把下列數式表示成二進數：', math: `\\(${terms.join(' + ')}\\)`, ans: bin, steps: `對應各個 2 的冪位值填上 1，其餘補 0：\\(${bin}_2\\)` };
+}
+
+function nextBinQuestion() {
+  curBinQ = generateBinQuestion(binMode); binScored = false;
+  document.getElementById('binPrompt').textContent = curBinQ.prompt;
+  const mEl = document.getElementById('binQMath'); mEl.innerHTML = curBinQ.math; renderAllMath(mEl);
+  document.getElementById('binInput').value = '';
+  document.getElementById('binFeedback').className = 'feedback';
+}
+
+function checkBinAnswer() {
+  const val = document.getElementById('binInput').value.trim();
+  const fb = document.getElementById('binFeedback');
+  if (!val) { fb.className = 'feedback show err'; fb.innerHTML = '請先輸入答案！'; return; }
+  const _first = !__tried.has(curBinQ); __tried.add(curBinQ); if (_first) binTotal++;
+  if (val === curBinQ.ans) {
+    if (_first) binCorrect++;
+    binScored = true;
+    fb.className = 'feedback show ok';
+    fb.innerHTML = `<strong>✅ 答對了！</strong><br>${curBinQ.steps}`;
+  } else {
+    fb.className = 'feedback show err';
+    fb.innerHTML = `<strong>❌ 答錯了。</strong> 正確答案是 <code>${curBinQ.ans}</code><br>${curBinQ.steps}`;
+  }
+  renderAllMath(fb);
+  document.getElementById('binScore').textContent = `得分：${binCorrect} / ${binTotal}`;
+}
+
+// ==================== TAB 5: DSE 實戰專區 ====================
+let dseMode = 'p1', dseCorrect = 0, dseTotal = 0;
+let curDseP1 = null, dseP1Scored = false;
+let curDseP2 = null, dseP2Answered = false;
+
+function setDseMode(mode, btn) {
+  dseMode = mode;
+  btn.parentElement.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('dseP1Area').style.display = mode === 'p1' ? 'block' : 'none';
+  document.getElementById('dseP2Area').style.display = mode === 'p2' ? 'block' : 'none';
+  if (mode === 'p1') nextDseP1(); else nextDseP2();
+}
+
+function generateDseP1() {
+  const a = pick([-4, -3, -2, 2, 3, 4]), b = pick([-3, -2, 2, 3]);
+  const k = pick([2, 3, 4]);
+  const c = pick([-5, -3, -2, 2, 4]), d = pick([-4, -2, 2, 5]);
+  const px = a * k - c, py = b * k - d;
+  if (px === 0 || py === 0) return generateDseP1();
+  const texAns = fmtPosIndexTex(px, py);
+  return {
+    math: `\\( \\dfrac{(x^{${a}} y^{${b}})^{${k}}}{x^{${c}} y^{${d}}} \\)`,
+    ans: fmtPosIndexPlain(px, py),
+    texAns,
+    ms: `
+      <div class="ms-box">
+        <strong>📋 DSE 評分標準（Marking Scheme）：</strong><br>
+        \\(\\dfrac{(x^{${a}} y^{${b}})^{${k}}}{x^{${c}} y^{${d}}} = \\dfrac{x^{${a*k}} y^{${b*k}}}{x^{${c}} y^{${d}}}\\) …… <strong>[1M]</strong>（運用 \\((a^m)^n = a^{mn}\\)）<br>
+        \\(= x^{${a*k}-(${c})} y^{${b*k}-(${d})} = x^{${px}} y^{${py}}\\) …… <strong>[1M]</strong>（運用 \\(\\frac{a^m}{a^n} = a^{m-n}\\)）<br>
+        \\(= ${texAns}\\) …… <strong>[1A]</strong>（以正指數表示最終答案）
+      </div>`
+  };
+}
+
+function nextDseP1() {
+  curDseP1 = generateDseP1(); dseP1Scored = false;
+  const mEl = document.getElementById('dseP1Math'); mEl.innerHTML = curDseP1.math; renderAllMath(mEl);
+  document.getElementById('dseP1Input').value = '';
+  document.getElementById('dseP1Feedback').className = 'feedback';
+}
+
+function checkDseP1() {
+  const val = document.getElementById('dseP1Input').value.trim();
+  const fb = document.getElementById('dseP1Feedback');
+  if (!val) { fb.className = 'feedback show err'; fb.innerHTML = '請先輸入答案！'; return; }
+  const res = checkPositiveIndexEquiv(val, curDseP1.ans);
+  const _first = !__tried.has(curDseP1); __tried.add(curDseP1); if (_first) dseTotal++;
+  if (res.ok) {
+    if (_first) dseCorrect++;
+    dseP1Scored = true;
+    fb.className = 'feedback show ok';
+    fb.innerHTML = `<strong>✅ 滿分 3/3！答對了！</strong>${curDseP1.ms}`;
+  } else {
+    fb.className = 'feedback show err';
+    fb.innerHTML = `<strong>❌ ${res.reason}</strong>${curDseP1.ms}`;
+  }
+  renderAllMath(fb);
+  document.getElementById('dseScore').textContent = `得分：${dseCorrect} / ${dseTotal}`;
+}
+
+function shuffleWithAns(opts, correctIdx) {
+  const tagged = opts.map((text, i) => ({ text, ok: i === correctIdx }));
+  for (let i = tagged.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+  }
+  return { opts: tagged.map(t => t.text), ans: tagged.findIndex(t => t.ok) };
+}
+
+function generateDseP2() {
+  const kind = pick(['samebase', 'negpow', 'sci', 'bin']);
+  if (kind === 'samebase') {
+    const sets = [
+      { base: 2, p1: 2, b1: 4, p2: 3, b2: 8 },
+      { base: 3, p1: 2, b1: 9, p2: 3, b2: 27 },
+      { base: 5, p1: 2, b1: 25, p2: 3, b2: 125 }
+    ];
+    const s = pick(sets);
+    const k1 = pick([2, 3]), k2 = pick([1, 2]);
+    const e1 = s.p1 * k1, e2 = s.p2 * k2, diff = e1 - e2;
+    if (diff <= 0) return generateDseP2();
+    const k1Str = k1 === 1 ? 'n' : `${k1}n`, k2Str = k2 === 1 ? 'n' : `${k2}n`;
+    const fmtP = d => d === 1 ? `${s.base}^n` : `${s.base}^{${d}n}`;
+    const rawOpts = [
+      `\\(${fmtP(diff)}\\)`,
+      `\\(${fmtP(diff + 1)}\\)`,
+      `\\(${fmtP(e1 + e2)}\\)`,
+      `\\(\\dfrac{1}{${fmtP(diff)}}\\)`
+    ];
+    const sh = shuffleWithAns(rawOpts, 0);
+    return {
+      tag: 'DSE Paper 2 ‧ 同底數冪化簡（動態）',
+      q: `化簡 \\(\\dfrac{${s.b1}^{${k1Str}}}{${s.b2}^{${k2Str}}}\\)（其中 \\(n\\) 為正整數）。`,
+      opts: sh.opts, ans: sh.ans,
+      exp: `\\(\\dfrac{(${s.base}^{${s.p1}})^{${k1Str}}}{(${s.base}^{${s.p2}})^{${k2Str}}} = \\dfrac{${s.base}^{${e1}n}}{${s.base}^{${e2}n}} = ${fmtP(diff)}\\)。`
+    };
+  }
+  if (kind === 'negpow') {
+    const c = pick([2, 3]), a = pick([2, 3]), k = pick([2, 3]);
+    const cPow = Math.pow(c, k), xPow = a * k;
+    const fakeDen = (cPow === c * k) ? cPow * 2 : c * k;
+    const rawOpts = [
+      `\\(\\dfrac{x^{${xPow}}}{${cPow}}\\)`,
+      `\\(\\dfrac{x^{${xPow}}}{${fakeDen}}\\)`,
+      `\\(\\dfrac{${cPow}}{x^{${xPow}}}\\)`,
+      `\\(-${c * k}x^{${xPow}}\\)`
+    ];
+    const sh = shuffleWithAns(rawOpts, 0);
+    return {
+      tag: 'DSE Paper 2 ‧ 負指數化簡（動態）',
+      q: `化簡 \\((${c}x^{-${a}})^{-${k}}\\)，並以正指數表示答案。`,
+      opts: sh.opts, ans: sh.ans,
+      exp: `\\(${c}^{-${k}} x^{(-${a})(-${k})} = \\dfrac{1}{${c}^{${k}}} x^{${xPow}} = \\dfrac{x^{${xPow}}}{${cPow}}\\)。`
+    };
+  }
+  if (kind === 'sci') {
+    const a1 = randInt(3, 8), a2 = randInt(2, 7), n = randInt(6, 9);
+    const res = Number((a1 - a2 / 10).toFixed(1));
+    const wrong1 = Number((a1 - a2).toFixed(1));
+    const rawOpts = [
+      `\\(${res} \\times 10^{${n}}\\)`,
+      `\\(${res} \\times 10^{${n-1}}\\)`,
+      `\\(${Number((a1 + a2/10).toFixed(1))} \\times 10^{${n}}\\)`,
+      `\\(${Math.abs(wrong1) || 1.5} \\times 10^{${n}}\\)`
+    ];
+    const sh = shuffleWithAns(rawOpts, 0);
+    return {
+      tag: 'DSE Paper 2 ‧ 科學記數法（動態）',
+      q: `計算 \\(${a1} \\times 10^{${n}} - ${a2} \\times 10^{${n-1}}\\)，並以科學記數法表示答案。`,
+      opts: sh.opts, ans: sh.ans,
+      exp: `\\(${a1} \\times 10^{${n}} - 0.${a2} \\times 10^{${n}} = ${res} \\times 10^{${n}}\\)。`
+    };
+  }
+  // bin
+  const pHigh = pick([6, 7]), pMid = pick([3, 4]), tail = pick([5, 6, 7]);
+  const val = Math.pow(2, pHigh) + Math.pow(2, pMid) + tail;
+  const bin = val.toString(2);
+  const w1 = (val ^ 2).toString(2), w2 = (val ^ 4).toString(2), w3 = (val ^ 8).toString(2);
+  const rawOpts = [`\\(${bin}_2\\)`, `\\(${w1}_2\\)`, `\\(${w2}_2\\)`, `\\(${w3}_2\\)`];
+  const sh = shuffleWithAns(rawOpts, 0);
+  return {
+    tag: 'DSE Paper 2 ‧ 二進制（動態）',
+    q: `把 \\(2^{${pHigh}} + 2^{${pMid}} + ${tail}\\) 表示成二進數。`,
+    opts: sh.opts, ans: sh.ans,
+    exp: `由於 \\(${tail} = ${tail.toString(2)}_2\\)，把各個 2 的冪對應位值填上 1 即得 \\(${bin}_2\\)。`
+  };
+}
+
+function nextDseP2() {
+  curDseP2 = generateDseP2();
+  dseP2Answered = false;
+  document.getElementById('dseP2Tag').textContent = curDseP2.tag;
+  const qEl = document.getElementById('dseP2Math'); qEl.innerHTML = curDseP2.q;
+  document.getElementById('dseP2Feedback').className = 'feedback';
+
+  const optWrap = document.getElementById('dseP2Options');
+  optWrap.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  curDseP2.opts.forEach((opt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.innerHTML = `<strong>${labels[idx]}.</strong> ${opt}`;
+    b.onclick = () => {
+      if (dseP2Answered) return;
+      dseP2Answered = true; dseTotal++;
+      window.SetEXP && SetEXP.record({type:'Ch.2|dse-p2', token:{}, ok: idx === curDseP2.ans, chapter:'Ch.2', level:'dse', label:'DSE 卷二 MC'});
+      const fb = document.getElementById('dseP2Feedback');
+      if (idx === curDseP2.ans) {
+        dseCorrect++; b.classList.add('correct');
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `<strong>✅ 答對了！</strong><br>題解：${curDseP2.exp}`;
+      } else {
+        b.classList.add('wrong'); optWrap.children[curDseP2.ans].classList.add('correct');
+        fb.className = 'feedback show err';
+        fb.innerHTML = `<strong>❌ 答錯了。</strong> 正確答案為 <strong>${labels[curDseP2.ans]}</strong>。<br>題解：${curDseP2.exp}`;
+      }
+      renderAllMath(fb);
+      document.getElementById('dseScore').textContent = `得分：${dseCorrect} / ${dseTotal}`;
+    };
+    optWrap.appendChild(b);
+  });
+  renderAllMath(document.getElementById('dseP2Area'));
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  buildIndexKeypad('lawKeypad', 'lawInput');
+  buildIndexKeypad('dseP1Keypad', 'dseP1Input');
+  nextLawQuestion();
+  nextSciQuestion();
+  nextBinQuestion();
+  nextDseP1();
+  nextDseP2();
+
+  const bindEnter = (id, fn) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') fn(); });
+  };
+  bindEnter('lawInput', checkLawAnswer);
+  bindEnter('sciA', checkSciAnswer);
+  bindEnter('sciN', checkSciAnswer);
+  bindEnter('binInput', checkBinAnswer);
+  bindEnter('dseP1Input', checkDseP1);
+  renderAllMath();
+});
+</script>
+
+<script>
+(function() {
+  function wrapCheck(name, cfgFn) {
+    const orig = window[name];
+    window[name] = function() {
+      const c = cfgFn(); const t0 = c.total(), k0 = c.correct();
+      orig.apply(this, arguments);
+      if (c.total() > t0 && window.SetEXP) {
+        SetEXP.record({ type: c.type(), token: c.token(), ok: c.correct() > k0, chapter: 'Ch.2', level: c.level(), label: c.label() });
+      }
+    };
+  }
+  const sciLv = () => sciMode === 'conv' ? 1 : 2;
+  const binLv = () => binMode === 'b2d' ? 1 : (binMode === 'd2b' ? 2 : 3);
+  wrapCheck('checkLawAnswer', () => ({ total: () => lawTotal, correct: () => lawCorrect, token: () => curLawQ, type: () => 'Ch.2|law|L' + lawLevel, level: () => lawLevel, label: () => '指數化簡 L' + lawLevel }));
+  wrapCheck('checkSciAnswer', () => ({ total: () => sciTotal, correct: () => sciCorrect, token: () => curSciQ, type: () => 'Ch.2|sci|' + sciMode, level: sciLv, label: () => '科學記數法 ' + (sciMode === 'conv' ? 'A' : 'B') }));
+  wrapCheck('checkBinAnswer', () => ({ total: () => binTotal, correct: () => binCorrect, token: () => curBinQ, type: () => 'Ch.2|bin|' + binMode, level: binLv, label: () => '二進制轉換' }));
+  wrapCheck('checkDseP1', () => ({ total: () => dseTotal, correct: () => dseCorrect, token: () => curDseP1, type: () => 'Ch.2|dse-p1', level: () => 'dse', label: () => 'DSE 卷一甲(1)' }));
+})();
+</script>
+
+<script data-goatcounter="https://gigiyung0119.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+
+<a href="index.html" style="position:fixed;top:14px;left:14px;z-index:9999;background:#4f46e5;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,0.2);">🏠 返回目錄</a>
+<script src="exp_tracker.js"></script>
+</body>
+</html>
