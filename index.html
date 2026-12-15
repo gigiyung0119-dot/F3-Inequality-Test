@@ -1,175 +1,363 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>S3 Mathematics — Interactive Learning Hub</title>
+  <title>S3 Mathematics Interactive Hub | 3D 班數學溫習平台</title>
   <style>
     :root {
       --primary: #4f46e5;
-      --primary-light: #eef2ff;
       --primary-dark: #3730a3;
-      --accent: #0d9488;
-      --bg: #f8fafc;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --text: #0f172a;
+      --text: #1e293b;
       --muted: #64748b;
-      --border: #e2e8f0;
-      --radius: 16px;
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      padding-bottom: 50px;
     }
-
-    header {
-      background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+    .hero {
+      background: linear-gradient(135deg, #3730a3, #6366f1);
       color: #fff;
-      padding: 36px 20px 30px;
+      padding: 36px 16px 56px;
       text-align: center;
-      box-shadow: 0 4px 18px rgba(79, 70, 229, 0.2);
     }
-    header h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 800; }
-    header p { margin-top: 8px; font-size: 0.98rem; opacity: 0.92; }
-
+    .hero h1 { font-size: 28px; font-weight: 800; }
+    .hero p { margin-top: 8px; opacity: 0.92; font-size: 15px; }
     .container {
-      max-width: 980px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 28px 16px 50px;
-      flex: 1;
+      max-width: 860px;
+      margin: -34px auto 0;
+      padding: 0 16px;
     }
-
-    .section-title {
-      font-size: 1.08rem;
-      font-weight: 700;
-      margin-bottom: 16px;
-      color: var(--text);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-      gap: 18px;
-    }
-
-    .topic-card {
+    .card {
       background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(15,23,42,0.08);
+      margin-bottom: 20px;
+    }
+    .login-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .login-row input {
+      flex: 1;
+      min-width: 130px;
+      padding: 11px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+    }
+    .login-row input:focus { border-color: var(--primary); }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-outline {
+      background: #eef2ff;
+      color: var(--primary-dark);
+    }
+    .btn-outline:hover { background: #e0e7ff; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 9px; }
+    .msg { margin-top: 10px; font-size: 13px; color: #dc2626; font-weight: 600; }
+    .profile-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .profile-name { font-size: 20px; font-weight: 800; }
+    .lvl-pill {
+      display: inline-block;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-left: 8px;
+    }
+    .exp-bar-wrap {
+      margin-top: 14px;
+      background: #e2e8f0;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .exp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #818cf8);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    .exp-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    .quick-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .nav-tile {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 15px;
       text-decoration: none;
-      color: inherit;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    .nav-tile:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .nav-tile.soon { opacity: 0.65; cursor: not-allowed; }
+    .section-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; color: var(--text); }
+    .chapters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .ch-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 22px;
+      text-decoration: none;
+      color: var(--text);
+      box-shadow: 0 4px 14px rgba(15,23,42,0.07);
+      border-top: 5px solid var(--primary);
+      transition: transform 0.2s, box-shadow 0.2s;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    .topic-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--primary);
-      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.14);
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--primary-light);
-      color: var(--primary);
-      margin-bottom: 10px;
-      width: fit-content;
-    }
-    .badge.soon { background: #f1f5f9; color: var(--muted); }
-
-    .topic-card h2 { font-size: 1.15rem; margin-bottom: 6px; color: var(--text); }
-    .topic-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 16px; }
-
-    .open-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 600;
-      font-size: 0.9rem;
-      padding: 10px 16px;
-      border-radius: 10px;
-      width: 100%;
-    }
-    .topic-card.disabled { opacity: 0.65; pointer-events: none; }
-    .topic-card.disabled .open-btn { background: #cbd5e1; color: #475569; }
-
-    footer {
-      text-align: center;
-      padding: 18px;
-      font-size: 0.84rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-      background: #fff;
+    .ch-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15,23,42,0.12); }
+    .ch-tag { font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase; }
+    .ch-card h3 { font-size: 19px; margin-top: 6px; }
+    .ch-card p { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+    .ch-go { margin-top: 16px; font-weight: 800; color: var(--primary); font-size: 14px; }
+    @media (max-width: 520px) {
+      .quick-nav { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-
-<header>
-  <h1>📐 S3 Mathematics Learning Hub</h1>
-  <p>中三數學互動自學平台 — 請選擇課題開始溫習與測驗</p>
-</header>
-
-<main class="container">
-  <div class="section-title">📚 Choose a Chapter (選擇課題)</div>
-
-  <div class="grid">
-    <!-- Chapter 3: Linear Inequalities -->
-    <a href="s3_inequalities_platform.html" class="topic-card">
-      <div>
-        <span class="badge">Chapter 3 • Ready</span>
-        <h2>Linear Inequalities</h2>
-        <p>Inequality signs, number lines, solving linear inequalities &amp; word problems（一元一次不等式）</p>
-      </div>
-      <div class="open-btn">Start Learning (進入課題) →</div>
-    </a>
-
-    <!-- Chapter 7: Area & Volume (III) -->
-    <a href="s3_area_volume_platform.html" class="topic-card">
-      <div>
-        <span class="badge">Chapter 7 • Ready</span>
-        <h2>Area &amp; Volume (III)</h2>
-        <p>Pyramids, Cones, Frustums, Spheres, Similar Solids &amp; DSE Corner（立體面積與體積）</p>
-      </div>
-      <div class="open-btn">Start Learning (進入課題) →</div>
-    </a>
-
-    <!-- 預留給日後新課題 -->
-    <a href="next_topic.html" class="topic-card disabled">
-      <div>
-        <span class="badge soon">Template • 待加入</span>
-        <h2>Next Topic (新課題名稱)</h2>
-        <p>日後新增任何課題，只需上載新 HTML 並修改這裡的 href 檔名（移除 disabled）即可。</p>
-      </div>
-      <div class="open-btn">Coming Soon (即將開放)</div>
-    </a>
+  <div class="hero">
+    <h1>📐 S3 Mathematics 互動溫習平台</h1>
+    <p>登入 3D 班帳號，答題賺取 EXP 升 Level，挑戰班級排行榜！</p>
   </div>
-</main>
 
-<footer>
-  S3 Mathematics Interactive Platform • Hosted on GitHub Pages
-</footer>
+  <div class="container">
+    <!-- 登入 / 學生個人檔案卡片 -->
+    <div class="card">
+      <div id="loginView">
+        <div style="font-weight:800;font-size:16px;margin-bottom:10px;">🔑 3D 班學生登入</div>
+        <div class="login-row">
+          <input id="sidInput" type="text" placeholder="輸入學號（如 3D01）" maxlength="6" />
+          <input id="pinInput" type="password" inputmode="numeric" placeholder="4 位數 PIN" maxlength="4" />
+          <button class="btn" id="loginBtn" onclick="doLogin()">登入</button>
+        </div>
+        <div id="loginMsg" class="msg"></div>
+      </div>
 
-<script data-goatcounter="https://gigiyung0119.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
-  
+      <div id="profileView" style="display:none;">
+        <div class="profile-top">
+          <div>
+            <span class="profile-name" id="pNick">3D01</span>
+            <span class="lvl-pill" id="pLvl">Lv.1</span>
+            <div style="font-size:13px;color:#64748b;margin-top:3px;" id="pSid">學號：3D01</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="editNickname()">✏️ 改 Nickname</button>
+            <button class="btn btn-outline btn-sm" onclick="doLogout()">登出</button>
+          </div>
+        </div>
+        <div class="exp-bar-wrap">
+          <div class="exp-bar-fill" id="expFill"></div>
+        </div>
+        <div class="exp-meta">
+          <span id="pExp">總 EXP：0</span>
+          <span id="pNext">距離下一級還差 100 EXP</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 排行榜與角色入口 -->
+    <div class="quick-nav">
+      <a class="nav-tile" href="leaderboard.html">🏆 3D 班排行榜（總榜 &amp; 各課榜）</a>
+      <a class="nav-tile soon" href="javascript:void(0)" onclick="alert('🧙‍♂️ 角色換裝、寵物與抽卡商城即將推出！快先多賺 EXP 和金幣吧！')">🧙‍♂️ 我的角色 &amp; 商城（即將推出）</a>
+    </div>
+
+    <!-- 課題清單 -->
+    <div class="section-title">📚 選擇溫習課題</div>
+    <div class="chapters">
+      <a class="ch-card" href="F3Ch3_v2.html" style="border-top-color:#0ea5e9;">
+        <div>
+          <div class="ch-tag" style="color:#0284c7;">Chapter 3</div>
+          <h3>Linear Inequalities in One Unknown</h3>
+          <p>一元一次不等式：基本概念、解不等式與數線表示、互動練習。</p>
+        </div>
+        <div class="ch-go" style="color:#0284c7;">進入課題 →</div>
+      </a>
+
+      <a class="ch-card" href="s3_area_volume_platform.html" style="border-top-color:#4f46e5;">
+        <div>
+          <div class="ch-tag">Chapter 7</div>
+          <h3>Area and Volume (III)</h3>
+          <p>角錐體、圓錐體、平截頭體、球體與相似立體：例題、圖示測驗及 DSE 專區。</p>
+        </div>
+        <div class="ch-go">進入課題 →</div>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwdXM8CTysHGIllbL6n7s_etoWia3t7PV8b1RWbebOs1yckGAInXOZb5xUi6KLZulQ0/exec";
+
+function expNeed(L) {
+  var base = [30,40,55,70,90,110,130,155,180,200];
+  if (L <= 10) return base[L-1];
+  if (L <= 19) return 240 + (L-11)*40;
+  if (L === 20) return 600;
+  return 600 + (L-20)*60;
+}
+function levelInfo(totalExp) {
+  var L = 1, rem = Number(totalExp) || 0;
+  while (rem >= expNeed(L)) { rem -= expNeed(L); L++; }
+  return { level: L, cur: rem, need: expNeed(L) };
+}
+
+    function renderProfile(data) {
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("profileView").style.display = "block";
+      const nick = data.nickname || data.studentId;
+      const exp = Number(data.exp || 0);
+      const li = levelInfo(exp);
+      const lvl = li.level;
+
+      document.getElementById("pNick").textContent = nick;
+      document.getElementById("pLvl").textContent = "Lv." + lvl;
+      document.getElementById("pSid").textContent = "學號：" + data.studentId;
+      document.getElementById("pExp").textContent = "Lv." + lvl + "｜" + li.cur + " / " + li.need + " EXP";
+      document.getElementById("pNext").textContent = "距離 Lv." + (lvl + 1) + " 還差 " + (li.need - li.cur) + " EXP";
+      document.getElementById("expFill").style.width = Math.round(li.cur / li.need * 100) + "%";
+    }
+
+    async function doLogin() {
+      const sid = document.getElementById("sidInput").value.trim().toUpperCase();
+      const pin = document.getElementById("pinInput").value.trim();
+      const msg = document.getElementById("loginMsg");
+      if (!sid || !pin) { msg.textContent = "請輸入學號及 4 位數 PIN。"; return; }
+      msg.textContent = "⏳ 登入中...";
+      document.getElementById("loginBtn").disabled = true;
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "login", studentId: sid, pin: pin })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          localStorage.setItem("s3_student_id", data.studentId);
+          localStorage.setItem("s3_student_pin", pin);
+          localStorage.setItem("s3_student_nick", data.nickname || "");
+          localStorage.setItem("s3_student_exp", String(data.exp));
+          localStorage.setItem("s3_student_lvl", String(data.level));
+          msg.textContent = "";
+          renderProfile(data);
+        } else {
+          msg.textContent = data.msg || "登入失敗，請檢查學號與 PIN。";
+        }
+      } catch (e) {
+        msg.textContent = "連線失敗，請稍後再試。";
+      } finally {
+        document.getElementById("loginBtn").disabled = false;
+      }
+    }
+
+    async function editNickname() {
+      const sid = localStorage.getItem("s3_student_id");
+      const current = localStorage.getItem("s3_student_nick") || "";
+      const next = prompt("輸入你的新 Nickname（最多 16 字，會顯示在排行榜）：", current);
+      if (next === null) return;
+      const clean = next.trim().slice(0, 16);
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "setNickname", studentId: sid, nickname: clean })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          localStorage.setItem("s3_student_nick", data.nickname);
+          document.getElementById("pNick").textContent = data.nickname || sid;
+          alert("✅ Nickname 已更新！");
+        }
+      } catch (e) {
+        alert("更新失敗，請稍後再試。");
+      }
+    }
+
+    function doLogout() {
+      localStorage.removeItem("s3_student_id");
+      localStorage.removeItem("s3_student_pin");
+      localStorage.removeItem("s3_student_nick");
+      localStorage.removeItem("s3_student_exp");
+      localStorage.removeItem("s3_student_lvl");
+      document.getElementById("profileView").style.display = "none";
+      document.getElementById("loginView").style.display = "block";
+    }
+
+    // 自動恢復已登入狀態並向伺服器同步最新 EXP
+    (async function autoRestore() {
+      const sid = localStorage.getItem("s3_student_id");
+      const pin = localStorage.getItem("s3_student_pin");
+      if (!sid || !pin) return;
+      renderProfile({
+        studentId: sid,
+        nickname: localStorage.getItem("s3_student_nick") || "",
+        exp: Number(localStorage.getItem("s3_student_exp") || 0),
+        level: Number(localStorage.getItem("s3_student_lvl") || 1)
+      });
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "login", studentId: sid, pin: pin })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          localStorage.setItem("s3_student_nick", data.nickname || "");
+          localStorage.setItem("s3_student_exp", String(data.exp));
+          localStorage.setItem("s3_student_lvl", String(data.level));
+          renderProfile(data);
+        }
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>
