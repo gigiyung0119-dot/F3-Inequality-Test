@@ -800,7 +800,7 @@
   function checkDseMc(idx, oIdx, btn) {
     document.getElementById(`dse-q-${idx}`).querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected")); btn.classList.add("selected");
     const fb = document.getElementById(`dse-fb-${idx}`), hintBox = document.getElementById(`dse-hint-${idx}`), item = dseTestData[idx];
-    if (oIdx === item.answer) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>答對了！</strong> ${item.explain}`; if (!dseAnswered[idx]) { dseAnswered[idx] = true; dseScore++; document.getElementById("dseScore").textContent = `得分：${dseScore} / ${dseTestData.length}`; } }
+    if (oIdx === item.answer) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>答對了！</strong> ${item.explain}`; if (!dseAnswered[idx]) { dseAnswered[idx] = true; dseScore++; window.awardOnce && awardOnce('dse-'+idx, 'Ch.7', 15, 'DSE Q'+(idx+1)); document.getElementById("dseScore").textContent = `得分：${dseScore} / ${dseTestData.length}`; } }
     else { dseWrong[idx]++; fb.className = "feedback wrong"; if (dseWrong[idx] >= 2) { fb.innerHTML = `❌ <strong>答錯超過一次！</strong>請參考下方圖解提示再試。`; hintBox.classList.add("show"); } else fb.innerHTML = `❌ <strong>答錯了！</strong>請再試一次。`; }
     renderAllMath();
   }
@@ -808,7 +808,7 @@
     const raw = document.getElementById(`dse-in-${idx}`).value.trim(), fb = document.getElementById(`dse-fb-${idx}`), hintBox = document.getElementById(`dse-hint-${idx}`), item = dseTestData[idx];
     if (!raw) { fb.className = "feedback wrong"; fb.innerHTML = "⚠️ 請先輸入答案！"; return; }
     const norm = normalizeExpr(raw);
-    if (item.accepted.some(a => normalizeExpr(a) === norm)) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>答對了！</strong>題解：${item.displayAns}`; if (!dseAnswered[idx]) { dseAnswered[idx] = true; dseScore++; document.getElementById("dseScore").textContent = `得分：${dseScore} / ${dseTestData.length}`; } }
+    if (item.accepted.some(a => normalizeExpr(a) === norm)) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>答對了！</strong>題解：${item.displayAns}`; if (!dseAnswered[idx]) { dseAnswered[idx] = true; dseScore++; window.awardOnce && awardOnce('dse-'+idx, 'Ch.7', 15, 'DSE Q'+(idx+1)); document.getElementById("dseScore").textContent = `得分：${dseScore} / ${dseTestData.length}`; } }
     else { dseWrong[idx]++; fb.className = "feedback wrong"; if (dseWrong[idx] >= 2) { fb.innerHTML = `❌ <strong>答錯超過一次！</strong>請參考下方圖解提示再試。`; hintBox.classList.add("show"); } else fb.innerHTML = `❌ <strong>答錯了！</strong>請再試一次。`; }
     renderAllMath();
   }
@@ -831,7 +831,7 @@
   function checkVocab(qIdx, oIdx, btn) {
     document.getElementById(`vq-${qIdx}`).querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected")); btn.classList.add("selected");
     const fb = document.getElementById(`vq-fb-${qIdx}`), hintBox = document.getElementById(`vq-hint-${qIdx}`), item = vocabQuizData[qIdx];
-    if (oIdx === item.answer) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>Correct!</strong> ${item.explain}`; if (!vocabAnswered[qIdx]) { vocabAnswered[qIdx] = true; vocabCorrectCount++; document.getElementById("vocabScore").textContent = `Score: ${vocabCorrectCount} / ${vocabQuizData.length}`; } }
+    if (oIdx === item.answer) { fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>Correct!</strong> ${item.explain}`; if (!vocabAnswered[qIdx]) { vocabAnswered[qIdx] = true; vocabCorrectCount++; window.awardOnce && awardOnce('vq-'+qIdx, 'Ch.7', 5, 'Vocab Quiz Q'+(qIdx+1)); document.getElementById("vocabScore").textContent = `Score: ${vocabCorrectCount} / ${vocabQuizData.length}`; } }
     else { vocabWrongCounts[qIdx]++; fb.className = "feedback wrong"; if (vocabWrongCounts[qIdx] >= 2) { fb.innerHTML = `❌ <strong>Incorrect again!</strong> Check the visual hint below!`; hintBox.classList.add("show"); } else fb.innerHTML = `❌ <strong>Incorrect!</strong> Try again!`; }
     renderAllMath();
   }
@@ -902,7 +902,7 @@
     const norm = normalizeExpr(raw), item = state.data[qIdx];
     if (item.accepted.some(ans => normalizeExpr(ans) === norm)) {
       fb.className = "feedback correct"; fb.innerHTML = `✅ <strong>Correct!</strong> Solution: ${item.displayAns}`;
-      if (!state.answered[qIdx]) { state.answered[qIdx] = true; state.score++; document.getElementById(state.scoreEl).textContent = `Score: ${state.score} / ${state.data.length}`; }
+      if (!state.answered[qIdx]) { state.answered[qIdx] = true; state.score++; if (window.awardExp) { if (prefix === 'cq') { const lv = topicLevels[currentCalcTopic]; awardExp('Ch.7', 5*lv, 'Calc Quiz '+currentCalcTopic+' L'+lv); } else { window.awardOnce && awardOnce('fq-'+qIdx, 'Ch.7', 5, 'Formula Quiz Q'+(qIdx+1)); } } document.getElementById(state.scoreEl).textContent = `Score: ${state.score} / ${state.data.length}`; }
     } else {
       state.wrongCounts[qIdx]++; fb.className = "feedback wrong";
       if (state.wrongCounts[qIdx] >= 2) { fb.innerHTML = `❌ <strong>Not quite!</strong> Check the visual hint below!`; hintBox.classList.add("show"); }
@@ -956,5 +956,6 @@
 
 <a href="index.html" style="position:fixed;top:14px;left:14px;z-index:9999;background:#4f46e5;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,0.2);">🏠 返回目錄</a>
   
+<script src="exp_tracker.js"></script>
 </body>
 </html>

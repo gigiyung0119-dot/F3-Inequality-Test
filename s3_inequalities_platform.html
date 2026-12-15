@@ -1059,7 +1059,7 @@ function nextVocabQuestion() {
       vocabAnswered = true; vocabTotal++;
       const fb = document.getElementById('vocabFeedback');
       if (idx === curVocabQ.ans) {
-        vocabCorrect++; b.classList.add('correct');
+        vocabCorrect++; b.classList.add('correct'); window.awardExp && awardExp('Ch.3', 5, 'Vocab');
         fb.className = 'feedback show ok';
         fb.innerHTML = `<strong>✅ Correct! 答對了！</strong> ${curVocabQ.exp}`;
       } else {
@@ -1123,7 +1123,7 @@ function checkTransAnswer() {
   if (!val) { fb.className = 'feedback show err'; fb.innerHTML = 'Please enter an inequality first! 請先輸入不等式。'; return; }
   if (!transScored) transTotal++;
   if (areInequalitiesEquivalent(val, curTransQ.ans)) {
-    if (!transScored) transCorrect++;
+    if (!transScored) { transCorrect++; window.awardExp && awardExp('Ch.3', 5*transLevel, 'Words to Inequality L'+transLevel); }
     transScored = true; fb.className = 'feedback show ok';
     fb.innerHTML = `<strong>✅ Correct! 答對了！</strong> Model answer: <code>${curTransQ.ans.replace('>=','≥').replace('<=','≤')}</code>`;
   } else {
@@ -1219,7 +1219,7 @@ function checkGraphDraw() {
   if (nlState.circle !== expectedCircle) errors.push(`Use a ${expectedCircle.toUpperCase()} circle (${expectedCircle === 'solid' ? '● included' : '○ excluded'}).`);
   if (nlState.dir !== expectedDir) errors.push(`Arrow should point ${expectedDir.toUpperCase()} (${expectedDir === 'right' ? '→ greater than' : '← less than'}).`);
   if (errors.length === 0) {
-    if (!graphDrawScored) graphCorrect++;
+    if (!graphDrawScored) { graphCorrect++; window.awardExp && awardExp('Ch.3', 5, 'Number Line Draw'); }
     graphDrawScored = true; fb.className = 'feedback show ok';
     fb.innerHTML = `<strong>✅ Perfect Graph! 完全正確！</strong>`;
   } else {
@@ -1246,7 +1246,7 @@ function checkGraphRead() {
   if (!userAns) { fb.className = 'feedback show err'; fb.innerHTML = 'Please enter an inequality first! 請先輸入不等式。'; return; }
   if (!graphReadScored) graphTotal++;
   if (areInequalitiesEquivalent(userAns, targetStr)) {
-    if (!graphReadScored) graphCorrect++;
+    if (!graphReadScored) { graphCorrect++; window.awardExp && awardExp('Ch.3', 5, 'Number Line Read'); }
     graphReadScored = true; fb.className = 'feedback show ok';
     fb.innerHTML = `<strong>✅ Correct! 答對了！</strong> The inequality is <code>${targetStr.replace('>=','≥').replace('<=','≤')}</code>.`;
   } else {
@@ -1365,7 +1365,7 @@ function checkSolveAnswer() {
   if (!val) { fb.className = 'feedback show err'; fb.innerHTML = 'Please enter your solution first! 請先輸入答案。'; return; }
   if (!solveScored) solveTotal++;
   if (areInequalitiesEquivalent(val, curSolveQ.ans)) {
-    if (!solveScored) solveCorrect++;
+    if (!solveScored) { solveCorrect++; window.awardExp && awardExp('Ch.3', 5*solveLevel, 'Solving L'+solveLevel); }
     solveScored = true; fb.className = 'feedback show ok';
     fb.innerHTML = `<strong>✅ Correct! 答對了！</strong><br>Steps: ${curSolveQ.steps}`;
   } else {
@@ -1468,7 +1468,7 @@ function checkWpAnswer() {
   const okA = areInequalitiesEquivalent(uIneq, curWpQ.ineq), okB = Number(uFinal) === curWpQ.ans;
   if (!wpScored) wpTotal++;
   if (okA && okB) {
-    if (!wpScored) wpCorrect++;
+    if (!wpScored) { wpCorrect++; window.awardExp && awardExp('Ch.3', 5*wpLevel, 'Word Problem L'+wpLevel); }
     wpScored = true; fb.className = 'feedback show ok';
     fb.innerHTML = `<strong>✅ Both parts correct! 全部答對！</strong><br>${curWpQ.sol}`;
   } else {
@@ -1510,5 +1510,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
 <a href="index.html" style="position:fixed;top:14px;left:14px;z-index:9999;background:#4f46e5;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,0.2);">🏠 返回目錄</a>
               
+<script src="exp_tracker.js"></script>
 </body>
 </html>
