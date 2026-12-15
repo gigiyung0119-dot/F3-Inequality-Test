@@ -55,7 +55,7 @@ function levelInfo(totalExp) {
         localStorage.setItem("s3_student_exp", String(exp));
         localStorage.setItem("s3_student_lvl", String(lvl));
         const pill = document.getElementById("s3ExpPill");
-        if (pill) const li = levelInfo(exp); pill.textContent = `${localStorage.getItem("s3_student_nick") || currentSid} · Lv.${li.level} · ${li.cur}/${li.need} EXP`;
+        if (pill) { const li = levelInfo(exp); pill.textContent = `${localStorage.getItem("s3_student_nick") || currentSid} · Lv.${li.level} · ${li.cur}/${li.need} EXP`; }
         showToast(leveledUp ? `🎉 恭喜升級 Lv.${lvl}！（+${points} EXP）` : `✨ +${points} EXP！`, leveledUp);
       }
     } catch (e) {}
