@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 班數學排行榜 | S3 Maths Leaderboard</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --gold: #f59e0b;
+      --silver: #94a3b8;
+      --bronze: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+    .header {
+      background: linear-gradient(135deg, #4338ca, #6366f1);
+      color: #fff;
+      padding: 20px 16px 36px;
+      text-align: center;
+      position: relative;
+    }
+    .back-btn {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.32); }
+    .header h1 { font-size: 26px; margin-top: 24px; letter-spacing: 0.5px; }
+    .header p { font-size: 14px; opacity: 0.9; margin-top: 6px; }
+    .container {
+      max-width: 780px;
+      margin: -22px auto 0;
+      padding: 0 14px;
+      position: relative;
+      z-index: 2;
+    }
+    .demo-banner {
+      display: none;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      background: var(--card);
+      padding: 8px;
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(15,23,42,0.08);
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 110px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(79,70,229,0.3);
+    }
+    .podium {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+    .podium-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px 10px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(15,23,42,0.07);
+      border-top: 5px solid var(--silver);
+    }
+    .podium-card.rank-1 {
+      border-top-color: var(--gold);
+      padding: 22px 10px;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 45%);
+    }
+    .podium-card.rank-3 { border-top-color: var(--bronze); }
+    .medal { font-size: 30px; line-height: 1; }
+    .podium-name { font-weight: 800; font-size: 15px; margin-top: 8px; word-break: break-word; }
+    .podium-id { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .podium-exp {
+      display: inline-block;
+      margin-top: 8px;
+      background: #eef2ff;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .board-card {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(15,23,42,0.07);
+      overflow: hidden;
+    }
+    .board-header {
+      display: grid;
+      grid-template-columns: 56px 1fr 78px 96px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 56px 1fr 78px 96px;
+      align-items: center;
+      padding: 13px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+    }
+    .row:last-child { border-bottom: none; }
+    .row.me { background: #eef2ff; }
+    .rank-num { font-weight: 800; color: var(--muted); }
+    .student-cell { display: flex; flex-direction: column; }
+    .student-nick { font-weight: 700; color: var(--text); }
+    .student-sid { font-size: 12px; color: var(--muted); }
+    .lvl-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-align: center;
+      width: fit-content;
+    }
+    .exp-val { font-weight: 800; color: var(--primary); text-align: right; }
+    .loading { text-align: center; padding: 36px; color: var(--muted); font-size: 14px; }
+    @media (max-width: 520px) {
+      .board-header, .row { grid-template-columns: 44px 1fr 64px 80px; padding: 11px 12px; }
+      .header h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a class="back-btn" href="index.html">🏠 返回目錄</a>
+    <h1>🏆 3D 班數學排行榜</h1>
+    <p>努力答題賺取 EXP 升 Level，每榜只顯示頭 10 名，加油衝上榜！</p>
+  </div>
+
+  <div class="container">
+    <div id="demoBanner" class="demo-banner">
+      👀 目前為<strong>預覽示範模式</strong>（假數據）。將下方程式碼的 <code>API_URL</code> 換成你的 Google Apps Script 網址即可即時同步 3D 班真實分數！
+    </div>
+
+    <div id="tabs" class="tabs"></div>
+    <div id="podium" class="podium"></div>
+
+    <div class="board-card">
+      <div class="board-header">
+        <div>排名</div>
+        <div>同學</div>
+        <div>等級</div>
+        <div style="text-align:right;">EXP</div>
+      </div>
+      <div id="boardBody">
+        <div class="loading">⏳ 正在載入排行榜...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+function expNeed(L) {
+  var base = [30,40,55,70,90,110,130,155,180,200];
+  if (L <= 10) return base[L-1];
+  if (L <= 19) return 240 + (L-11)*40;
+  if (L === 20) return 600;
+  return 600 + (L-20)*60;
+}
+function levelInfo(totalExp) {
+  var L = 1, rem = Number(totalExp) || 0;
+  while (rem >= expNeed(L)) { rem -= expNeed(L); L++; }
+  return { level: L, cur: rem, need: expNeed(L) };
+}
+    // 把這裡換成你部署後的 Google Apps Script /exec 網址
+    const API_URL = "https://script.google.com/macros/s/AKfycbwdXM8CTysHGIllbL6n7s_etoWia3t7PV8b1RWbebOs1yckGAInXOZb5xUi6KLZulQ0/exec";
+
+    const DEMO_DATA = {
+      ok: true,
+      chapters: ["Ch.3", "Ch.7"],
+      leaderboard: [
+        { studentId: "3D05", nickname: "幾何戰神", exp: 420, level: 5, chapters: { "Ch.3": 140, "Ch.7": 280 } },
+        { studentId: "3D12", nickname: "阿基米德", exp: 360, level: 4, chapters: { "Ch.3": 190, "Ch.7": 170 } },
+        { studentId: "3D01", nickname: "數學小天才", exp: 310, level: 4, chapters: { "Ch.3": 100, "Ch.7": 210 } },
+        { studentId: "3D18", nickname: "圓錐大師", exp: 250, level: 3, chapters: { "Ch.3": 60, "Ch.7": 190 } },
+        { studentId: "3D23", nickname: "3D23", exp: 180, level: 2, chapters: { "Ch.3": 110, "Ch.7": 70 } },
+        { studentId: "3D09", nickname: "不等式殺手", exp: 150, level: 2, chapters: { "Ch.3": 150, "Ch.7": 0 } }
+      ]
+    };
+
+    let allStudents = [];
+    let chapters = [];
+    let currentTab = "TOTAL";
+    const mySid = (localStorage.getItem("s3_student_id") || "").toUpperCase();
+
+    async function loadLeaderboard() {
+      if (!API_URL || API_URL === "https://script.google.com/macros/s/AKfycbwdXM8CTysHGIllbL6n7s_etoWia3t7PV8b1RWbebOs1yckGAInXOZb5xUi6KLZulQ0/exec") {
+        document.getElementById("demoBanner").style.display = "block";
+        initData(DEMO_DATA);
+        return;
+      }
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        if (data.ok) initData(data);
+        else document.getElementById("boardBody").innerHTML = '<div class="loading">無法讀取排行榜資料。</div>';
+      } catch (err) {
+        document.getElementById("boardBody").innerHTML = '<div class="loading">連線失敗，請稍後再試。</div>';
+      }
+    }
+
+    function initData(data) {
+      allStudents = data.leaderboard || [];
+      chapters = data.chapters && data.chapters.length ? data.chapters : ["Ch.3", "Ch.7"];
+      renderTabs();
+      renderBoard();
+    }
+
+    function renderTabs() {
+      const tabBox = document.getElementById("tabs");
+      const items = [{ key: "TOTAL", label: "🏆 總 EXP 榜" }]
+        .concat(chapters.map(ch => ({ key: ch, label: "📘 " + ch + " 榜" })));
+      tabBox.innerHTML = items.map(t =>
+        `<button class="tab-btn ${currentTab === t.key ? "active" : ""}" onclick="switchTab('${t.key}')">${t.label}</button>`
+      ).join("");
+    }
+
+    function switchTab(tabKey) {
+      currentTab = tabKey;
+      renderTabs();
+      renderBoard();
+    }
+
+    function getScore(stu) {
+      if (currentTab === "TOTAL") return stu.exp || 0;
+      return (stu.chapters && stu.chapters[currentTab]) ? stu.chapters[currentTab] : 0;
+    }
+
+    function renderBoard() {
+      const sorted = [...allStudents].sort((a, b) => getScore(b) - getScore(a) || a.studentId.localeCompare(b.studentId));
+      const top3 = sorted.slice(0, 3);
+      const podiumOrder = [top3[1], top3[0], top3[2]];
+      const medals = ["🥈", "🥇", "🥉"];
+      const rankClasses = ["rank-2", "rank-1", "rank-3"];
+
+      document.getElementById("podium").innerHTML = podiumOrder.map((s, idx) => {
+        if (!s) return `<div></div>`;
+        return `
+          <div class="podium-card ${rankClasses[idx]}">
+            <div class="medal">${medals[idx]}</div>
+            <div class="podium-name">${escapeHtml(s.nickname || s.studentId)}</div>
+            <div class="podium-id">${s.studentId} · Lv.${levelInfo(s.exp).level}</div>
+            <div class="podium-exp">${getScore(s)} EXP</div>
+          </div>
+        `;
+      }).join("");
+
+      if (!sorted.length) {
+        document.getElementById("boardBody").innerHTML = '<div class="loading">暫時未有紀錄，快去答題搶頭香！</div>';
+        return;
+      }
+
+      const TOP_N = 10;
+      const rowHtml = (s, i) => {
+        const rank = i + 1;
+        const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`;
+        const isMe = mySid && s.studentId === mySid;
+        return `
+          <div class="row ${isMe ? "me" : ""}">
+            <div class="rank-num">${medal}</div>
+            <div class="student-cell">
+              <span class="student-nick">${escapeHtml(s.nickname || s.studentId)} ${isMe ? "(你)" : ""}</span>
+              <span class="student-sid">${s.studentId}</span>
+            </div>
+            <div><span class="lvl-badge">Lv.${levelInfo(s.exp).level}</span></div>
+            <div class="exp-val">${getScore(s)} EXP</div>
+          </div>
+        `;
+      };
+      let html = sorted.slice(0, TOP_N).map(rowHtml).join("");
+      const myIdx = sorted.findIndex(s => s.studentId === mySid);
+      if (myIdx >= TOP_N) {
+        html += '<div style="text-align:center;color:#94a3b8;padding:6px 0;font-size:13px;">⋯</div>' + rowHtml(sorted[myIdx], myIdx);
+      }
+      document.getElementById("boardBody").innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",""":"&quot;","'":"&#39;" }[m]));
+    }
+
+    loadLeaderboard();
+  </script>
+</body>
+</html>
