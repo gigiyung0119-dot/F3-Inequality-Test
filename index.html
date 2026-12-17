@@ -226,6 +226,7 @@
 
     <!-- 排行榜與角色入口 -->
     <div class="quick-nav">
+      <a class="nav-tile" id="teacherTile" href="teacher.html" style="display:none;grid-column:1/-1;">👩‍🏫 老師面板：全班 EXP 及最後上線時間</a>
       <a class="nav-tile" href="leaderboard.html">🏆 3D 班排行榜（總榜 &amp; 各課榜）</a>
       <a class="nav-tile soon" href="javascript:void(0)" onclick="alert('🧙‍♂️ 角色換裝、寵物與抽卡商城即將推出！快先多賺 EXP 和金幣吧！')">🧙‍♂️ 我的角色 &amp; 商城（即將推出）</a>
     </div>
@@ -233,6 +234,15 @@
     <!-- 課題清單 -->
     <div class="section-title">📚 選擇溫習課題</div>
     <div class="chapters">
+      <a class="ch-card" href="s3_ch1_factorization_platform.html" style="border-top-color:#e11d48;">
+        <div>
+          <div class="ch-tag" style="color:#e11d48;">Chapter 1</div>
+          <h3>多項式的因式分解 Factorization of Polynomials</h3>
+          <p>提公因式、分組分解、平方差、完全平方、十字相乘法（圖像示範）及 DSE 實戰專區。</p>
+        </div>
+        <div class="ch-go" style="color:#e11d48;">進入課題 →</div>
+      </a>
+
       <a class="ch-card" href="s3_ch2_indices_platform.html" style="border-top-color:#0d9488;">
         <div>
           <div class="ch-tag" style="color:#0d9488;">Chapter 2</div>
@@ -288,6 +298,7 @@ function levelInfo(totalExp) {
 }
 
     function renderProfile(data) {
+      document.getElementById("teacherTile").style.display = String(data.studentId).toUpperCase() === "3D34" ? "flex" : "none";
       document.getElementById("loginView").style.display = "none";
       document.getElementById("profileView").style.display = "block";
       const nick = data.nickname || data.studentId;
@@ -357,6 +368,7 @@ function levelInfo(totalExp) {
     }
 
     function doLogout() {
+      document.getElementById("teacherTile").style.display = "none";
       localStorage.removeItem("s3_student_id");
       localStorage.removeItem("s3_student_pin");
       localStorage.removeItem("s3_student_nick");

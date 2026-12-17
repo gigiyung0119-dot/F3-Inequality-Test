@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>老師面板 | 3D 班 EXP 總覽</title>
+<style>
+  :root{--primary:#4f46e5;--primary-dark:#3730a3;--bg:#f1f5f9;--card:#fff;--text:#1e293b;--muted:#64748b;--bad:#dc2626;--warn:#d97706;--ok:#16a34a;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);padding-bottom:48px}
+  .header{background:linear-gradient(135deg,#4338ca,#6366f1);color:#fff;padding:22px 16px 40px;text-align:center;position:relative}
+  .header h1{font-size:24px;margin-top:22px}.header p{font-size:14px;opacity:.9;margin-top:6px}
+  .back-btn{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.2);color:#fff;text-decoration:none;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:700}
+  .container{max-width:1100px;margin:-24px auto 0;padding:0 14px;position:relative}
+  .card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 4px 14px rgba(15,23,42,.08);margin-bottom:16px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  input,select{padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:14px;outline:none;background:#fff}
+  input:focus,select:focus{border-color:var(--primary)}
+  .btn{background:var(--primary);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
+  .btn:hover{background:var(--primary-dark)}
+  .btn-o{background:#eef2ff;color:var(--primary-dark)}.btn-o.active{background:var(--primary);color:#fff}
+  .msg{color:var(--bad);font-size:13px;font-weight:600;margin-top:8px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+  .stat{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.06);text-align:center}
+  .stat b{display:block;font-size:24px;color:var(--primary)}.stat span{font-size:12px;color:var(--muted)}
+  .tbl-wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #eef2f7;white-space:nowrap}
+  th{background:#f8fafc;color:var(--muted);font-size:12px;cursor:pointer;user-select:none;position:sticky;top:0}
+  th:hover{color:var(--primary)}
+  td.num,th.num{text-align:right}
+  tr.stale td{background:#fef2f2}tr.never td{background:#f1f5f9;color:var(--muted)}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+  .t-ok{background:#dcfce7;color:#166534}.t-warn{background:#fef3c7;color:#92400e}.t-bad{background:#fee2e2;color:#991b1b}.t-none{background:#e2e8f0;color:#475569}
+  .small{font-size:12px;color:var(--muted)}
+  .lbl{font-size:12px;color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<div class="header">
+  <a class="back-btn" href="index.html">🏠 返回目錄</a>
+  <h1>👩‍🏫 老師面板：3D 班 EXP 總覽</h1>
+  <p>只限老師帳號登入 ‧ 可按學號、EXP、最後上線時間排序</p>
+</div>
+
+<div class="container">
+  <div class="card" id="loginCard">
+    <div style="font-weight:800;margin-bottom:10px;">🔑 老師登入</div>
+    <div class="row">
+      <input id="sid" value="3D34" maxlength="6" style="width:100px" />
+      <input id="pin" type="password" inputmode="numeric" placeholder="PIN" maxlength="4" style="width:110px" />
+      <button class="btn" id="loginBtn">登入</button>
+    </div>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <div id="panel" style="display:none">
+    <div class="stats" id="stats"></div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <span class="lbl">排序：</span>
+        <button class="btn btn-o active" data-sort="sid">學號</button>
+        <button class="btn btn-o" data-sort="exp">EXP</button>
+        <button class="btn btn-o" data-sort="last">最後上線</button>
+        <button class="btn btn-o" id="dirBtn">⬆ 由小到大</button>
+      </div>
+      <div class="row">
+        <span class="lbl">EXP 範圍：</span>
+        <select id="chSel"></select>
+        <span class="lbl">超過</span>
+        <select id="staleSel">
+          <option value="3">3 日</option><option value="7" selected>7 日</option><option value="14">14 日</option><option value="30">30 日</option>
+        </select>
+        <span class="lbl">未上線標紅</span>
+        <input id="q" placeholder="搜尋學號／暱稱" style="width:150px" />
+        <button class="btn btn-o" id="refreshBtn">🔄 重新整理</button>
+        <button class="btn btn-o" id="csvBtn">⬇ 匯出 CSV</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tbl-wrap"><table>
+        <thead><tr>
+          <th data-sort="sid">學號</th><th>暱稱</th><th class="num" data-sort="level">Level</th>
+          <th class="num" data-sort="exp" id="expTh">EXP</th><th class="num" data-sort="week">近 7 日 EXP</th><th data-sort="last">最後上線</th>
+        </tr></thead>
+        <tbody id="body"></tbody>
+      </table></div>
+      <div class="small" style="margin-top:10px">「最後上線」以學生登入或賺取 EXP 的時間為準（香港時間）。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwdXM8CTysHGIllbL6n7s_etoWia3t7PV8b1RWbebOs1yckGAInXOZb5xUi6KLZulQ0/exec";
+let DATA = null, sortKey = "sid", asc = true, creds = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function load() {
+  $("loginMsg").textContent = "";
+  try {
+    const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "teacherList", studentId: creds.sid, pin: creds.pin }) });
+    const data = await res.json();
+    if (!data.ok) { $("loginMsg").textContent = data.msg || "登入失敗。"; $("loginCard").style.display = ""; $("panel").style.display = "none"; sessionStorage.removeItem("s3_teacher"); return; }
+    DATA = data;
+    sessionStorage.setItem("s3_teacher", JSON.stringify(creds));
+    $("loginCard").style.display = "none"; $("panel").style.display = "block";
+    buildChSel(); render();
+  } catch (e) { $("loginMsg").textContent = "連線失敗，請稍後再試。"; }
+}
+function buildChSel() {
+  const cur = $("chSel").value || "TOTAL";
+  const chs = [...(DATA.chapters || [])].sort((a, b) => parseInt(a.replace(/\D/g, "")) - parseInt(b.replace(/\D/g, "")));
+  $("chSel").innerHTML = `<option value="TOTAL">總 EXP</option>` + chs.map(c => `<option value="${esc(c)}">${esc(c)} EXP</option>`).join("");
+  $("chSel").value = [...$("chSel").options].some(o => o.value === cur) ? cur : "TOTAL";
+}
+const expOf = s => $("chSel").value === "TOTAL" ? s.exp : ((s.chapters || {})[$("chSel").value] || 0);
+const tsOf = s => { const t = Date.parse(s.lastActive); return isNaN(t) ? null : t; };
+function rel(t) {
+  if (t === null) return "從未上線";
+  const m = Math.floor((Date.now() - t) / 60000);
+  if (m < 1) return "剛剛";
+  if (m < 60) return m + " 分鐘前";
+  const h = Math.floor(m / 60); if (h < 24) return h + " 小時前";
+  return Math.floor(h / 24) + " 日前";
+}
+const fmt = t => t === null ? "—" : new Date(t).toLocaleString("zh-HK", { timeZone: "Asia/Hong_Kong", hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+const sidNum = s => parseInt(s.studentId.replace(/\D/g, "")) || 0;
+
+function view() {
+  const q = $("q").value.trim().toLowerCase();
+  let list = DATA.students.filter(s => !q || s.studentId.toLowerCase().includes(q) || (s.nickname || "").toLowerCase().includes(q));
+  const dir = asc ? 1 : -1;
+  const cmp = {
+    sid: (a, b) => sidNum(a) - sidNum(b),
+    exp: (a, b) => expOf(a) - expOf(b),
+    level: (a, b) => a.level - b.level,
+    week: (a, b) => a.weekExp - b.weekExp,
+    last: (a, b) => (tsOf(a) ?? -1) - (tsOf(b) ?? -1)
+  }[sortKey];
+  return list.sort((a, b) => dir * cmp(a, b) || sidNum(a) - sidNum(b));
+}
+function render() {
+  const list = view(), staleMs = Number($("staleSel").value) * 86400000, now = Date.now();
+  const all = DATA.students;
+  const today = all.filter(s => { const t = tsOf(s); return t && now - t < 86400000; }).length;
+  const stale = all.filter(s => { const t = tsOf(s); return t === null || now - t > staleMs; }).length;
+  const avg = all.length ? Math.round(all.reduce((a, s) => a + expOf(s), 0) / all.length) : 0;
+  $("stats").innerHTML = [["全班人數", all.length], ["24 小時內上線", today], [`${$("staleSel").value} 日內沒上線`, stale], ["平均 EXP", avg]]
+    .map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("expTh").textContent = $("chSel").value === "TOTAL" ? "EXP" : $("chSel").value + " EXP";
+  $("body").innerHTML = list.map(s => {
+    const t = tsOf(s), isNever = t === null, isStale = !isNever && now - t > staleMs;
+    const cls = isNever ? "never" : (isStale ? "stale" : "");
+    const tag = isNever ? "t-none" : (isStale ? "t-bad" : (now - t < 86400000 ? "t-ok" : "t-warn"));
+    return `<tr class="${cls}"><td><b>${esc(s.studentId)}</b></td><td>${esc(s.nickname || "—")}</td><td class="num">${s.level}</td>
+      <td class="num"><b>${expOf(s)}</b></td><td class="num">${s.weekExp}</td>
+      <td><span class="tag ${tag}">${rel(t)}</span> <span class="small">${fmt(t)}</span></td></tr>`;
+  }).join("") || `<tr><td colspan="6" style="text-align:center;color:#64748b">沒有符合的資料</td></tr>`;
+  document.querySelectorAll("[data-sort].btn").forEach(b => b.classList.toggle("active", b.dataset.sort === sortKey));
+  $("dirBtn").textContent = asc ? "⬆ 由小到大" : "⬇ 由大到小";
+}
+function setSort(k) {
+  if (sortKey === k) asc = !asc;
+  else { sortKey = k; asc = (k === "sid"); }
+  render();
+}
+document.querySelectorAll("[data-sort]").forEach(el => el.onclick = () => setSort(el.dataset.sort));
+$("dirBtn").onclick = () => { asc = !asc; render(); };
+["chSel", "staleSel"].forEach(id => $(id).onchange = render);
+$("q").oninput = render;
+$("refreshBtn").onclick = load;
+$("loginBtn").onclick = () => {
+  creds = { sid: $("sid").value.trim().toUpperCase(), pin: $("pin").value.trim() };
+  if (!creds.sid || !creds.pin) { $("loginMsg").textContent = "請輸入學號及 PIN。"; return; }
+  load();
+};
+$("pin").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
+$("csvBtn").onclick = () => {
+  const chs = [...(DATA.chapters || [])].sort((a, b) => parseInt(a.replace(/\D/g, "")) - parseInt(b.replace(/\D/g, "")));
+  const head = ["學號", "暱稱", "Level", "總EXP", "近7日EXP", ...chs.map(c => c + " EXP"), "最後上線(HKT)"];
+  const rows = view().map(s => [s.studentId, s.nickname, s.level, s.exp, s.weekExp, ...chs.map(c => (s.chapters || {})[c] || 0), fmt(tsOf(s))]);
+  const csv = [head, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "3D_EXP_" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+};
+const saved = sessionStorage.getItem("s3_teacher");
+if (saved) { try { creds = JSON.parse(saved); load(); } catch (e) {} }
+</script>
+</body>
+</html>

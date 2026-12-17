@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中三數學 Ch1：多項式的因式分解 — 互動式學習及 DSE 實戰平台</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderAllMath()"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #eef2ff;
+      --primary-dark: #3730a3;
+      --accent: #0d9488;
+      --accent-light: #f0fdfa;
+      --dse-bg: #fce7f3;
+      --dse-text: #9d174d;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    button { touch-action: manipulation; font-family: inherit; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.65; padding-bottom: 70px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+      color: white; padding: 26px 20px 22px; text-align: center;
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.2);
+    }
+    header h1 { font-size: clamp(1.35rem, 3.5vw, 1.95rem); font-weight: 700; }
+    header p { margin-top: 6px; font-size: 0.95rem; opacity: 0.92; }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 20px 16px; }
+
+    .tabs {
+      display: flex; gap: 6px; background: var(--card); padding: 6px; border-radius: var(--radius);
+      box-shadow: var(--shadow); margin-bottom: 24px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      flex: 1 0 auto; min-width: 128px; padding: 10px 12px; border: none; background: transparent;
+      color: var(--muted); font-weight: 600; font-size: 0.88rem; border-radius: 10px; cursor: pointer; white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3); }
+    .tab-btn:hover:not(.active) { background: var(--primary-light); color: var(--primary); }
+    .tab-btn.dse-tab.active { background: #be185d; box-shadow: 0 2px 8px rgba(190, 24, 93, 0.3); }
+
+    .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 22px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.22rem; color: var(--primary-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card h3 { font-size: 1.04rem; color: var(--text); margin: 10px 0 6px; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .badge-l1 { background: #dcfce7; color: #166534; }
+    .badge-l2 { background: #fef3c7; color: #92400e; }
+    .badge-l3 { background: #fce7f3; color: #9d174d; }
+    .badge-l4 { background: #ede9fe; color: #5b21b6; }
+    .badge-dse { background: var(--dse-bg); color: var(--dse-text); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+
+    .formula-box {
+      border: 1px solid var(--border); border-radius: 12px; padding: 15px; background: #fcfdff;
+    }
+    .formula-math {
+      font-size: 1.15rem; color: var(--primary-dark); margin: 8px 0;
+      padding: 8px 10px; background: var(--primary-light); border-radius: 8px; text-align: center;
+    }
+    .formula-ex { font-size: 0.9rem; color: var(--muted); margin-top: 6px; }
+
+    .alert-warn {
+      background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text);
+      padding: 13px 16px; border-radius: 10px; font-size: 0.92rem; margin: 12px 0;
+    }
+
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .level-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .level-btn {
+      padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
+      font-size: 0.86rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.15s;
+    }
+    .level-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .score-pill {
+      background: var(--primary-light); color: var(--primary-dark); padding: 6px 14px;
+      border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+    }
+
+    .q-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin-bottom: 14px; font-size: 1.05rem;
+    }
+
+    .math-input {
+      width: 100%; padding: 13px 16px; font-size: 1.12rem; font-family: "Consolas", "Courier New", monospace;
+      border: 2px solid var(--border); border-radius: 12px; outline: none; transition: border-color 0.2s;
+      background: #fff;
+    }
+    .math-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+
+    .sci-input-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 18px 0 16px;
+    }
+    .sci-input-row #sciA { width: 135px; text-align: center; }
+    .sci-ten-wrap {
+      display: inline-flex; align-items: flex-start; gap: 4px;
+    }
+    .sci-ten-base { font-size: 1.55rem; font-weight: 700; line-height: 1.2; padding-top: 8px; }
+    .sci-input-row #sciN {
+      width: 78px; padding: 6px 8px; font-size: 1rem; text-align: center;
+      margin-top: -12px; border-radius: 9px;
+    }
+    .short-div {
+      display: inline-block; background: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 16px; margin-top: 8px; font-family: "Consolas", "Noto Sans TC", monospace;
+      font-size: 0.92rem;
+    }
+    .sd-table { border-collapse: collapse; }
+    .sd-table td { padding: 2px 8px; vertical-align: middle; white-space: nowrap; }
+    .sd-div { text-align: right; font-weight: 700; color: var(--primary); }
+    .sd-num {
+      text-align: right; min-width: 38px; border-left: 2px solid #334155;
+      border-bottom: 2px solid #334155; font-weight: 700;
+    }
+    .sd-last { text-align: right; min-width: 38px; font-weight: 700; color: #dc2626; }
+    .sd-rem { color: #dc2626; font-weight: 700; padding-left: 12px !important; }
+    .sd-note { margin-top: 8px; font-size: 0.88rem; font-weight: 700; color: var(--accent); }
+
+    .keypad { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
+    .key-btn {
+      min-width: 44px; min-height: 44px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 9px;
+      background: #f8fafc; font-size: 1rem; font-weight: 700; color: var(--text); cursor: pointer;
+      transition: all 0.12s;
+    }
+    .key-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .key-btn.key-sign { background: #eef2ff; border-color: #a5b4fc; color: var(--primary-dark); }
+    .key-btn.key-del { background: #fef2f2; border-color: #fecaca; color: var(--error); }
+
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 14px 0; }
+    .opt-btn {
+      padding: 14px 16px; border: 2px solid var(--border); border-radius: 12px; background: #fff;
+      text-align: left; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .opt-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+    .opt-btn.correct { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+    .opt-btn.wrong { border-color: var(--error); background: var(--error-bg); color: var(--error); }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none; padding: 11px 22px;
+      border-radius: 10px; font-weight: 600; font-size: 0.94rem; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: var(--accent); color: #fff; border: none; padding: 11px 22px;
+      border-radius: 10px; font-weight: 600; font-size: 0.94rem; cursor: pointer;
+    }
+    .btn-secondary:hover { opacity: 0.9; }
+
+    .feedback {
+      margin-top: 14px; padding: 14px 16px; border-radius: 12px; display: none; font-size: 0.95rem;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); border: 1px solid #86efac; color: #166534; }
+    .feedback.err { background: var(--error-bg); border: 1px solid #fca5a5; color: #991b1b; }
+
+    .ms-box {
+      background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 10px; padding: 12px 14px;
+      margin-top: 10px; color: #831843; font-size: 0.92rem;
+    }
+
+    .back-to-top {
+      position: fixed; bottom: 22px; right: 22px; width: 44px; height: 44px; border-radius: 50%;
+      background: var(--primary); color: #fff; border: none; font-size: 1.2rem; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35); display: none; z-index: 99;
+    }
+    .back-to-top.visible { display: flex; align-items: center; justify-content: center; }
+
+    @media (max-width: 600px) {
+      .keypad { gap: 6px; }
+      .key-btn { flex: 1 0 17%; }
+      .card { padding: 16px; }
+      .tab-btn { min-width: 112px; font-size: 0.82rem; padding: 9px 10px; }
+    }
+  
+    .step { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; margin:8px 0; background:#f8fafc; border:1px solid var(--border); border-radius:10px; font-size:0.95rem; }
+    .step-n { flex:0 0 26px; height:26px; border-radius:50%; background:var(--primary); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:0.85rem; }
+    .exp-note { margin-top:14px; padding:10px 14px; background:#eef2ff; border-radius:10px; font-size:0.85rem; color:var(--primary-dark); }
+    .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+    .flow-step { background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; padding:8px 12px; font-size:0.92rem; font-weight:600; color:var(--primary-dark); }
+    .flow-arrow { color:var(--muted); font-weight:700; }
+    .mount-gap > .card { margin-bottom:18px; }
+    code { background:#f1f5f9; padding:1px 6px; border-radius:6px; }
+    svg text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif; }
+
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>✂️ 中三數學 Ch1：多項式的因式分解</h1>
+  <p>提公因式、分組分解、恆等式、十字相乘法 — 互動式概念溫習、動態練習及 DSE 實戰平台</p>
+</header>
+
+<div class="container">
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" onclick="switchTab('vault', this)">📐 因式分解寶庫</button>
+    <button class="tab-btn" onclick="switchTab('gcf', this)">🔧 提公因式與分組</button>
+    <button class="tab-btn" onclick="switchTab('idt', this)">✨ 恆等式</button>
+    <button class="tab-btn" onclick="switchTab('cross', this)">✖️ 十字相乘法</button>
+    <button class="tab-btn dse-tab" onclick="switchTab('dse', this)">🏆 DSE 實戰專區</button>
+  </div>
+
+  <section id="tab-vault" class="tab-panel active">
+    <div class="card">
+      <h2>1. 因式分解的方法</h2>
+      <div class="grid-3">
+        <div class="formula-box">
+          <h3>① 提取公因式</h3>
+          <div class="formula-math">\(ab+ac = a(b+c)\)</div>
+          <div class="formula-ex">例：\(4ax+6xy = 2x(2a+3y)\)<br>留意：\(6-5k = -(5k-6)\)</div>
+        </div>
+        <div class="formula-box">
+          <h3>② 併項法（分組分解）</h3>
+          <div class="formula-math">\(ax+ay+bx+by = (x+y)(a+b)\)</div>
+          <div class="formula-ex">例：\(4hx-6h-14x+21 = (2x-3)(2h-7)\)<br>併項前，先提取各項的公因數。</div>
+        </div>
+        <div class="formula-box">
+          <h3>③ 平方差</h3>
+          <div class="formula-math">\(a^2-b^2 \equiv (a+b)(a-b)\)</div>
+          <div class="formula-ex">例：\(x^2-16 = (x+4)(x-4)\)</div>
+        </div>
+        <div class="formula-box">
+          <h3>④ 完全平方</h3>
+          <div class="formula-math">\(a^2\pm 2ab+b^2 \equiv (a\pm b)^2\)</div>
+          <div class="formula-ex">例：\(x^2+6x+9 = (x+3)^2\)<br>\(4x^2-4x+1 = (2x-1)^2\)</div>
+        </div>
+        <div class="formula-box" style="border-color:#a5b4fc; background:#eef2ff;">
+          <h3>⑤ 十字相乘法</h3>
+          <div class="formula-math" style="background:#fff;">\(x^2+qx+r = (x+a)(x+b)\)<br>其中 \(ab = r\)，\(a+b = q\)</div>
+          <div class="formula-ex">涵蓋 \(x^2+qx+r\)、\(px^2+qx+r\)、\(px^2+qxy+ry^2\) 三種形式。</div>
+        </div>
+        <div class="formula-box">
+          <h3>⑥ 把括號當作整體</h3>
+          <div class="formula-math">設 \(u = x+2\)，再因式分解</div>
+          <div class="formula-ex">例：\(100(x+2)^2+20(x+2)+1 = (10x+21)^2\)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. 解題策略（建議次序）</h2>
+      <div class="flow">
+        <span class="flow-step">① 先提取公因式（包括 \(-1\)）</span><span class="flow-arrow">→</span>
+        <span class="flow-step">② 數項數</span><span class="flow-arrow">→</span>
+        <span class="flow-step">③ 選方法</span><span class="flow-arrow">→</span>
+        <span class="flow-step">④ 檢查是否分解至最簡</span>
+      </div>
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="formula-box">
+          <h3>按項數選擇方法</h3>
+          <p>• <strong>2 項</strong>：平方差 \(a^2-b^2\)（或提公因式）。</p>
+          <p>• <strong>3 項</strong>：先看是否完全平方，否則用十字相乘法。</p>
+          <p>• <strong>4 項或以上</strong>：併項法；若含二次三項式，先分解該部分。</p>
+        </div>
+        <div class="formula-box">
+          <h3>十字相乘法：符號判斷（\(x^2+qx+r\)）</h3>
+          <p>• \(r>0,\ q>0\)：兩個因數都是<strong>正數</strong>。</p>
+          <p>• \(r>0,\ q<0\)：兩個因數都是<strong>負數</strong>。</p>
+          <p>• \(r<0\)：兩個因數<strong>一正一負</strong>，絕對值較大的一個與 \(q\) 同號。</p>
+        </div>
+      </div>
+      <div class="alert-warn">
+        <strong>⚠️ 常見錯誤：</strong>① 忘記先提取公因數（例如 \(2x^2-8 = 2(x+2)(x-2)\)，不要只寫 \((2x+4)(x-2)\)）；② \(x^2\) 係數為負時沒有先提取 \(-1\)；③ 提取整項後，括號內忘記留下 \(1\)。
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-gcf" class="tab-panel"><div id="mount-gcf"></div></section>
+  <section id="tab-idt" class="tab-panel"><div id="mount-idt"></div></section>
+  <section id="tab-cross" class="tab-panel"><div id="mount-cross"></div></section>
+  <section id="tab-dse" class="tab-panel"><div id="mount-dse"></div></section>
+</div>
+
+<button class="back-to-top" id="backToTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+
+const UID = {n:0};
+const randInt=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+const nzInt=(a,b)=>{let v=0;while(v===0)v=randInt(a,b);return v;};
+const sgn=()=>Math.random()<0.5?1:-1;
+const MINUS='\u2212';
+const sg=n=>(n<0?MINUS:'+')+Math.abs(n);
+
+/* ===== 多項式（項：{c, e:{var:exp}}）===== */
+const keyOf=e=>Object.keys(e).filter(k=>e[k]>0).sort().map(k=>k+e[k]).join('');
+function norm(p){const m=new Map();p.forEach(t=>{const e={};Object.keys(t.e).forEach(k=>{if(t.e[k]>0)e[k]=t.e[k];});const key=keyOf(e);if(m.has(key))m.get(key).c+=t.c;else m.set(key,{c:t.c,e});});return [...m.values()].filter(t=>t.c!==0);}
+const padd=(p,q)=>norm([...p,...q]);
+const pscale=(p,k)=>norm(p.map(t=>({c:t.c*k,e:t.e})));
+const pneg=p=>pscale(p,-1);
+const pmul=(p,q)=>{const r=[];p.forEach(a=>q.forEach(b=>{const e={...a.e};Object.keys(b.e).forEach(k=>e[k]=(e[k]||0)+b.e[k]);r.push({c:a.c*b.c,e});}));return norm(r);};
+const ppow=(p,n)=>{let r=[{c:1,e:{}}];for(let i=0;i<n;i++)r=pmul(r,p);return r;};
+const mono=(c,e)=>norm([{c,e:e||{}}]);
+const lin=(co,k)=>{const r=[];Object.keys(co).forEach(v=>{if(co[v])r.push({c:co[v],e:{[v]:1}});});if(k)r.push({c:k,e:{}});return r;};
+const evalP=(p,vals)=>p.reduce((s,t)=>s+t.c*Object.keys(t.e).reduce((m,k)=>m*Math.pow(vals[k],t.e[k]),1),0);
+const tdeg=t=>Object.values(t.e).reduce((a,b)=>a+b,0);
+function sortP(p,order,asc){return p.slice().sort((a,b)=>{const da=tdeg(a),db=tdeg(b);if(da!==db)return asc?da-db:db-da;for(const v of order){const d=(b.e[v]||0)-(a.e[v]||0);if(d)return d;}return 0;});}
+function monoTex(e){return Object.keys(e).filter(k=>e[k]>0).sort().map(k=>e[k]>1?`${k}^{${e[k]}}`:k).join('');}
+function polyTex(p,o={}){
+  const ts=o.raw?p:sortP(p,o.order||[],o.asc);
+  if(!ts.length)return '0';
+  return ts.map((t,i)=>{const m=monoTex(t.e),a=Math.abs(t.c),body=m?(a===1?m:`${a}${m}`):`${a}`;
+    if(i===0)return (t.c<0?'-':'')+body;
+    return (t.c<0?' - ':' + ')+body;}).join('');
+}
+function polyPlain(p,o={}){
+  const ts=o.raw?p:sortP(p,o.order||[],o.asc);
+  return ts.map((t,i)=>{const m=Object.keys(t.e).filter(k=>t.e[k]>0).sort().map(k=>t.e[k]>1?`${k}^${t.e[k]}`:k).join('*');
+    const a=Math.abs(t.c);let body=m?(a===1?m:`${a}*${m}`):`${a}`;
+    return (i===0?(t.c<0?'-':''):(t.c<0?'-':'+'))+body;}).join('')||'0';
+}
+function cTex(p){ // 單項式（含係數）用作公因式
+  if(!p||!p.length)return '';
+  const t=p[0],m=monoTex(t.e);
+  if(!m)return t.c===1?'':(t.c===-1?'-':String(t.c));
+  return t.c===1?m:(t.c===-1?'-'+m:`${t.c}${m}`);
+}
+function cPlain(p){
+  if(!p||!p.length)return '';
+  const t=p[0],m=Object.keys(t.e).filter(k=>t.e[k]>0).sort().map(k=>t.e[k]>1?`${k}^${t.e[k]}`:k).join('*');
+  if(!m)return t.c===1?'':(t.c===-1?'-':String(t.c)+'*');
+  return (t.c===1?'':t.c===-1?'-':t.c+'*')+m;
+}
+// facs: [{p, asc}] 連續相同因式合併為次方
+function facsTex(facs,order){
+  const out=[];
+  facs.forEach(f=>{const s=polyTex(f.p,{order,asc:f.asc});const l=out[out.length-1];if(l&&l.s===s)l.n++;else out.push({s,n:1});});
+  return out.map(o=>`(${o.s})`+(o.n>1?`^{${o.n}}`:'')).join('');
+}
+function plainOf(coef,facs,order){
+  let pre=cPlain(coef);
+  if(pre!==''&&pre!=='-'&&!pre.endsWith('*'))pre+='*';
+  return pre+facs.map(f=>'('+polyPlain(f.p,{order})+')').join('*');
+}
+function mkQ(vars,orig,coef,facs,o={}){
+  const order=vars;
+  return {
+    vars,orig,factors:facs.map(f=>f.p),
+    texQ:o.texQ||polyTex(orig,{order,asc:o.asc,raw:o.raw}),
+    texAns:cTex(coef)+facsTex(facs,order),
+    plain:plainOf(coef,facs,order),
+    steps:o.steps||'',meta:o.meta||null
+  };
+}
+function primNorm(f,order){ // 回傳 {k, p}：f = k*p，p 首項為正且係數互質
+  const s=sortP(f,order,false);let g=0;f.forEach(t=>g=gcd(g,t.c));
+  const sign=s[0].c<0?-1:1;
+  return {k:sign*g,p:pscale(f,sign/g)};
+}
+const lex=(v,k)=>mono(k,{[v]:1});
+
+/* ===== 答案解析與判分 ===== */
+function normInput(raw){
+  return raw.replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).toLowerCase()
+    .replace(/\s+/g,'').replace(/[\u2212\u2013\u2014]/g,'-').replace(/[\u00d7\u00b7]/g,'*').replace(/[\[{]/g,'(').replace(/[\]}]/g,')');
+}
+function evalExpr(s0,vals){
+  const s=s0.replace(/(\d|[a-z]|\))(?=[a-z(])/g,'$1*').replace(/\)(?=\d)/g,')*');
+  let pos=0;const peek=()=>s[pos];
+  function expr(){let v=term();while(peek()==='+'||peek()==='-'){const o=s[pos++];const r=term();v=o==='+'?v+r:v-r;}return v;}
+  function term(){let v=unary();while(peek()==='*'){pos++;v=v*unary();}return v;}
+  function unary(){if(peek()==='-'){pos++;return -unary();}if(peek()==='+'){pos++;return unary();}return power();}
+  function power(){const b=primary();if(peek()==='^'){pos++;const e=unary();return Math.pow(b,e);}return b;}
+  function primary(){
+    if(peek()==='('){pos++;const v=expr();if(peek()!==')')return NaN;pos++;return v;}
+    const c=peek();
+    if(c&&/[a-z]/.test(c)){pos++;return vals[c]===undefined?NaN:vals[c];}
+    const st=pos;while(pos<s.length&&/[0-9.]/.test(s[pos]))pos++;
+    if(pos===st)return NaN;return parseFloat(s.slice(st,pos));
+  }
+  try{const r=expr();return pos===s.length?r:NaN;}catch(e){return NaN;}
+}
+function randPts(vars,n=7){const pts=[];for(let i=0;i<n;i++){const o={};vars.forEach(v=>o[v]=randInt(-6,7));pts.push(o);}return pts;}
+function splitTop(s){
+  const groups=[];let left='',i=0,bad=false;
+  while(i<s.length){
+    if(s[i]==='('){let d=0,j=i;for(;j<s.length;j++){if(s[j]==='(')d++;else if(s[j]===')'){d--;if(d===0)break;}}
+      if(d!==0){bad=true;break;}
+      const content=s.slice(i+1,j);let exp=1,k=j+1;
+      if(s[k]==='^'){const m=/^\^(\d+)/.exec(s.slice(k));if(!m){bad=true;break;}exp=parseInt(m[1],10);k+=m[0].length;}
+      groups.push({content,exp});i=k;
+    }else{left+=s[i];i++;}
+  }
+  return {groups,left,bad};
+}
+function checkFactor(part,raw){
+  const s=normInput(raw);
+  if(!s)return {st:'empty',msg:'請先輸入答案！'};
+  if(!/^[0-9a-z+\-*^().]+$/.test(s))return {st:'format',msg:'格式錯誤：只可使用數字、字母、+ − ^ 及括號。'};
+  const letters=s.match(/[a-z]/g)||[];
+  if(letters.some(c=>!part.vars.includes(c)))return {st:'format',msg:'答案中出現了題目沒有的變數。'};
+  const pts=randPts(part.vars);
+  for(const pt of pts){
+    const u=evalExpr(s,pt),t=evalP(part.orig,pt);
+    if(!Number.isFinite(u))return {st:'format',msg:'格式錯誤，請檢查括號及符號（例如 (x+2)(x-3)）。'};
+    if(Math.abs(u-t)>1e-6*Math.max(1,Math.abs(t)))return {st:'wrong',msg:'答錯了：你的答案展開後與原式不相等。'};
+  }
+  const sp=splitTop(s);
+  if(sp.bad)return {st:'format',msg:'格式錯誤，請檢查括號。'};
+  const lf=sp.left.replace(/\*/g,'').replace(/^[+-]/,'');
+  if(/[+\-]/.test(lf))return {st:'incomplete',msg:'答案雖然等值，但括號外仍有加減號——因式分解的結果必須寫成「因式相乘」的形式。'};
+  const unused=part.factors.slice();
+  const isMono=c=>!/[+\-]/.test(c.replace(/^[+-]/,''));
+  for(const g of sp.groups){
+    if(isMono(g.content))continue;
+    for(let n=0;n<g.exp;n++){
+      let hit=-1;
+      for(let i=0;i<unused.length&&hit<0;i++){
+        const f=unused[i];let ok=true,sign=0;
+        for(const pt of pts){
+          const gv=evalExpr(g.content,pt),fv=evalP(f,pt);
+          if(!Number.isFinite(gv)){ok=false;break;}
+          if(Math.abs(fv)<1e-9){if(Math.abs(gv)>1e-9){ok=false;break;}continue;}
+          const r=gv/fv;
+          if(Math.abs(Math.abs(r)-1)>1e-6){ok=false;break;}
+          const sr=r>0?1:-1;if(sign===0)sign=sr;else if(sign!==sr){ok=false;break;}
+        }
+        if(ok)hit=i;
+      }
+      if(hit<0)return {st:'incomplete',msg:'未分解完全：括號內仍可繼續分解，或仍有公因數未提取。'};
+      unused.splice(hit,1);
+    }
+  }
+  if(unused.length)return {st:'incomplete',msg:'未分解完全：還有因式沒有分出來。'};
+  return {st:'ok',msg:''};
+}
+
+/* ===== 十字相乘圖 ===== */
+function tm(c,v){
+  if(c==='?')return '？';
+  return (c===1&&v)?v:`${c}${v}`;
+}
+function sm(c,v){
+  if(c==='?')return '？';
+  const a=Math.abs(c),sgnS=c<0?MINUS:'+';
+  return sgnS+((a===1&&v)?'':a)+v;
+}
+function crossSVG(m,o={}){
+  const {v1,v2,a1,b1,a2,b2}=m;const q=o.q;
+  const num=typeof a1==='number';
+  const p1=num?a1*b2:0,p2=num?a2*b1:0,s=p1+p2;
+  const hasQ=q!==undefined&&q!==null;
+  const ok=hasQ&&s===q;
+  const col=!hasQ?'#4f46e5':(ok?'#16a34a':'#dc2626');
+  const cprod=v2?`${v1}${v2}`:v1;
+  const rightHdr=v2?`${v2}² 項的因式`:'常數項的因式';
+  const bx=(x,y,t,stroke)=>`<rect x="${x-38}" y="${y-19}" width="76" height="38" rx="10" fill="#fff" stroke="${stroke}" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">${t}</text>`;
+  const lbl=(a,b)=>num?`${a}×${b<0?'('+b+')':b} = ${a*b}`:'？ × ？';
+  const verdict=!num?'按上面的「試驗」按鈕，看看交叉相乘的結果':hasQ?`${p1<0?'('+p1+')':p1} + ${p2<0?'('+p2+')':p2} = ${s}${s>=0?'':''}　目標：${q}　${ok?'✓ 正確！':'✗ 不符'}`:`交叉相乘之和 = ${p1} + ${p2} = ${s}`;
+  return `<svg viewBox="0 0 460 250" style="width:100%;max-width:470px;display:block;margin:6px auto;background:#fcfdff;border:1px solid #e2e8f0;border-radius:12px;" role="img" aria-label="十字相乘示意圖">
+  <text x="85" y="26" text-anchor="middle" font-size="13" fill="#64748b" font-weight="600">${v1}² 項的因式</text>
+  <text x="255" y="26" text-anchor="middle" font-size="13" fill="#64748b" font-weight="600">${rightHdr}</text>
+  <line x1="123" y1="72" x2="217" y2="152" stroke="${col}" stroke-width="3"/>
+  <line x1="123" y1="152" x2="217" y2="72" stroke="${col}" stroke-width="3" stroke-dasharray="0"/>
+  ${bx(85,72,tm(a1,v1),'#4f46e5')}${bx(85,152,tm(a2,v1),'#4f46e5')}
+  ${bx(255,72,sm(b1,v2),'#0d9488')}${bx(255,152,sm(b2,v2),'#0d9488')}
+  <text x="302" y="68" font-size="13" fill="#b45309" font-weight="700">↙ ${lbl(a2,b1)}</text>
+  <text x="302" y="160" font-size="13" fill="#1d4ed8" font-weight="700">↘ ${lbl(a1,b2)}</text>
+  <text x="302" y="86" font-size="11" fill="#b45309">（${cprod} 項）</text>
+  <text x="302" y="176" font-size="11" fill="#1d4ed8">（${cprod} 項）</text>
+  <rect x="20" y="196" width="420" height="40" rx="10" fill="${hasQ?(ok?'#f0fdf4':'#fef2f2'):'#eef2ff'}" stroke="${col}" stroke-width="1.5"/>
+  <text x="230" y="221" text-anchor="middle" font-size="14" font-weight="700" fill="${col}">${verdict}</text>
+  </svg>`;
+}
+
+/* ===== 題目生成器 ===== */
+const LETTERS=['a','b','c','h','k','m','p','q','r','s','x','y'];
+const stepLine=(a)=>a.join('<br>');
+const T=(p,o)=>polyTex(p,o||{});
+
+/* ---- 提公因式 ---- */
+function genGcf(lv){
+  if(lv===1){
+    const [u,v,w]=shuffle(LETTERS);
+    const vars=[u,v,w].sort();
+    let d,bin,steps;
+    if(Math.random()<0.25){
+      const c=pick([2,3,4,5]),i=randInt(1,2),k=pick([2,3,4]);
+      d=mono(c,{[u]:i,[v]:1});bin=padd(mono(1,{}),mono(k,{[u]:1,[v]:1}));
+    }else{
+      let a1,a2;do{a1=randInt(1,6);a2=randInt(1,6);}while(gcd(a1,a2)!==1);
+      const c=pick([2,3,4,5,6]);
+      d=mono(c,Math.random()<0.3?{[w]:2}:{[w]:1});
+      bin=padd(mono(a1,{[u]:1}),mono(sgn()*a2,{[v]:1}));
+    }
+    const orig=pmul(d,bin);
+    steps=`各項的公因式為 \\(${cTex(d)}\\)。<br>\\(${T(orig,{raw:true})} = ${cTex(d)}(${T(bin,{raw:true})})\\)`;
+    return mkQ(vars,orig,d,[{p:bin}],{raw:true,steps});
+  }
+  if(lv===2){
+    const [u,w,z]=shuffle(['k','p','r','x','y','a','b','m']);
+    const vars=[u,w,z].sort();
+    if(Math.random()<0.7){
+      let a,b;do{a=randInt(1,5);b=nzInt(-9,9);}while(gcd(a,b)!==1);
+      const L=lin({[u]:a},b),Lp=pneg(L);
+      const s=sgn();let M1,M2;
+      if(Math.random()<0.5){M1=mono(1,{[w]:1});M2=mono(randInt(2,9),{});}
+      else{M1=mono(randInt(2,9),{});M2=mono(1,{[w]:1});}
+      const f2=padd(M1,pscale(M2,-s));
+      if(f2.some(t=>t.c===0)||!f2.length)return genGcf(2);
+      let g=0;f2.forEach(t=>g=gcd(g,t.c));if(g!==1)return genGcf(2);
+      const orig=padd(pmul(M1,L),pscale(pmul(M2,Lp),s));
+      const texQ=`${cTex(M1)||'1'}(${T(L,{order:[u]})}) ${s>0?'+':'-'} ${cTex(M2)||'1'}(${T(Lp,{order:[u],asc:true})})`.replace(/^1\(/,'(');
+      const qq=mkQ([u,w].sort(),orig,mono(1,{}),[{p:L},{p:f2}],{texQ,
+        steps:`注意 \\(${T(Lp,{order:[u],asc:true})} = -(${T(L,{order:[u]})})\\)。<br>於是原式 \\(= ${cTex(M1)||'1'}(${T(L,{order:[u]})}) ${s>0?'-':'+'} ${cTex(M2)||'1'}(${T(L,{order:[u]})})\\)，提取公因式 \\(${T(L,{order:[u]})}\\)。`});
+      qq.texAns=`(${T(L,{order:[u]})})(${T(f2,{order:[w,u]})})`;
+      qq.plain=`(${polyPlain(L,{order:[u]})})*(${polyPlain(f2,{order:[w,u]})})`;
+      return qq;
+    }
+    // c(L) + (L')^2 型
+    let m,c;do{m=nzInt(-8,8);c=randInt(3,12);}while(m+c===0);
+    const L=lin({[u]:1},m),Lp=pneg(L);
+    const orig=padd(pscale(L,c),pmul(Lp,Lp));
+    const f2=padd(L,mono(c,{}));
+    const texQ=`${c}(${T(L,{order:[u]})}) + (${T(Lp,{order:[u],asc:true})})^{2}`;
+    const qq=mkQ([u],orig,mono(1,{}),[{p:L},{p:f2}],{texQ,
+      steps:`\\((${T(Lp,{order:[u],asc:true})})^{2} = (${T(L,{order:[u]})})^{2}\\)，所以原式 \\(= ${c}(${T(L,{order:[u]})}) + (${T(L,{order:[u]})})^{2}\\)，提取公因式 \\(${T(L,{order:[u]})}\\)。`});
+    return qq;
+  }
+  // Lv3
+  const [u,v]=pick([['x','y'],['a','b'],['m','n'],['p','q']]);
+  let a,b;do{a=randInt(1,2);b=nzInt(-5,5);}while(gcd(a,b)!==1);
+  let c1,c2;do{c1=randInt(1,2);c2=randInt(1,3);}while(gcd(c1,c2)!==1);
+  const k=randInt(1,3),s2=sgn();
+  const L=lin({[u]:a},b);
+  const inner=padd(pscale(L,c1),mono(s2*c2,{[v]:1}));
+  const orig=pmul(mono(k,{}),pmul(L,inner));
+  const C1=k*c1,C2=k*c2;
+  const texQ=`${C1===1?'':C1}(${T(L,{order:[u]})})^{2} ${s2>0?'+':'-'} ${C2===1?'':C2}${v}(${T(L,{order:[u]})})`;
+  const f=[{p:L},{p:inner}];
+  const qq=mkQ([u,v],orig,mono(k,{}),f,{texQ,steps:`公因式為 \\(${k>1?k:''}(${T(L,{order:[u]})})\\)。<br>提取後括號內：\\(${c1===1?'':c1}(${T(L,{order:[u]})}) ${s2>0?'+':'-'} ${c2===1?'':c2}${v} = ${T(inner,{order:[u,v]})}\\)。`});
+  return qq;
+}
+
+/* ---- 分組分解 ---- */
+function genGrp(lv){
+  const pairs=[['a','x'],['h','x'],['p','q'],['m','n'],['r','s'],['b','y']];
+  if(lv===1){
+    const [u,v]=pick(pairs);
+    let a,b,c,d;
+    do{a=randInt(1,3);b=nzInt(-7,7);}while(gcd(a,b)!==1);
+    do{c=randInt(1,3);d=nzInt(-7,7);}while(gcd(c,d)!==1);
+    const F=lin({[u]:a},b),G=lin({[v]:c},d);
+    const orig=shuffle(pmul(F,G));
+    const t=pmul(F,G);
+    const A=mono(a,{[u]:1}),B=mono(b,{});
+    const steps=`先把四項分成兩組，每組提取公因式，直至兩組出現相同的括號：<br>\\(= ${T(F,{order:[u]})}\\) 乘 \\(${T(G,{order:[v]})}\\)（兩個括號相同的部分可再提取）。`;
+    const q=mkQ([u,v],orig,mono(1,{}),[{p:F},{p:G}],{raw:true,steps:`併項：\\(${T(orig,{raw:true})}\\)<br>→ 把含 \\(${u}\\) 的項與常數項配對，各自提取公因式，得 \\((${T(F,{order:[u]})})(${T(G,{order:[v]})})\\)。`});
+    return q;
+  }
+  if(lv===2){
+    if(Math.random()<0.5){
+      const [u,v]=pick(pairs);
+      let a,b,c,d;
+      do{a=randInt(1,2);b=nzInt(-5,5);}while(gcd(a,b)!==1);
+      do{c=randInt(1,2);d=nzInt(-5,5);}while(gcd(c,d)!==1);
+      const k=randInt(2,4);
+      const F=lin({[u]:a},b),G=lin({[v]:c},d);
+      const orig=shuffle(pmul(mono(k,{}),pmul(F,G)));
+      return mkQ([u,v],orig,mono(k,{}),[{p:F},{p:G}],{raw:true,steps:`先提取各項的公因數 \\(${k}\\)，括號內再併項：<br>\\(${k}(${T(pmul(F,G),{order:[u,v]})}) = ${k}(${T(F,{order:[u]})})(${T(G,{order:[v]})})\\)。`});
+    }
+    const [u,v]=pick([['r','s'],['x','y'],['a','b'],['m','n']]);
+    let a,b;do{a=randInt(2,7);b=nzInt(-7,7);}while(gcd(a,b)!==1);
+    const sg1=sgn();
+    const F=lin({[u]:1,[v]:-sg1},0);               // u - sg*v
+    const G=lin({[v]:a},b);
+    const orig=shuffle(pmul(F,G));
+    return mkQ([u,v],orig,mono(1,{}),[{p:F},{p:G}],{raw:true,steps:`把含 \\(${v}\\) 的項分成一組，另兩項分成一組，使括號相同：<br>\\(= ${T(G,{order:[v]})}(${T(F,{order:[u,v]})})\\) 型 → \\((${T(F,{order:[u,v]})})(${T(G,{order:[v]})})\\)。`});
+  }
+  // Lv3：二次三項式 + 一次項
+  const [u,v]=pick([['x','y'],['a','b'],['m','n'],['h','k']]);
+  for(let tries=0;tries<200;tries++){
+    const a1=randInt(1,2),b1=nzInt(-6,6),a2=randInt(1,3),b2=nzInt(-6,6),c=nzInt(-6,6);
+    const F1=lin({[u]:a1,[v]:b1},0),F2=lin({[u]:a2,[v]:b2},0);
+    if(a1*b2===a2*b1)continue;
+    if(gcd(a1,b1)!==1||gcd(a2,b2)!==1)continue;
+    if(gcd(gcd(a1,b1),c)!==1)continue;
+    const F3=padd(F1,mono(c,{}));
+    const orig=padd(pmul(F1,F2),pscale(F2,c));
+    return mkQ([u,v],orig,mono(1,{}),[{p:F2},{p:F3}],{steps:`先把二次部分用十字相乘法分解：\\(${T(pmul(F1,F2),{order:[u,v]})} = (${T(F1,{order:[u,v]})})(${T(F2,{order:[u,v]})})\\)。<br>於是原式 \\(= (${T(F1,{order:[u,v]})})(${T(F2,{order:[u,v]})}) ${c>0?'+':'-'} ${Math.abs(c)}(${T(F2,{order:[u,v]})})\\)，提取公因式 \\(${T(F2,{order:[u,v]})}\\)。`});
+  }
+}
+
+/* ---- 平方差 ---- */
+function genDos(lv){
+  const v=pick(['x','y','m','n','a','h']);
+  if(lv===1){
+    let a,b;do{a=randInt(1,9);b=randInt(1,12);}while(gcd(a,b)!==1||(a===1&&b===1));
+    const A=lin({[v]:a},0),f1=lin({[v]:a},b),f2=lin({[v]:a},-b);
+    if(Math.random()<0.5){
+      const orig=padd(mono(a*a,{[v]:2}),mono(-b*b,{}));
+      return mkQ([v],orig,mono(1,{}),[{p:f1},{p:f2}],{steps:`\\(${a*a}${v}^2-${b*b} = (${a>1?a:''}${v})^2-${b}^2 = (${T(f1,{order:[v]})})(${T(f2,{order:[v]})})\\)`});
+    }
+    const g1=lin({[v]:a},b),g2=lin({[v]:-a},b);
+    const orig=padd(mono(b*b,{}),mono(-a*a,{[v]:2}));
+    const qq=mkQ([v],orig,mono(1,{}),[{p:g1,asc:true},{p:g2,asc:true}],{asc:true,steps:`\\(${b*b}-${a*a}${v}^2 = ${b}^2-(${a>1?a:''}${v})^2 = (${b}+${a>1?a:''}${v})(${b}-${a>1?a:''}${v})\\)`});
+    return qq;
+  }
+  if(lv===2){
+    const w=v==='y'?'x':'y';
+    if(Math.random()<0.5){
+      let a,b;do{a=randInt(1,7);b=randInt(1,7);}while(gcd(a,b)!==1);
+      const orig=padd(mono(a*a,{[v]:2}),mono(-b*b,{[w]:2}));
+      const f1=lin({[v]:a,[w]:b},0),f2=lin({[v]:a,[w]:-b},0);
+      return mkQ([v,w].sort(),orig,mono(1,{}),[{p:f1},{p:f2}],{steps:`\\((${a>1?a:''}${v})^2-(${b>1?b:''}${w})^2 = (${T(f1,{order:[v,w]})})(${T(f2,{order:[v,w]})})\\)`});
+    }
+    let a,b;do{a=randInt(1,6);b=randInt(1,9);}while(gcd(a,b)!==1||(a===1&&b===1));
+    const k=randInt(2,5);
+    const orig=padd(mono(k*a*a,{[v]:2}),mono(-k*b*b,{}));
+    const f1=lin({[v]:a},b),f2=lin({[v]:a},-b);
+    return mkQ([v],orig,mono(k,{}),[{p:f1},{p:f2}],{steps:`先提取公因數 \\(${k}\\)：\\(${k}(${a*a>1?a*a:''}${v}^2-${b*b}) = ${k}(${T(f1,{order:[v]})})(${T(f2,{order:[v]})})\\)`});
+  }
+  if(Math.random()<0.5){
+    for(let t=0;t<200;t++){
+      const a=randInt(1,4),m=nzInt(-5,5),b=randInt(1,9);
+      if(gcd(a,b)!==1)continue;
+      if(a*m+b===0||a*m-b===0)continue;
+      const L=lin({[v]:1},m);
+      const f1=lin({[v]:a},a*m+b),f2=lin({[v]:a},a*m-b);
+      const orig=padd(pscale(pmul(L,L),a*a),mono(-b*b,{}));
+      const texQ=`${a*a}(${T(L,{order:[v]})})^{2} - ${b*b}`;
+      return mkQ([v],orig,mono(1,{}),[{p:f1},{p:f2}],{texQ,steps:`\\(${a*a}(${T(L,{order:[v]})})^2-${b*b} = [${a>1?a:''}(${T(L,{order:[v]})})]^2-${b}^2 = (${T(f1,{order:[v]})})(${T(f2,{order:[v]})})\\)`});
+    }
+  }
+  for(let t=0;t<300;t++){
+    const a1=randInt(1,3),a2=randInt(1,3),b1=nzInt(-5,5),b2=nzInt(-5,5);
+    if(a1===a2||b1===b2||b1===-b2)continue;
+    const P=lin({[v]:a1},b1),Q=lin({[v]:a2},b2);
+    const F=padd(P,pneg(Q)),G=padd(P,Q);
+    if(!F.some(t=>t.e[v])||!G.some(t=>t.e[v]))continue;
+    const nF=primNorm(F,[v]),nG=primNorm(G,[v]);
+    const k=nF.k*nG.k;
+    const orig=padd(pmul(P,P),pneg(pmul(Q,Q)));
+    const texQ=`(${T(P,{order:[v]})})^{2} - (${T(Q,{order:[v]})})^{2}`;
+    return mkQ([v],orig,mono(k,{}),[{p:nF.p},{p:nG.p}],{texQ,steps:`\\(= [(${T(P,{order:[v]})}) + (${T(Q,{order:[v]})})][(${T(P,{order:[v]})}) - (${T(Q,{order:[v]})})]\\)<br>\\(= (${T(G,{order:[v]})})(${T(F,{order:[v]})})\\)，再把各括號的公因數提取出來。`});
+  }
+}
+
+/* ---- 完全平方 ---- */
+function genPsq(lv){
+  const v=pick(['x','y','m','n','a','h']);
+  if(lv===1){
+    let a,b;do{a=randInt(1,6);b=randInt(1,9);}while(gcd(a,b)!==1);
+    const s=sgn();const f=lin({[v]:a},s*b);
+    const orig=pmul(f,f);
+    return mkQ([v],orig,mono(1,{}),[{p:f},{p:f}],{steps:`\\(${T(orig,{order:[v]})} = (${a>1?a:''}${v})^2 ${s>0?'+':'-'} 2(${a>1?a:''}${v})(${b}) + ${b}^2 = (${T(f,{order:[v]})})^2\\)`});
+  }
+  if(lv===2){
+    if(Math.random()<0.5){
+      const w=v==='y'?'x':'y';
+      let a,b;do{a=randInt(1,5);b=randInt(1,5);}while(gcd(a,b)!==1);
+      const s=sgn();const f=lin({[v]:a,[w]:s*b},0);
+      return mkQ([v,w].sort(),pmul(f,f),mono(1,{}),[{p:f},{p:f}],{steps:`\\((${a>1?a:''}${v})^2 ${s>0?'+':'-'} 2(${a>1?a:''}${v})(${b>1?b:''}${w}) + (${b>1?b:''}${w})^2 = (${T(f,{order:[v,w]})})^2\\)`});
+    }
+    let a,b;do{a=randInt(1,3);b=randInt(1,6);}while(gcd(a,b)!==1);
+    const s=sgn(),k=randInt(2,4);const f=lin({[v]:a},s*b);
+    return mkQ([v],pscale(pmul(f,f),k),mono(k,{}),[{p:f},{p:f}],{steps:`先提取公因數 \\(${k}\\)：\\(${k}(${T(pmul(f,f),{order:[v]})}) = ${k}(${T(f,{order:[v]})})^2\\)`});
+  }
+  for(let t=0;t<200;t++){
+    const a=randInt(1,4),b=nzInt(-7,7),m=nzInt(-6,6);
+    if(gcd(a,b)!==1)continue;
+    const L=lin({[v]:1},m);
+    const f=lin({[v]:a},a*m+b);
+    if(a*m+b===0)continue;
+    const A=a*a,B=2*a*b,C=b*b,asc=Math.random()<0.3;
+    const lt=`(${T(L,{order:[v]})})`;
+    const t1=`${A===1?'':A}${lt}^{2}`,t2=`${Math.abs(B)}${lt}`;
+    const texQ=asc?`${C} ${B>0?'+':'-'} ${t2} + ${t1}`:`${t1} ${B>0?'+':'-'} ${t2} + ${C}`;
+    const orig=padd(padd(pscale(pmul(L,L),A),pscale(L,B)),mono(C,{}));
+    return mkQ([v],orig,mono(1,{}),[{p:f},{p:f}],{texQ,steps:`設 \\(u = ${T(L,{order:[v]})}\\)，原式 \\(= ${A===1?'':A}u^2 ${B>0?'+':'-'} ${Math.abs(B)}u + ${C} = (${a>1?a:''}u ${b>0?'+':'-'} ${Math.abs(b)})^2\\)。<br>代回 \\(u\\)：\\(= (${a>1?a:''}(${T(L,{order:[v]})}) ${b>0?'+':'-'} ${Math.abs(b)})^2 = (${T(f,{order:[v]})})^2\\)`});
+  }
+}
+
+/* ---- 十字相乘 ---- */
+function buildCross(kind,vs,a,b,c,d,k,print){
+  const [v1,v2]=vs;
+  const F=kind==='C'?lin({[v1]:a,[v2]:b},0):lin({[v1]:a},b);
+  const G=kind==='C'?lin({[v1]:c,[v2]:d},0):lin({[v1]:c},d);
+  const prod=pmul(F,G),orig=pscale(prod,k);
+  const vars=kind==='C'?[v1,v2].sort():[v1];
+  const order=kind==='C'?[v1,v2]:[v1];
+  let opt={};
+  if(print==='asc')opt={asc:true};
+  let o2;
+  if(print==='shuffle'){o2={raw:true};}
+  const mid=a*d+b*c;
+  const q=mkQ(vars,print==='shuffle'?shuffle(orig):orig,mono(k,{}),[{p:F},{p:G}],{...opt,...(o2||{}),
+    steps:`十字相乘：\\(${a}\\times ${d<0&&kind!=='C'?'('+d+')':(kind==='C'?'('+d+')':d)} + ${c}\\times ${b<0?'('+b+')':b} = ${mid}\\)，與${kind==='C'?` \\(${v1}${v2}\\)`:` \\(${v1}\\)`} 的係數吻合。<br>\\(${k===1?'':(k===-1?'-':k)}(${T(F,{order})})(${T(G,{order})})\\)`,
+    meta:{kind,v1,v2:kind==='C'?v2:'',a1:a,b1:b,a2:c,b2:d,q:mid}});
+  return q;
+}
+function genCrossA(lv){
+  const v=pick(['x','x','x','y','m','n','t']);
+  for(let i=0;i<300;i++){
+    let a,b,k=1,print='desc';
+    if(lv===1){const s=sgn();a=s*randInt(1,9);b=s*randInt(1,9);}
+    else if(lv===2){if(Math.random()<0.4){const s=sgn();a=s*randInt(5,15);b=s*randInt(5,15);}else{a=nzInt(-15,15);b=-Math.sign(a)*randInt(1,15);}}
+    else{a=nzInt(-15,15);b=nzInt(-15,15);k=Math.random()<0.5?-1:1;print=Math.random()<0.5?'shuffle':'asc';if(k===1)print='asc';}
+    if(a+b===0||a===0||b===0)continue;
+    if(lv===1&&a===b&&Math.random()<0.7)continue;
+    return buildCross('A',[v],1,a,1,b,k,print);
+  }
+}
+function genCrossB(lv){
+  const v=pick(['x','x','x','y','m','n','t']);
+  for(let i=0;i<500;i++){
+    let a,b,c,d,k=1,print='desc';
+    if(lv===1){a=randInt(1,2);c=randInt(1,3);b=randInt(1,9);d=randInt(1,9);}
+    else if(lv===2){a=randInt(1,4);c=randInt(1,4);b=nzInt(-7,7);d=nzInt(-7,7);if(Math.random()<0.3)k=-1;}
+    else{a=randInt(1,4);c=randInt(1,4);b=nzInt(-6,6);d=nzInt(-6,6);k=pick([-1,-2,-3,2,3,4]);print='shuffle';}
+    if(a*c<2||gcd(a,b)!==1||gcd(c,d)!==1||a*d+b*c===0)continue;
+    if(a===c&&b===d&&lv<3&&Math.random()<0.8)continue;
+    return buildCross('B',[v],a,b,c,d,k,print);
+  }
+}
+function genCrossC(lv){
+  const vs=pick([['x','y'],['x','y'],['a','b'],['m','n'],['p','q'],['h','k']]);
+  for(let i=0;i<500;i++){
+    let a,b,c,d,k=1,print='desc';
+    if(lv===1){a=1;c=1;b=nzInt(-9,9);d=nzInt(-9,9);}
+    else if(lv===2){a=randInt(1,3);c=randInt(1,3);b=nzInt(-8,8);d=nzInt(-8,8);if(Math.random()<0.25)k=-1;}
+    else{a=randInt(1,4);c=randInt(1,4);b=nzInt(-6,6);d=nzInt(-6,6);k=pick([-1,-2,-3,2,3,4]);print='shuffle';}
+    if(gcd(a,b)!==1||gcd(c,d)!==1||a*d+b*c===0)continue;
+    if(lv===2&&a===1&&c===1)continue;
+    if(a===c&&b===d)continue;
+    return buildCross('C',vs,a,b,c,d,k,print);
+  }
+}
+
+/* ===== KaTeX ===== */
+function renderAllMath(root=document.body){
+  if(typeof renderMathInElement==='function'){
+    renderMathInElement(root,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+  }
+}
+window.addEventListener('scroll',()=>{const b=document.getElementById('backToTopBtn');if(b)b.classList.toggle('visible',window.scrollY>280);},{passive:true});
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');
+  renderAllMath(document.getElementById('tab-'+id));
+}
+function buildKeypad(wrap,inp,vars){
+  const keys=[...'1234567890'].map(k=>({l:k})).concat(vars.map(v=>({l:v,c:'key-sign'})),
+    [{l:'^',c:'key-sign'},{l:'(',c:''},{l:')',c:''},{l:'+',c:''},{l:'-',c:''},{l:'⌫',c:'key-del',a:'del'},{l:'清除',c:'key-del',a:'clear'}]);
+  wrap.innerHTML='';
+  keys.forEach(k=>{
+    const b=document.createElement('button');b.type='button';b.className='key-btn '+(k.c||'');b.textContent=k.l;
+    b.addEventListener('pointerdown',e=>e.preventDefault());
+    b.onclick=()=>{
+      inp.focus({preventScroll:true});
+      if(k.a==='clear'){inp.value='';return;}
+      if(k.a==='del'){inp.value=inp.value.slice(0,-1);return;}
+      const s=inp.selectionStart??inp.value.length,e=inp.selectionEnd??inp.value.length;
+      inp.value=inp.value.slice(0,s)+k.l+inp.value.slice(e);inp.setSelectionRange(s+k.l.length,s+k.l.length);
+    };
+    wrap.appendChild(b);
+  });
+}
+const EXP_NOTE='每 5 題為一組：答對 4–5 題得全額（Lv1＝10、Lv2＝15、Lv3＝20 EXP），答對 3 題得一半；以第一次作答為準，動態題可重複賺分（每日有上限）。';
+
+/* ===== 動態練習 ===== */
+function mountPractice(el,cfg){
+  const id='pr'+(++UID.n);
+  el.innerHTML=`
+  <div class="toolbar"><div class="level-group" id="${id}lv"></div><div class="score-pill" id="${id}sc">得分：0 / 0</div></div>
+  <div class="q-box"><span class="badge badge-l1" id="${id}bd">Level 1</span>
+    <div id="${id}pm" style="margin-top:8px;font-weight:600;"></div>
+    <div id="${id}q" style="font-size:1.4rem;margin:12px 0;overflow-x:auto;"></div></div>
+  <label for="${id}in" style="font-weight:600;font-size:.92rem;display:block;margin-bottom:6px;">輸入答案（用 <code>^</code> 表示次方，因式之間直接連寫，例如 <code>2(x+3)(x-1)</code>；負號可寫 <code>-</code>）：</label>
+  <input type="text" id="${id}in" class="math-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="例如：(x+2)(x-3)" />
+  <div class="keypad" id="${id}kp"></div>
+  <div class="btn-row"><button class="btn-primary" id="${id}ck">✅ 檢查答案</button><button class="btn-secondary" id="${id}nx">🎲 下一題</button></div>
+  <div class="feedback" id="${id}fb"></div>
+  <div class="exp-note">💡 ${EXP_NOTE}</div>`;
+  const $=s=>document.getElementById(id+s);
+  const st={mode:cfg.modes[0],lv:1,correct:0,total:0,q:null,tried:new WeakSet()};
+  function buildLevels(){
+    const g=$('lv');g.innerHTML='';
+    [1,2,3].forEach(l=>{const b=document.createElement('button');b.className='level-btn'+(st.lv===l?' active':'');b.textContent=`Level ${l}：${st.mode.levels[l]}`;
+      b.onclick=()=>{st.lv=l;buildLevels();next();};g.appendChild(b);});
+  }
+  function next(){
+    st.q=st.mode.gen(st.lv);
+    const bd=$('bd');bd.className='badge badge-l'+st.lv;bd.textContent='Level '+st.lv;
+    $('pm').textContent=st.mode.prompt||'因式分解下列各式（須分解至最簡）：';
+    const qe=$('q');qe.innerHTML=`\\(${st.q.texQ}\\)`;renderAllMath(qe);
+    $('in').value='';$('fb').className='feedback';
+    buildKeypad($('kp'),$('in'),st.q.vars);
+  }
+  function check(){
+    const q=st.q,fb=$('fb');
+    const res=checkFactor(q,$('in').value);
+    if(res.st==='empty'||res.st==='format'){fb.className='feedback show err';fb.innerHTML=`<strong>⚠️ ${res.msg}</strong>`;return;}
+    const first=!st.tried.has(q);
+    let ok=res.st==='ok';
+    if(first){st.tried.add(q);st.total++;if(ok)st.correct++;
+      window.SetEXP&&SetEXP.record({type:`Ch.1|${cfg.topic}-${st.mode.key}|L${st.lv}`,token:q,ok,chapter:'Ch.1',level:st.lv,label:`${st.mode.short} L${st.lv}`});}
+    if(ok){fb.className='feedback show ok';fb.innerHTML=`<strong>✅ 答對了！</strong>${first?'':'（非第一次作答，不計分）'}<br>${q.steps}`;}
+    else{
+      fb.className='feedback show err';
+      fb.innerHTML=`<strong>❌ ${res.msg}</strong>${first?'':'（非第一次作答，不計分）'}<br>正確答案：\\(${q.texAns}\\)<br>${q.steps}`+(q.meta?`<div style="margin-top:8px;font-weight:700;">十字相乘圖（正確組合）：</div>${crossSVG(q.meta,{q:q.meta.q})}`:'');
+    }
+    renderAllMath(fb);
+    $('sc').textContent=`得分：${st.correct} / ${st.total}`;
+  }
+  $('ck').onclick=check;$('nx').onclick=next;
+  $('in').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+  function setMode(key){st.mode=cfg.modes.find(m=>m.key===key)||cfg.modes[0];buildLevels();next();}
+  buildLevels();next();
+  return {setMode};
+}
+
+/* ===== 例題（逐步展示）===== */
+function mountStepExamples(el,exs){
+  const id='se'+(++UID.n);
+  let cur=0,shown=1;
+  function render(){
+    const ex=exs[cur];
+    el.innerHTML=`
+    <div class="level-group" style="margin-bottom:10px;">${exs.map((e,i)=>`<button class="level-btn ${i===cur?'active':''}" data-i="${i}">例題 ${i+1}</button>`).join('')}</div>
+    <div class="q-box"><span class="badge badge-l${ex.lv||1}">程度 ${ex.lv||1}</span>
+      <div style="margin-top:8px;font-weight:600;">因式分解：<span style="font-size:1.2rem;">\\(${ex.q}\\)</span></div></div>
+    <div id="${id}st">${ex.steps.slice(0,shown).map((s,i)=>`<div class="step"><span class="step-n">${i+1}</span><div>${s}</div></div>`).join('')}</div>
+    <div class="btn-row">
+      ${shown<ex.steps.length?`<button class="btn-primary" id="${id}nx">▶ 下一步</button><button class="btn-secondary" id="${id}all">顯示全部</button>`:`<button class="btn-secondary" id="${id}rs">↺ 重看</button>`}
+    </div>`;
+    el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;shown=1;render();});
+    const nx=document.getElementById(id+'nx'),al=document.getElementById(id+'all'),rs=document.getElementById(id+'rs');
+    if(nx)nx.onclick=()=>{shown++;render();};
+    if(al)al.onclick=()=>{shown=ex.steps.length;render();};
+    if(rs)rs.onclick=()=>{shown=1;render();};
+    renderAllMath(el);
+  }
+  render();
+}
+
+/* ===== 十字相乘例題（圖像示範）===== */
+const CROSS_EX={
+A:[
+ {tex:'x^2+3x+2',v1:'x',v2:'',q:3,fin:'(x+1)(x+2)',
+  s1:'\\(x^2\\) 的因式只有 \\(x\\) 與 \\(x\\)。',s2:'常數項 \\(+2\\) 的因數組合：\\((+1)(+2)\\)、\\((-1)(-2)\\)。',
+  trials:[[1,1,1,2],[1,-1,1,-2]]},
+ {tex:'x^2+2x-15',v1:'x',v2:'',q:2,fin:'(x-3)(x+5)',
+  s1:'\\(x^2\\) 的因式只有 \\(x\\) 與 \\(x\\)。',s2:'常數項 \\(-15\\) 的因數組合：\\((+1)(-15)\\)、\\((-1)(+15)\\)、\\((+3)(-5)\\)、\\((-3)(+5)\\)。',
+  trials:[[1,1,1,-15],[1,-1,1,15],[1,3,1,-5],[1,-3,1,5]]},
+ {tex:'x^2-9x+14',v1:'x',v2:'',q:-9,fin:'(x-2)(x-7)',
+  s1:'常數項 \\(+14\\) 為正、\\(x\\) 的係數為負 → 兩個因數都必為<strong>負數</strong>。',s2:'常數項 \\(14\\) 的負因數組合：\\((-1)(-14)\\)、\\((-2)(-7)\\)。',
+  trials:[[1,-1,1,-14],[1,-2,1,-7]]}
+],
+B:[
+ {tex:'4x^2+8x+3',v1:'x',v2:'',q:8,fin:'(2x+1)(2x+3)',
+  s1:'\\(4x^2\\) 的因式組合：\\((x)(4x)\\)、\\((2x)(2x)\\)。',s2:'常數項 \\(+3\\)（\\(x\\) 的係數為正，只考慮正因數）：\\((+1)(+3)\\)、\\((+3)(+1)\\)。',
+  trials:[[1,1,4,3],[1,3,4,1],[2,1,2,3]]},
+ {tex:'8x^2-14x+5',v1:'x',v2:'',q:-14,fin:'(2x-1)(4x-5)',
+  s1:'\\(8x^2\\) 的因式組合：\\((x)(8x)\\)、\\((2x)(4x)\\)。',s2:'常數項 \\(+5\\)、\\(x\\) 的係數為負 → 只考慮負因數：\\((-1)(-5)\\)、\\((-5)(-1)\\)。',
+  trials:[[1,-1,8,-5],[1,-5,8,-1],[2,-1,4,-5],[2,-5,4,-1]]},
+ {tex:'-5x^2+8x-3',v1:'x',v2:'',q:-8,fin:'-(x-1)(5x-3)',pre:'\\(x^2\\) 的係數為負，先提取 \\(-1\\)：\\(-5x^2+8x-3 = -(5x^2-8x+3)\\)，再對 \\(5x^2-8x+3\\) 用十字相乘法。',
+  s1:'\\(5x^2\\) 的因式組合：\\((x)(5x)\\)。',s2:'常數項 \\(+3\\)、\\(x\\) 的係數為負 → \\((-1)(-3)\\)、\\((-3)(-1)\\)。',
+  trials:[[1,-1,5,-3],[1,-3,5,-1]]}
+],
+C:[
+ {tex:'5x^2-2xy-3y^2',v1:'x',v2:'y',q:-2,fin:'(x-y)(5x+3y)',
+  s1:'\\(5x^2\\) 的因式組合：\\((x)(5x)\\)。',s2:'\\(-3y^2\\) 的因式組合：\\((+y)(-3y)\\)、\\((-3y)(+y)\\)、\\((-y)(+3y)\\)、\\((+3y)(-y)\\)。',
+  trials:[[1,1,5,-3],[1,-3,5,1],[1,-1,5,3],[1,3,5,-1]]},
+ {tex:'7x^2+6xy-13y^2',v1:'x',v2:'y',q:6,fin:'(x-y)(7x+13y)',
+  s1:'\\(7x^2\\) 的因式組合：\\((x)(7x)\\)。',s2:'\\(-13y^2\\) 的因式組合：\\((+y)(-13y)\\)、\\((-y)(+13y)\\)。',
+  trials:[[1,1,7,-13],[1,-1,7,13]]},
+ {tex:'x^2-5xy+6y^2',v1:'x',v2:'y',q:-5,fin:'(x-2y)(x-3y)',
+  s1:'\\(x^2\\) 的因式只有 \\(x\\) 與 \\(x\\)（係數 1）。',s2:'\\(+6y^2\\) 為正、\\(xy\\) 的係數為負 → 兩個因數皆為負：\\((-y)(-6y)\\)、\\((-2y)(-3y)\\)。',
+  trials:[[1,-1,1,-6],[1,-2,1,-3]]}
+]};
+function mountCrossExamples(el,kind){
+  const id='cx'+(++UID.n);
+  const list=CROSS_EX[kind];let cur=0,tr=-1,done=false;
+  function render(){
+    const ex=list[cur];
+    const t=tr>=0?ex.trials[tr]:null;
+    const m=t?{v1:ex.v1,v2:ex.v2,a1:t[0],b1:t[1],a2:t[2],b2:t[3]}:null;
+    const sum=t?t[0]*t[3]+t[2]*t[1]:null,ok=t&&sum===ex.q;
+    const blank={v1:ex.v1,v2:ex.v2,a1:'?',b1:'?',a2:'?',b2:'?'};
+    el.innerHTML=`
+    <div class="level-group" style="margin-bottom:10px;">${list.map((e,i)=>`<button class="level-btn ${i===cur?'active':''}" data-i="${i}">例題 ${i+1}</button>`).join('')}</div>
+    <div class="q-box"><div style="font-weight:600;">因式分解：<span style="font-size:1.25rem;">\\(${ex.tex}\\)</span></div></div>
+    ${ex.pre?`<div class="alert-warn">${ex.pre}</div>`:''}
+    <div class="step"><span class="step-n">1</span><div>列出 ${ex.v2?`\\(${ex.v1}^2\\) 項`:`\\(${ex.v1}^2\\) 項`}的因式組合：${ex.s1}</div></div>
+    <div class="step"><span class="step-n">2</span><div>列出${ex.v2?` \\(${ex.v2}^2\\) 項`:'常數項'}的因數組合：${ex.s2}</div></div>
+    <div class="step"><span class="step-n">3</span><div>用十字相乘法逐一試驗：交叉相乘後相加，看是否等於 \\(${ex.v2?ex.v1+ex.v2:ex.v1}\\) 的係數 <strong>\\(${ex.q}\\)</strong>。<br><span style="color:var(--muted);font-size:.9rem;">👇 按下「試驗」按鈕，看看十字圖的變化。</span></div></div>
+    <div class="level-group" style="margin:8px 0;">${ex.trials.map((_,i)=>`<button class="level-btn ${i===tr?'active':''}" data-t="${i}">試驗 ${i+1}</button>`).join('')}</div>
+    ${t?crossSVG(m,{q:ex.q}):crossSVG(blank,{})}
+    ${t?`<div class="feedback show ${ok?'ok':'err'}" style="margin-top:8px;">${ok?`<strong>✅ 試驗 ${tr+1} 成功！</strong>交叉相乘之和等於 \\(${ex.q}\\)。<br>∴ \\(${ex.tex} = ${ex.fin}\\)<br><span style="font-size:.88rem;">驗算：展開 \\(${ex.fin}\\) 便可還原為 \\(${ex.tex}\\)。</span>`:`<strong>❌ 試驗 ${tr+1} 不成功。</strong>交叉相乘之和為 \\(${sum}\\)，而不是 \\(${ex.q}\\)，請試下一組。`}</div>`:''}`;
+    el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;tr=-1;render();});
+    el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tr=+b.dataset.t;render();});
+    renderAllMath(el);
+  }
+  render();
+}
+
+/* ===== 課題分頁 ===== */
+function mountTopic(root,cfg){
+  const id='tp'+(++UID.n);
+  root.innerHTML=`
+  <div class="card"><h2>${cfg.icon} ${cfg.title}</h2>
+    ${cfg.intro?`<p style="margin-bottom:10px;color:var(--muted);">${cfg.intro}</p>`:''}
+    ${cfg.modes.length>1?`<div class="level-group" id="${id}md" style="margin-bottom:12px;"></div>`:''}
+    <div id="${id}ex"></div></div>
+  <div class="card"><h2>🎲 動態練習 <span class="badge badge-l1">Lv1–Lv3</span></h2><div id="${id}pr"></div></div>`;
+  const practice=mountPractice(document.getElementById(id+'pr'),{topic:cfg.topic,modes:cfg.modes});
+  let cur=cfg.modes[0].key;
+  function setMode(key){
+    cur=key;const m=cfg.modes.find(x=>x.key===key);
+    const md=document.getElementById(id+'md');
+    if(md){md.innerHTML='';cfg.modes.forEach(x=>{const b=document.createElement('button');b.className='level-btn'+(x.key===cur?' active':'');b.textContent=x.label;b.onclick=()=>setMode(x.key);md.appendChild(b);});}
+    const ex=document.getElementById(id+'ex');
+    if(m.cross)mountCrossExamples(ex,m.cross);else mountStepExamples(ex,m.examples);
+    practice.setMode(key);
+  }
+  setMode(cur);
+}
+
+/* ===== 例題資料（取自工作紙）===== */
+const EX_GCF=[
+ {lv:1,q:'16hk-12ks',steps:['找出各項的公因式：係數 \\(16\\) 和 \\(12\\) 的 H.C.F. 是 \\(4\\)，兩項都有 \\(k\\)，所以公因式是 \\(4k\\)。','把每一項寫成「公因式 × 餘下部分」：\\(16hk = 4k(4h)\\)，\\(12ks = 4k(3s)\\)。','\\(16hk-12ks = 4k(4h-3s)\\)。<br><span style="color:var(--muted)">驗算：\\(4k\\cdot 4h = 16hk\\)，\\(4k\\cdot 3s = 12ks\\)。</span>']},
+ {lv:1,q:'2a^3p+6a^4p^2',steps:['係數 \\(2\\) 和 \\(6\\) 的 H.C.F. 是 \\(2\\)；\\(a^3\\) 與 \\(a^4\\) 取較低次方 \\(a^3\\)；\\(p\\) 與 \\(p^2\\) 取 \\(p\\)。公因式是 \\(2a^3p\\)。','\\(2a^3p = 2a^3p(1)\\)，\\(6a^4p^2 = 2a^3p(3ap)\\)。<br><strong>注意：</strong>整項都被提走時，括號內要留下 \\(1\\)。','\\(2a^3p+6a^4p^2 = 2a^3p(1+3ap)\\)。']},
+ {lv:2,q:'4(5k-6)-k(6-5k)',steps:['留意 \\(6-5k\\) 與 \\(5k-6\\) 互為相反數：\\(6-5k = -(5k-6)\\)。','\\(4(5k-6)-k(6-5k) = 4(5k-6)-k\\cdot[-(5k-6)] = 4(5k-6)+k(5k-6)\\)。','提取公因式 \\((5k-6)\\)：\\(= (5k-6)(4+k)\\)。']}
+];
+const EX_GRP=[
+ {lv:1,q:'ax+ay+bx+by',steps:['四項沒有共同的公因式，先把前兩項、後兩項分成兩組。','\\(ax+ay = a(x+y)\\)，\\(bx+by = b(x+y)\\)。<br>原式 \\(= a(x+y)+b(x+y)\\)。','兩組都有公因式 \\((x+y)\\)：\\(= (x+y)(a+b)\\)。']},
+ {lv:1,q:'4hx-6h-14x+21',steps:['分組：\\((4hx-6h)\\) 與 \\((-14x+21)\\)。','\\(4hx-6h = 2h(2x-3)\\)；\\(-14x+21 = -7(2x-3)\\)。<br><strong>提示：</strong>第二組要提取 <strong>負數</strong> \\(-7\\)，括號內才會變成相同的 \\((2x-3)\\)。','\\(= 2h(2x-3)-7(2x-3) = (2x-3)(2h-7)\\)。']},
+ {lv:1,q:'7rs-5s+5r-7s^2',steps:['把有 \\(s\\) 的項重新排列配對：\\(7rs-7s^2\\) 與 \\(5r-5s\\)。','\\(7rs-7s^2 = 7s(r-s)\\)；\\(5r-5s = 5(r-s)\\)。','\\(= 7s(r-s)+5(r-s) = (r-s)(7s+5)\\)。']},
+ {lv:3,q:'x^2-4xy-32y^2-5x+40y',steps:['前三項可用十字相乘法：\\(x^2-4xy-32y^2 = (x+4y)(x-8y)\\)。','後兩項：\\(-5x+40y = -5(x-8y)\\)。','\\(= (x+4y)(x-8y)-5(x-8y)\\)，提取公因式 \\((x-8y)\\)：<br>\\(= (x-8y)(x+4y-5)\\)。']}
+];
+const EX_DOS=[
+ {lv:1,q:'x^2-16',steps:['公式：\\(a^2-b^2 = (a+b)(a-b)\\)。','寫成平方：\\(x^2-16 = x^2-4^2\\)。','\\(= (x+4)(x-4)\\)。']},
+ {lv:1,q:'25-64y^2',steps:['\\(25 = 5^2\\)，\\(64y^2 = (8y)^2\\)。','\\(25-64y^2 = 5^2-(8y)^2\\)。','\\(= (5+8y)(5-8y)\\)。']},
+ {lv:2,q:'18x^2-50',steps:['先看有沒有公因數：\\(18\\) 和 \\(50\\) 都是 \\(2\\) 的倍數。','\\(18x^2-50 = 2(9x^2-25)\\)。','括號內：\\(9x^2-25 = (3x)^2-5^2 = (3x+5)(3x-5)\\)。<br>\\(\\therefore\\ 18x^2-50 = 2(3x+5)(3x-5)\\)。']},
+ {lv:3,q:'9(x+1)^2-16',steps:['\\(9(x+1)^2 = [3(x+1)]^2\\)，\\(16 = 4^2\\)。','\\(9(x+1)^2-16 = [3(x+1)]^2-4^2 = [3(x+1)+4][3(x+1)-4]\\)。','\\(= (3x+3+4)(3x+3-4) = (3x+7)(3x-1)\\)。']}
+];
+const EX_PSQ=[
+ {lv:1,q:'x^2+6x+9',steps:['公式：\\(a^2+2ab+b^2 = (a+b)^2\\)，\\(a^2-2ab+b^2 = (a-b)^2\\)。','\\(x^2+6x+9 = x^2+2(x)(3)+3^2\\)：首尾是平方，中間項 \\(6x = 2\\times x\\times 3\\) ✓。','\\(= (x+3)^2\\)。']},
+ {lv:1,q:'49h^2-70hk+25k^2',steps:['\\(49h^2 = (7h)^2\\)，\\(25k^2 = (5k)^2\\)。','中間項：\\(2(7h)(5k) = 70hk\\) ✓，符號為負。','\\(= (7h)^2-2(7h)(5k)+(5k)^2 = (7h-5k)^2\\)。']},
+ {lv:2,q:'3x^2-12x+12',steps:['先提取公因數 \\(3\\)：\\(3(x^2-4x+4)\\)。','括號內：\\(x^2-4x+4 = x^2-2(x)(2)+2^2\\)。','\\(= 3(x-2)^2\\)。']},
+ {lv:3,q:'100(x+2)^2+20(x+2)+1',steps:['把 \\((x+2)\\) 當作一個整體，設 \\(u = x+2\\)：原式 \\(= 100u^2+20u+1\\)。','\\(100u^2+20u+1 = (10u)^2+2(10u)(1)+1^2 = (10u+1)^2\\)。','代回 \\(u = x+2\\)：\\((10(x+2)+1)^2 = (10x+21)^2\\)。']}
+];
+
+const TOPICS=[
+ {root:'mount-gcf',icon:'🔧',title:'提公因式與分組分解',topic:'gcf',
+  intro:'先找出各項的公因式；四項或以上的多項式可用「併項法」分組。',
+  modes:[
+   {key:'gcf',short:'提公因式',label:'🔧 提公因式',examples:EX_GCF,gen:genGcf,levels:{1:'基礎提取',2:'括號互為相反數',3:'含括號公因式'}},
+   {key:'grp',short:'分組分解',label:'🧩 分組分解（併項法）',examples:EX_GRP,gen:genGrp,levels:{1:'四項併項',2:'先提公因數／共用變數',3:'二次式＋一次項'}}
+  ]},
+ {root:'mount-idt',icon:'✨',title:'恆等式：平方差與完全平方',topic:'idt',
+  intro:'\\(a^2-b^2 \\equiv (a+b)(a-b)\\)；\\(a^2\\pm 2ab+b^2 \\equiv (a\\pm b)^2\\)。',
+  modes:[
+   {key:'dos',short:'平方差',label:'➖ 平方差',examples:EX_DOS,gen:genDos,levels:{1:'基本平方差',2:'兩個變數／先提公因數',3:'括號整體／兩括號之差'}},
+   {key:'psq',short:'完全平方',label:'🟦 完全平方',examples:EX_PSQ,gen:genPsq,levels:{1:'基本完全平方',2:'兩個變數／先提公因數',3:'括號整體代入'}}
+  ]},
+ {root:'mount-cross',icon:'✖️',title:'十字相乘法',topic:'cross',
+  intro:'選擇二次式的形式，先看圖像例題，再做動態練習。',
+  modes:[
+   {key:'A',short:'十字相乘 A',label:'A：x² + qx + r',cross:'A',gen:genCrossA,levels:{1:'常數項為正',2:'常數項為負／較大數',3:'排列倒亂／首項為負'}},
+   {key:'B',short:'十字相乘 B',label:'B：px² + qx + r',cross:'B',gen:genCrossB,levels:{1:'首項係數 ≥ 2（全正）',2:'含負數／首項為負',3:'先提公因數＋排列倒亂'}},
+   {key:'C',short:'十字相乘 C',label:'C：px² + qxy + ry²',cross:'C',gen:genCrossC,levels:{1:'x² 係數為 1',2:'x²、y² 係數大於 1',3:'提取公因數／首項為負'}}
+  ]}
+];
+
+/* ===== DSE：卷一甲 ===== */
+const PL=(p,o)=>polyTex(p,o||{});
+function coefStr(c){return c===1?'':(c===-1?'-':String(c));}
+function genDseP1(){
+  if(Math.random()<0.55){
+    let s,t;do{s=nzInt(-9,9);t=nzInt(-9,9);}while(s+t===0||s===t);
+    const q=s+t,r=s*t;
+    const oa=padd(padd(mono(1,{x:2}),mono(q,{x:1})),mono(r,{}));
+    const fa=[lin({x:1},s),lin({x:1},t)];
+    let c,m,F,G;
+    for(;;){c=randInt(1,3);m=nzInt(-6,6);if(m+s!==0&&m+t!==0)break;}
+    const L=lin({y:c},m);
+    const ob=padd(padd(pmul(L,L),pscale(L,q)),mono(r,{}));
+    F=lin({y:c},m+s);G=lin({y:c},m+t);
+    const nF=primNorm(F,['y']),nG=primNorm(G,['y']);const k=nF.k*nG.k;
+    const Lt=`(${PL(L,{order:['y']})})`;
+    const texB=`${Lt}^{2} ${q>0?'+':'-'} ${Math.abs(q)===1?'':Math.abs(q)}${Lt} ${r>0?'+':'-'} ${Math.abs(r)}`;
+    const ansB=`${coefStr(k)}(${PL(nF.p,{order:['y']})})(${PL(nG.p,{order:['y']})})`;
+    const plainB=`${k===1?'':k+'*'}(${polyPlain(nF.p,{order:['y']})})*(${polyPlain(nG.p,{order:['y']})})`;
+    return {parts:[
+      {label:'(a)',marks:2,texQ:PL(oa,{order:['x']}),vars:['x'],orig:oa,factors:fa,texAns:`(x${sg(s)===('+'+s)?'+'+s:'-'+Math.abs(s)})(x${t>0?'+'+t:'-'+Math.abs(t)})`.replace(/\+-/g,'-'),plain:`(x+(${s}))*(x+(${t}))`,
+       ms:`\\(${PL(oa,{order:['x']})} = (x ${s>0?'+':'-'} ${Math.abs(s)})(x ${t>0?'+':'-'} ${Math.abs(t)})\\) …… <strong>[1M＋1A]</strong>（十字相乘：兩數之積為 \\(${r}\\)、和為 \\(${q}\\)）`},
+      {label:'(b)',marks:3,pre:'由此，',texQ:texB,vars:['y'],orig:ob,factors:[nF.p,nG.p],texAns:ansB,plain:plainB,
+       ms:`令 \\(x = ${PL(L,{order:['y']})}\\)，由 (a)：\\(${texB} = (${PL(L,{order:['y']})} ${s>0?'+':'-'} ${Math.abs(s)})(${PL(L,{order:['y']})} ${t>0?'+':'-'} ${Math.abs(t)})\\) …… <strong>[1M]</strong><br>\\(= (${PL(F,{order:['y']})})(${PL(G,{order:['y']})})\\) …… <strong>[1M]</strong><br>\\(= ${ansB}\\) …… <strong>[1A]</strong>（括號內的公因數要提取出來）`}
+    ]};
+  }
+  for(let i=0;i<500;i++){
+    const p=randInt(2,5),q=randInt(1,9),r=randInt(1,3),s=nzInt(-6,6);
+    if(gcd(p,q)!==1||gcd(r,s)!==1||p*s-q*r===0||r*q+s*p===0)continue;
+    const Cf=lin({x:p},-q),Pl=lin({x:p},q),H=lin({x:r},s);
+    const oa=padd(mono(p*p,{x:2}),mono(-q*q,{}));
+    const ob=pmul(mono(1,{y:1}),pmul(Cf,H));
+    const G=padd(Pl,pneg(pmul(mono(1,{y:1}),H)));
+    const oc=norm([...sortP(oa,['x','y']),...pneg(sortP(ob,['x','y']))]);
+    const Gt=PL(G,{order:['x','y']});
+    return {parts:[
+      {label:'(a)',marks:2,texQ:PL(oa,{order:['x']}),vars:['x'],orig:oa,factors:[Pl,Cf],texAns:`(${PL(Pl,{order:['x']})})(${PL(Cf,{order:['x']})})`,plain:`(${polyPlain(Pl)})*(${polyPlain(Cf)})`,
+       ms:`\\(${PL(oa,{order:['x']})} = (${p>1?p:''}x)^2-${q}^2\\) …… <strong>[1M]</strong><br>\\(= (${PL(Pl,{order:['x']})})(${PL(Cf,{order:['x']})})\\) …… <strong>[1A]</strong>`},
+      {label:'(b)',marks:3,texQ:PL(ob,{order:['x','y']}),vars:['x','y'],orig:ob,factors:[Cf,H],texAns:`y(${PL(Cf,{order:['x']})})(${PL(H,{order:['x']})})`,plain:`y*(${polyPlain(Cf)})*(${polyPlain(H)})`,
+       ms:`原式 \\(= y(${PL(pmul(Cf,H),{order:['x']})})\\) …… <strong>[1M]</strong>（先提取 \\(y\\)）<br>\\(= y(${PL(Cf,{order:['x']})})(${PL(H,{order:['x']})})\\) …… <strong>[2A]</strong>（十字相乘法）`},
+      {label:'(c)',marks:3,pre:'由此，',texQ:PL(oc,{raw:true}),vars:['x','y'],orig:oc,factors:[Cf,G],texAns:`(${PL(Cf,{order:['x']})})(${Gt})`,plain:`(${polyPlain(Cf)})*(${polyPlain(G,{order:['x','y']})})`,
+       ms:`原式 \\(= (${PL(oa,{order:['x']})}) - (${PL(ob,{order:['x','y']})})\\)<br>\\(= (${PL(Pl,{order:['x']})})(${PL(Cf,{order:['x']})}) - y(${PL(Cf,{order:['x']})})(${PL(H,{order:['x']})})\\) …… <strong>[1M]</strong>（用 (a)、(b)）<br>\\(= (${PL(Cf,{order:['x']})})[(${PL(Pl,{order:['x']})}) - y(${PL(H,{order:['x']})})]\\) …… <strong>[1M]</strong>（提取公因式 \\(${PL(Cf,{order:['x']})}\\)）<br>\\(= (${PL(Cf,{order:['x']})})(${Gt})\\) …… <strong>[1A]</strong>`}
+    ]};
+  }
+}
+
+/* ===== DSE：卷二 MC ===== */
+function shuffleWithAns(opts,ci){
+  const tg=opts.map((t,i)=>({t,ok:i===ci}));const s=shuffle(tg);
+  return {opts:s.map(x=>x.t),ans:s.findIndex(x=>x.ok)};
+}
+function samePM(p,q,v='x'){
+  const pts=[1,2,3,-2,5];let s=null;
+  for(const x of pts){const a=evalP(p,{[v]:x}),b=evalP(q,{[v]:x});
+    if(Math.abs(a-b)<1e-9)s=s===-1?null:(s===null?1:s);else if(Math.abs(a+b)<1e-9)s=s===1?null:(s===null?-1:s);else return false;
+    if(s===null)return false;}
+  return true;
+}
+function isFactor(orig,p){const ca=p.find(x=>x.e.x)?.c||0,k=p.find(x=>!x.e.x)?.c||0;if(!ca)return true;return Math.abs(evalP(orig,{x:-k/ca}))<1e-9;}
+function crossQ(){return Math.random()<0.5?genCrossA(randInt(1,2)):genCrossB(randInt(1,2));}
+function fctr(a,b,c,d,k){return `${k===1?'':(k===-1?'-':k)}(${PL(lin({x:a},b),{order:['x']})})(${PL(lin({x:c},d),{order:['x']})})`;}
+function genDseP2(){
+  const kind=pick(['factor','expand','simplify']);
+  for(let tries=0;tries<100;tries++){
+    const q0=crossQ();if(!q0)continue;
+    const mt=q0.meta;if(mt.v1!=='x')continue;
+    const {a1:a,b1:b,a2:c,b2:d}=mt;
+    const F=lin({x:a},b),G=lin({x:c},d),orig=q0.orig;
+    if(kind==='factor'){
+      const correct=pick([F,G]);
+      const cands=[lin({x:a},-b),lin({x:c},-d),lin({x:a},d),lin({x:c},b),lin({x:a+c},b+d)].filter(p=>!isFactor(orig,p));
+      const uniq=[];cands.forEach(p=>{if(!uniq.some(u=>samePM(u,p)))uniq.push(p);});
+      if(uniq.length<3)continue;
+      const opts=[correct,...shuffle(uniq).slice(0,3)].map(p=>`\\(${PL(p,{order:['x']})}\\)`);
+      const sh=shuffleWithAns(opts,0);
+      return {tag:'DSE 卷二 ‧ 找因式（動態）',q:`下列哪一項是 \\(${PL(orig,{order:['x']})}\\) 的因式？`,opts:sh.opts,ans:sh.ans,
+        exp:`\\(${PL(orig,{order:['x']})} = ${fctr(a,b,c,d,1)}\\)，所以 \\(${PL(correct,{order:['x']})}\\) 是它的因式。`};
+    }
+    if(kind==='expand'){
+      const cand=[[a,-b,c,-d],[a,d,c,b],[a,-b,c,d],[a,b,c,-d]];
+      const ok=[],seen=[];
+      cand.forEach(([a1,b1,c1,d1])=>{const pp=pmul(lin({x:a1},b1),lin({x:c1},d1));if(samePM(pp,orig)&&evalP(pp,{x:2})===evalP(orig,{x:2}))return;
+        const txt=fctr(a1,b1,c1,d1,1);if(!seen.includes(txt)){seen.push(txt);ok.push(txt);}});
+      if(ok.length<3)continue;
+      const right=fctr(a,b,c,d,1);
+      const opts=[right,...shuffle(ok).slice(0,3)].map(t=>`\\(${t}\\)`);
+      const sh=shuffleWithAns(opts,0);
+      return {tag:'DSE 卷二 ‧ 因式分解（動態）',q:`因式分解 \\(${PL(orig,{order:['x']})}\\)。`,opts:sh.opts,ans:sh.ans,
+        exp:`用十字相乘法：\\(${a}\\times ${d<0?'('+d+')':d} + ${c}\\times ${b<0?'('+b+')':b} = ${a*d+b*c}\\)。\\(${PL(orig,{order:['x']})} = ${right}\\)。`};
+    }
+    const den=Math.random()<0.5?F:G,res=den===F?G:F;
+    const cands=[pneg(res),den,padd(res,mono(1,{})),padd(res,mono(-1,{}))].filter(p=>!samePM(p,res));
+    const uniq=[];cands.forEach(p=>{if(!uniq.some(u=>samePM(u,p)&&true)&&!samePM(p,res))uniq.push(p);});
+    if(uniq.length<3)continue;
+    const opts=[res,...uniq.slice(0,3)].map(p=>`\\(${PL(p,{order:['x']})}\\)`);
+    const sh=shuffleWithAns(opts,0);
+    return {tag:'DSE 卷二 ‧ 化簡分式（動態）',q:`化簡 \\(\\dfrac{${PL(orig,{order:['x']})}}{${PL(den,{order:['x']})}}\\)（\\(${PL(den,{order:['x']})}\\ne 0\\)）。`,opts:sh.opts,ans:sh.ans,
+      exp:`分子 \\(${PL(orig,{order:['x']})} = ${fctr(a,b,c,d,1)}\\)，約去公因式 \\(${PL(den,{order:['x']})}\\) 得 \\(${PL(res,{order:['x']})}\\)。`};
+  }
+}
+const DSE_FIXED=[
+ {q:'因式分解 \\(x^2-5x-14\\)。',opts:['\\((x+2)(x-7)\\)','\\((x-2)(x+7)\\)','\\((x+2)(x+7)\\)','\\((x-2)(x-7)\\)'],ans:0,exp:'\\((+2)(-7) = -14\\) 且 \\(2+(-7) = -5\\)，所以 \\(x^2-5x-14 = (x+2)(x-7)\\)。'},
+ {q:'因式分解 \\(6x^2+x-2\\)。',opts:['\\((2x+1)(3x-2)\\)','\\((6x-1)(x+2)\\)','\\((2x-1)(3x+2)\\)','\\((3x-1)(2x+2)\\)'],ans:2,exp:'\\((2x-1)(3x+2) = 6x^2+4x-3x-2 = 6x^2+x-2\\)。'},
+ {q:'因式分解 \\(4m^2-n^2+2m-n\\)。',opts:['\\((2m+n)(2m-n+1)\\)','\\((2m-n)(2m+n+1)\\)','\\((2m-n)(2m-n+1)\\)','\\((2m-n)(2m+n-1)\\)'],ans:1,exp:'\\(4m^2-n^2+2m-n = (2m+n)(2m-n)+(2m-n) = (2m-n)(2m+n+1)\\)。'},
+ {q:'因式分解 \\(x^2+6x+9-4y^2\\)。',opts:['\\((x+3-2y)(x+3+2y)\\)','\\((x+3-4y)(x+3+4y)\\)','\\((x-3-2y)(x-3+2y)\\)','\\((x+3-2y)^2\\)'],ans:0,exp:'\\(x^2+6x+9-4y^2 = (x+3)^2-(2y)^2 = (x+3-2y)(x+3+2y)\\)。'},
+ {q:'因式分解 \\((y+1)^2-(y+1)-12\\)。',opts:['\\((y+5)(y-2)\\)','\\((y-4)(y+3)\\)','\\((y-5)(y+2)\\)','\\((y-3)(y+4)\\)'],ans:3,exp:'設 \\(x = y+1\\)：\\(x^2-x-12 = (x-4)(x+3)\\)，代回得 \\((y+1-4)(y+1+3) = (y-3)(y+4)\\)。'}
+];
+
+function mountDse(root){
+  root.innerHTML=`
+  <div class="card"><h2>🏆 DSE 實戰專區（因式分解）</h2>
+    <div class="toolbar"><div class="level-group">
+      <button class="level-btn active" data-m="p1">📝 卷一甲 因式分解題</button>
+      <button class="level-btn" data-m="p2">🎯 卷二 MC（動態）</button>
+      <button class="level-btn" data-m="fx">📌 固定題組（5 題）</button></div>
+      <div class="score-pill" id="dseScore">得分：0 / 0</div></div>
+    <div id="dseP1Area">
+      <div class="alert-warn"><strong>📌 評分貼士：</strong>DSE 因式分解題必須分解至最簡（括號內不能再分解，公因數要提取）。「由此」的題目要利用上一部分的結果，並注意代入後括號內的化簡。（EXP：每題 25 EXP 的一組為 5 題。）</div>
+      <div class="q-box"><span class="badge badge-dse">DSE 卷一甲 ‧ 因式分解</span><div id="dseP1Qs" style="margin-top:10px;"></div></div>
+      <div class="btn-row"><button class="btn-primary" id="dseP1Ck">✅ 提交並查看評分標準</button><button class="btn-secondary" id="dseP1Nx">🎲 下一題</button></div>
+      <div class="feedback" id="dseP1Fb"></div>
+    </div>
+    <div id="dseP2Area" style="display:none;">
+      <div class="q-box"><span class="badge badge-dse" id="dseP2Tag">DSE 卷二 MC</span><div id="dseP2Q" style="font-size:1.15rem;margin-top:10px;font-weight:600;"></div></div>
+      <div class="options-grid" id="dseP2Opts"></div>
+      <div class="feedback" id="dseP2Fb"></div>
+      <div class="btn-row"><button class="btn-secondary" id="dseP2Nx">🎲 下一題</button></div>
+    </div>
+    <div id="dseFxArea" style="display:none;">
+      <div class="alert-warn">固定題組共 5 題，每題只有一次作答機會；完成後按<strong>最佳成績</strong>計一次 EXP（重做只補差額）。</div>
+      <div class="q-box"><span class="badge badge-dse" id="dseFxTag">固定題組 1 / 5</span><div id="dseFxQ" style="font-size:1.15rem;margin-top:10px;font-weight:600;"></div></div>
+      <div class="options-grid" id="dseFxOpts"></div>
+      <div class="feedback" id="dseFxFb"></div>
+      <div class="btn-row"><button class="btn-secondary" id="dseFxNx" style="display:none;">下一題 ▶</button><button class="btn-primary" id="dseFxRs" style="display:none;">↺ 重做題組</button></div>
+    </div>
+  </div>`;
+  const $=id=>document.getElementById(id);
+  const S={c:0,t:0};const upd=()=>$('dseScore').textContent=`得分：${S.c} / ${S.t}`;
+  let p1=null,p1done=false,p2=null,p2done=false;
+  const tried=new WeakSet();
+  function nextP1(){
+    p1=genDseP1();p1done=false;
+    $('dseP1Qs').innerHTML=p1.parts.map((p,i)=>`
+      <div style="margin-bottom:12px;"><div style="font-weight:600;">${p.label} ${p.pre||''}因式分解 \\(${p.texQ}\\)。<span style="color:var(--muted);font-weight:500;">（${p.marks} 分）</span></div>
+      <input type="text" class="math-input" id="dseP1In${i}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="例如：(x+2)(x-3)" style="margin-top:6px;"/>
+      <div class="keypad" id="dseP1Kp${i}"></div></div>`).join('');
+    p1.parts.forEach((p,i)=>buildKeypad($('dseP1Kp'+i),$('dseP1In'+i),p.vars));
+    $('dseP1Fb').className='feedback';renderAllMath($('dseP1Qs'));
+  }
+  function checkP1(){
+    const fb=$('dseP1Fb');const rs=p1.parts.map((p,i)=>checkFactor(p,$('dseP1In'+i).value));
+    if(rs.some(r=>r.st==='empty'||r.st==='format')){fb.className='feedback show err';fb.innerHTML='<strong>⚠️ 請填寫所有部分，並檢查格式（括號、^、+ −）。</strong>';return;}
+    const ok=rs.every(r=>r.st==='ok'),first=!tried.has(p1);
+    if(first){tried.add(p1);S.t++;if(ok)S.c++;window.SetEXP&&SetEXP.record({type:'Ch.1|dse-p1',token:p1,ok,chapter:'Ch.1',level:'dse',label:'DSE 卷一甲'});}
+    upd();
+    const marks=p1.parts.reduce((s,p,i)=>s+(rs[i].st==='ok'?p.marks:0),0),tot=p1.parts.reduce((s,p)=>s+p.marks,0);
+    fb.className='feedback show '+(ok?'ok':'err');
+    fb.innerHTML=`<strong>${ok?'✅ 滿分！':'❌ 未能全對。'}（${marks}/${tot} 分）</strong>${first?'':'（非第一次作答，不計 EXP）'}<br>`+
+      p1.parts.map((p,i)=>`<div style="margin-top:6px;">${p.label} ${rs[i].st==='ok'?'✅':'❌ '+rs[i].msg+' 正確答案：\\('+p.texAns+'\\)'}</div>`).join('')+
+      `<div class="ms-box"><strong>📋 評分標準：</strong>${p1.parts.map(p=>`<div style="margin-top:6px;"><strong>${p.label}</strong> ${p.ms}</div>`).join('')}</div>`;
+    renderAllMath(fb);
+  }
+  function renderMc(q,optsEl,fbEl,tagEl,qEl,onPick){
+    tagEl.textContent=q.tag;qEl.innerHTML=q.q;fbEl.className='feedback';optsEl.innerHTML='';
+    ['A','B','C','D'].forEach((L,i)=>{
+      const b=document.createElement('button');b.className='opt-btn';b.innerHTML=`<strong>${L}.</strong> ${q.opts[i]}`;
+      b.onclick=()=>onPick(i,b);optsEl.appendChild(b);});
+    renderAllMath(qEl.parentElement.parentElement);
+  }
+  function nextP2(){
+    p2=genDseP2();p2done=false;
+    renderMc(p2,$('dseP2Opts'),$('dseP2Fb'),$('dseP2Tag'),$('dseP2Q'),(i,b)=>{
+      if(p2done)return;p2done=true;S.t++;const ok=i===p2.ans;if(ok)S.c++;
+      window.SetEXP&&SetEXP.record({type:'Ch.1|dse-p2',token:p2,ok,chapter:'Ch.1',level:'dse',label:'DSE 卷二 MC'});
+      const fb=$('dseP2Fb'),L='ABCD';
+      b.classList.add(ok?'correct':'wrong');if(!ok)$('dseP2Opts').children[p2.ans].classList.add('correct');
+      fb.className='feedback show '+(ok?'ok':'err');
+      fb.innerHTML=`<strong>${ok?'✅ 答對了！':'❌ 答錯了。正確答案為 '+L[p2.ans]+'。'}</strong><br>題解：${p2.exp}`;
+      renderAllMath(fb);upd();
+    });
+  }
+  let fx=[],fi=0,fc=0,fdone=false;
+  function startFx(){
+    fx=DSE_FIXED.map(q=>{const s=shuffleWithAns(q.opts,q.ans);return {...q,opts:s.opts,ans:s.ans,tag:'固定題組'};});
+    fi=0;fc=0;showFx();
+  }
+  function showFx(){
+    fdone=false;const q=fx[fi];
+    $('dseFxNx').style.display='none';$('dseFxRs').style.display='none';
+    renderMc(q,$('dseFxOpts'),$('dseFxFb'),$('dseFxTag'),$('dseFxQ'),(i,b)=>{
+      if(fdone)return;fdone=true;const ok=i===q.ans;if(ok)fc++;
+      b.classList.add(ok?'correct':'wrong');if(!ok)$('dseFxOpts').children[q.ans].classList.add('correct');
+      const fb=$('dseFxFb');fb.className='feedback show '+(ok?'ok':'err');
+      fb.innerHTML=`<strong>${ok?'✅ 答對了！':'❌ 答錯了。'}</strong><br>題解：${q.exp}`;renderAllMath(fb);
+      if(fi<fx.length-1)$('dseFxNx').style.display='inline-block';
+      else{$('dseFxRs').style.display='inline-block';
+        fb.innerHTML+=`<br><strong>本組完成：${fc} / ${fx.length}</strong>`;
+        window.SetEXP&&SetEXP.settle({type:'Ch.1|dse-fixed',chapter:'Ch.1',level:'dse',label:'Ch.1 DSE 固定題組',correct:fc,total:fx.length,fixed:true});}
+    });
+    $('dseFxTag').textContent=`固定題組 ${fi+1} / ${fx.length}`;
+  }
+  $('dseFxNx').onclick=()=>{fi++;showFx();};
+  $('dseFxRs').onclick=startFx;
+  $('dseP1Ck').onclick=checkP1;$('dseP1Nx').onclick=nextP1;$('dseP2Nx').onclick=nextP2;
+  root.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+    root.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+    const m=b.dataset.m;
+    $('dseP1Area').style.display=m==='p1'?'block':'none';$('dseP2Area').style.display=m==='p2'?'block':'none';$('dseFxArea').style.display=m==='fx'?'block':'none';
+  });
+  nextP1();nextP2();startFx();
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  TOPICS.forEach(t=>mountTopic(document.getElementById(t.root),t));
+  mountDse(document.getElementById('mount-dse'));
+  renderAllMath();
+});
+
+</script>
+
+<script data-goatcounter="https://gigiyung0119.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+
+<a href="index.html" style="position:fixed;top:14px;left:14px;z-index:9999;background:#4f46e5;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,0.2);">🏠 返回目錄</a>
+<script src="exp_tracker.js"></script>
+</body>
+</html>
